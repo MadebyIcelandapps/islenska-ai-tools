@@ -313,3 +313,28 @@ test("web/index.html declares an inline SVG favicon and web/app.mjs presets avoi
   assert.ok(shopRules.includes("en-onboarding"), `expected en-onboarding in ${JSON.stringify(shopRules)}`);
   assert.ok(shopRules.includes("tolvupostfang"), `expected tolvupostfang in ${JSON.stringify(shopRules)}`);
 });
+
+test("web UI avoids decorative dots, keeps WCAG AA error contrast, 12px+ text and 44px mobile touch targets", () => {
+  const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(WEB_DIR, "styles.css"), "utf8");
+
+  // No decorative dot elements or leftover dot classes.
+  assert.doesNotMatch(html, /\b(?:legend-dot|live-dot)\b/);
+  assert.doesNotMatch(css, /\.(?:legend-dot|live-dot|dot-error|dot-warning)\b/);
+  assert.match(html, /class="legend-swatch swatch-error" id="legendError"/);
+  assert.match(html, /class="legend-swatch swatch-warning" id="legendWarning"/);
+
+  // Error color keeps >= 4.5:1 contrast on --err-bg (#fef2f2).
+  assert.match(css, /--err:\s*#b91c1c;/);
+
+  // No font-size smaller than 12px anywhere in styles.css.
+  const smallFonts = [...css.matchAll(/font-size:\s*([0-9.]+)px/g)]
+    .map((m) => Number(m[1]))
+    .filter((px) => px < 12);
+  assert.deepEqual(smallFonts, [], `found font sizes below 12px: ${JSON.stringify(smallFonts)}`);
+
+  // Mobile media query enforces 44px width on segmented buttons and >=8px filter gap.
+  const mobileBlock = css.slice(css.indexOf("@media (max-width: 640px)"));
+  assert.match(mobileBlock, /\.seg-btn\s*\{[^}]*min-width:\s*44px;/);
+  assert.match(mobileBlock, /\.filter-bar\s*\{[^}]*gap:\s*8px;/);
+});
