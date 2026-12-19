@@ -285,7 +285,7 @@ const PRESETS = [
     names: [{ name: "Hraun", pattern: "sterkt-hk-0" }],
     facts: "",
     text: [
-      "Velkomin í Netverslunina Sýnidæmi! Skrunaðu niður til að skoða nýtt pricing og einfalt onboarding fyrir Hraun.",
+      "Velkomin í Netverslunina Sýnidæmi! Uppgötvaðu nýtt pricing og einfalt onboarding fyrir Hraun.",
       "Allar sendingar frá Hraun eru afgreiddar daglega og þú færð staðfestingu á tölvupóstfangið þitt.",
     ].join("\n"),
   },

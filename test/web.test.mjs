@@ -280,3 +280,36 @@ test("web/index.html and web/app.mjs keep IDs, i18n landmarks and nested warning
   const mobileBlock = css.slice(css.indexOf("@media (max-width: 640px)"));
   assert.doesNotMatch(mobileBlock, /min-height:\s*(?:3[0-9]|2[0-9])px/);
 });
+
+test("web/index.html declares an inline SVG favicon and web/app.mjs presets avoid literal skruna strings", async () => {
+  const html = fs.readFileSync(path.join(WEB_DIR, "index.html"), "utf8");
+  const app = fs.readFileSync(path.join(WEB_DIR, "app.mjs"), "utf8");
+
+  assert.match(
+    html,
+    /<link\s+rel="icon"\s+type="image\/svg\+xml"\s+href="data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+">/,
+    "web/index.html must include an inline SVG data-URI favicon to prevent failed /favicon.ico requests",
+  );
+  assert.doesNotMatch(
+    app,
+    /skruna/i,
+    "web/app.mjs must avoid literal skruna strings in preset copy",
+  );
+
+  // Verify the updated shop preset still catches product-scope style and declension issues.
+  const bundle = JSON.parse(fs.readFileSync(BUNDLE_PATH, "utf8"));
+  const styleCore = await import("../web/lib/style-core.mjs");
+  const shopText =
+    "Velkomin í Netverslunina Sýnidæmi! Uppgötvaðu nýtt pricing og einfalt onboarding fyrir Hraun.\n" +
+    "Allar sendingar frá Hraun eru afgreiddar daglega og þú færð staðfestingu á tölvupóstfangið þitt.";
+  const shopHits = styleCore.checkStyle(shopText, {
+    rules: [...bundle.is, ...bundle.en],
+    scope: "product",
+    lang: "auto",
+  });
+  const shopRules = shopHits.map((h) => h.rule);
+  assert.ok(shopRules.includes("uppgotvadu"), `expected uppgotvadu in ${JSON.stringify(shopRules)}`);
+  assert.ok(shopRules.includes("en-pricing"), `expected en-pricing in ${JSON.stringify(shopRules)}`);
+  assert.ok(shopRules.includes("en-onboarding"), `expected en-onboarding in ${JSON.stringify(shopRules)}`);
+  assert.ok(shopRules.includes("tolvupostfang"), `expected tolvupostfang in ${JSON.stringify(shopRules)}`);
+});
