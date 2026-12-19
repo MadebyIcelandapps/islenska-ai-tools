@@ -81,6 +81,9 @@
    "scope": "all",
    "severity": "error",
    "suggest": "Eigðu góðan dag",
+   "replace": {
+    "hafðu góðan dag": "eigðu góðan dag"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -93,29 +96,6 @@
     ],
     "good": [
      "Eigðu góðan dag!"
-    ]
-   }
-  },
-  {
-   "id": "no-problem",
-   "group": "calque",
-   "why": "'Ekki vandamál' copies 'no problem'. Say 'Ekkert mál'.",
-   "pattern": "{LB}ekki\\s+vandamál{RB}",
-   "scope": "all",
-   "severity": "error",
-   "suggest": "Ekkert mál",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"ekki\" %c][word=\"vandamál\" %c]",
-    "natural": "[word=\"ekkert\" %c][word=\"mál\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Ekki vandamál, ég laga það."
-    ],
-    "good": [
-     "Ekkert mál, ég laga það."
     ]
    }
   },
@@ -146,7 +126,7 @@
    "id": "youre-welcome",
    "group": "calque",
    "why": "Answering thanks with 'Þú ert velkomin(n)' copies 'you're welcome'. Icelandic says 'Ekkert að þakka'.",
-   "pattern": "(?:^|[.!?]\\s+)Þú\\s+ert\\s+(?:alveg\\s+|svo\\s+)?(?:velkomin|velkominn)\\s*[.!]",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)þú\\s+ert\\s+(?:alveg\\s+|svo\\s+)?(?:velkomin|velkominn)\\s*[.!]",
    "flags": "iu",
    "scope": "all",
    "severity": "error",
@@ -163,29 +143,6 @@
     ],
     "good": [
      "Ekkert að þakka!"
-    ]
-   }
-  },
-  {
-   "id": "that-said",
-   "group": "calque",
-   "why": "'Að því sögðu' copies 'that said'. Say 'En' or 'Samt'.",
-   "pattern": "{LB}að\\s+því\\s+sögðu{RB}",
-   "scope": "all",
-   "severity": "error",
-   "suggest": "En, Samt",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"að\" %c][word=\"því\" %c][word=\"sögðu\" %c]",
-    "natural": "[word=\"engu\" %c][word=\"að\" %c][word=\"síður\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Að því sögðu, þá er gott að bóka snemma."
-    ],
-    "good": [
-     "Samt er gott að bóka snemma."
     ]
    }
   },
@@ -209,29 +166,6 @@
     ],
     "good": [
      "Klukkan tíu á morgun, hentar það?"
-    ]
-   }
-  },
-  {
-   "id": "sounds-like",
-   "group": "calque",
-   "why": "'Það hljómar eins og' copies 'it sounds like'. Say 'Það virðist' or 'Mér heyrist'.",
-   "pattern": "{LB}það\\s+hljómar\\s+eins\\s+og{RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "Það virðist, Mér heyrist",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"hljómar\" %c][word=\"eins\" %c][word=\"og\" %c]",
-    "natural": "[word=\"virðist\" %c][word=\"vera\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Það hljómar eins og plantan sé of blaut."
-    ],
-    "good": [
-     "Plantan virðist vera of blaut."
     ]
    }
   },
@@ -285,7 +219,7 @@
    "id": "would-love-to",
    "group": "calque",
    "why": "'Ég myndi elska að' copies 'I would love to'. Say 'Ég væri mjög til í að' or 'Það væri frábært'.",
-   "pattern": "{LB}(?:ég|við)\\s+myndi(?:r|m)?\\s+elska\\s+að{RB}",
+   "pattern": "{LB}(?:ég\\s+myndi|þú\\s+myndir|við\\s+myndum|þið\\s+mynduð)\\s+elska\\s+að{RB}",
    "scope": "all",
    "severity": "error",
    "suggest": "Ég væri til í að",
@@ -297,7 +231,8 @@
    },
    "examples": {
     "bad": [
-     "Ég myndi elska að hjálpa þér."
+     "Ég myndi elska að hjálpa þér.",
+     "Við myndum elska að heyra í þér."
     ],
     "good": [
      "Ég hjálpa þér gjarnan."
@@ -450,6 +385,10 @@
    "scope": "all",
    "severity": "error",
    "suggest": "Í stuttu máli",
+   "replace": {
+    "til að draga saman": "í stuttu máli",
+    "til að draga þetta saman": "í stuttu máli"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -471,7 +410,7 @@
    "why": "'Það er vert að nefna' is chat filler. Say the thing.",
    "pattern": "{LB}(?:það\\s+er\\s+)?vert\\s+að\\s+(?:nefna|minnast\\s+á|taka\\s+fram){RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "say it directly",
    "basis": "native",
    "origin": "ai",
@@ -511,7 +450,7 @@
    "id": "great-question",
    "group": "calque",
    "why": "Opening with 'Frábær spurning!' is a chatbot tic. Answer the question.",
-   "pattern": "(?:^|[.!?]\\s+)(?:Frábær|Mjög\\s+góð|Góð|Æðisleg)\\s+spurning\\s*[!.]",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)(?:Frábær|Mjög\\s+góð|Góð|Æðisleg)\\s+spurning\\s*[!.]",
    "flags": "iu",
    "scope": "all",
    "severity": "error",
@@ -524,7 +463,8 @@
    },
    "examples": {
     "bad": [
-     "Frábær spurning! Ferðin tekur tvo tíma."
+     "Frábær spurning! Ferðin tekur tvo tíma.",
+     "Takk. Frábær spurning! Ferðin tekur tvo tíma."
     ],
     "good": [
      "Ferðin tekur tvo tíma."
@@ -558,7 +498,7 @@
    "id": "whether-you-are",
    "group": "calque",
    "why": "Opening with 'Hvort sem þú ert ... eða ...' is a stock sales opener from English.",
-   "pattern": "(?:^|[.!?]\\s+)Hvort\\s+sem\\s+þú\\s+ert{RB}",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)Hvort\\s+sem\\s+þú\\s+ert{RB}",
    "flags": "u",
    "scope": "product",
    "severity": "warning",
@@ -571,7 +511,8 @@
    },
    "examples": {
     "bad": [
-     "Hvort sem þú ert með hótel eða gistiheimili, þá svarar Vaki."
+     "Hvort sem þú ert með hótel eða gistiheimili, þá svarar Vaki.",
+     "Vaki hjálpar. Hvort sem þú ert með hótel eða gistiheimili, þá svarar hann."
     ],
     "good": [
      "Vaki svarar fyrir hótel og gistiheimili."
@@ -579,33 +520,10 @@
    }
   },
   {
-   "id": "not-just-but",
-   "group": "calque",
-   "why": "'Ekki bara X heldur líka Y' is overused in machine copy. Say 'bæði X og Y' or two sentences.",
-   "pattern": "{LB}ekki\\s+bara\\s+(?:\\p{L}+\\s+){1,4}heldur\\s+(?:líka|einnig)?",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "bæði X og Y",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"ekki\"][word=\"bara\"][]{1,4}[word=\"heldur\"]",
-    "natural": "[word=\"bæði\"][]{1,3}[word=\"og\"]"
-   },
-   "examples": {
-    "bad": [
-     "Vaki svarar ekki bara gestum heldur líka starfsfólki."
-    ],
-    "good": [
-     "Vaki svarar bæði gestum og starfsfólki."
-    ]
-   }
-  },
-  {
    "id": "both-gender-double",
    "group": "calque",
    "why": "'Sjálf eða sjálfur', 'kominn eða komin' doubles every word. Rewrite so gender does not show.",
-   "pattern": "{LB}(?:sjálf\\s+eða\\s+sjálfur|sjálfur\\s+eða\\s+sjálf|komin\\s+eða\\s+kominn|kominn\\s+eða\\s+komin|viss\\s+eða\\s+vissu|búin\\s+eða\\s+búinn|búinn\\s+eða\\s+búin){RB}",
+   "pattern": "{LB}(?:sjálf\\s+eða\\s+sjálfur|sjálfur\\s+eða\\s+sjálf|komin\\s+eða\\s+kominn|kominn\\s+eða\\s+komin|búin\\s+eða\\s+búinn|búinn\\s+eða\\s+búin|ánægð\\s+eða\\s+ánægður|ánægður\\s+eða\\s+ánægð|sátt\\s+eða\\s+sáttur|sáttur\\s+eða\\s+sátt|tilbúin\\s+eða\\s+tilbúinn|tilbúinn\\s+eða\\s+tilbúin|velkomin\\s+eða\\s+velkominn|velkominn\\s+eða\\s+velkomin){RB}",
    "scope": "all",
    "severity": "error",
    "suggest": "rewrite",
@@ -613,10 +531,12 @@
    "origin": "ours",
    "examples": {
     "bad": [
-     "Hringdu í 112 ef þú kemst ekki sjálf eða sjálfur."
+     "Hringdu í 112 ef þú kemst ekki sjálf eða sjálfur.",
+     "Þú borgar þegar þú ert sáttur eða sátt."
     ],
     "good": [
-     "Hringdu í 112 ef þú kemst ekki af stað."
+     "Hringdu í 112 ef þú kemst ekki af stað.",
+     "Þú borgar þegar þér líkar útlitið."
     ]
    }
   },
@@ -624,7 +544,7 @@
    "id": "where-relative",
    "group": "calque",
    "why": "', hvar þú getur' copies 'where you can'. Icelandic says 'þar sem þú getur'.",
-   "pattern": ",\\s+hvar\\s+(?:þú|þið|við|gestir|fólk)\\s+(?:getur|getið|getum|geta|finnur|færð|sérð){RB}",
+   "pattern": "(?<=,\\s+)hvar\\s+(?:þú|þið|við|gestir|fólk)\\s+(?:getur|getið|getum|geta|finnur|færð|sérð){RB}",
    "scope": "all",
    "severity": "error",
    "suggest": "þar sem",
@@ -647,7 +567,7 @@
    "id": "whose-relative",
    "group": "calque",
    "why": "', hvers' copies 'whose'. Icelandic uses 'sem' and rebuilds the sentence.",
-   "pattern": ",\\s+hvers\\s+(?:eigandi|eigendur|starfsfólk|verð|markmið|hlutverk){RB}",
+   "pattern": "(?<=,\\s+)hvers\\s+(?:eigandi|eigendur|starfsfólk|verð|markmið|hlutverk){RB}",
    "scope": "all",
    "severity": "error",
    "suggest": "sem",
@@ -693,7 +613,7 @@
    "id": "state-progressive",
    "group": "calque",
    "why": "'Ég er að skilja' copies the English -ing form. Verbs of knowing and needing take the plain form: 'Ég skil'.",
-   "pattern": "{LB}(?:ég\\s+er|við\\s+erum|þú\\s+ert)\\s+að\\s+(?:skilja|vita|þurfa|vilja|eiga)(?![\\p{L}])",
+   "pattern": "{LB}(?:ég\\s+er|við\\s+erum|þú\\s+ert)\\s+að\\s+(?:skilja|vita|þurfa|vilja)(?![\\p{L}])",
    "scope": "all",
    "severity": "error",
    "suggest": "Ég skil, Ég veit",
@@ -720,6 +640,13 @@
    "scope": "all",
    "severity": "error",
    "suggest": "á mann, á nótt, á mánuði",
+   "replace": {
+    "per manneskju": "á mann",
+    "per mann": "á mann",
+    "per nótt": "á nótt",
+    "per dag": "á dag",
+    "per klukkutíma": "á klukkutíma"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -738,10 +665,10 @@
   {
    "id": "heyra-fra",
    "group": "calque",
-   "why": "'Heyra frá þér' copies 'hear from you'. Icelandic says 'heyra í þér'.",
+   "why": "'Heyra frá þér' copies 'hear from you'. In everyday Icelandic 'heyra í þér' sounds more natural.",
    "pattern": "{LB}heyra\\s+frá\\s+(?:þér|ykkur){RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "heyra í þér",
    "basis": "native",
    "origin": "ai",
@@ -764,8 +691,11 @@
    "why": "'Vertu viss um að' copies 'make sure'. Say 'Passaðu að'.",
    "pattern": "{LB}vertu\\s+viss\\s+um\\s+að{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "Passaðu að",
+   "replace": {
+    "vertu viss um að": "passaðu að"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -787,7 +717,7 @@
    "why": "'Gakktu úr skugga um að' is formal. Say 'Passaðu að' or 'Athugaðu að'.",
    "pattern": "{LB}gakk(?:tu|ið)\\s+úr\\s+skugga\\s+um{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "Passaðu að",
    "basis": "native",
    "origin": "ai",

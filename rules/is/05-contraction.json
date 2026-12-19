@@ -6,7 +6,7 @@
    "id": "uncontracted-vilt",
    "group": "contraction",
    "why": "In a question 'Vilt þú' sounds stiff or translated. Everyday Icelandic writes 'Viltu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)vilt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)vilt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Viltu",
@@ -21,10 +21,12 @@
    },
    "examples": {
     "bad": [
-     "Vilt þú bóka herbergi?"
+     "Vilt þú bóka herbergi?",
+     "Hæ, vilt þú sjá verðskrána?"
     ],
     "good": [
-     "Viltu bóka herbergi?"
+     "Viltu bóka herbergi?",
+     "Það vilt þú ekki."
     ]
    }
   },
@@ -32,7 +34,7 @@
    "id": "uncontracted-ert",
    "group": "contraction",
    "why": "In a question 'Ert þú' sounds stiff or translated. Everyday Icelandic writes 'Ertu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)ert\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)ert\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Ertu",
@@ -47,10 +49,10 @@
    },
    "examples": {
     "bad": [
-     "Ert þú bóka herbergi?"
+     "Ert þú að leita að gistingu?"
     ],
     "good": [
-     "Ertu bóka herbergi?"
+     "Ertu að leita að gistingu?"
     ]
    }
   },
@@ -58,7 +60,7 @@
    "id": "uncontracted-veist",
    "group": "contraction",
    "why": "In a question 'Veist þú' sounds stiff or translated. Everyday Icelandic writes 'Veistu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)veist\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)veist\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Veistu",
@@ -73,10 +75,10 @@
    },
    "examples": {
     "bad": [
-     "Veist þú bóka herbergi?"
+     "Veist þú hvenær rútan fer?"
     ],
     "good": [
-     "Veistu bóka herbergi?"
+     "Veistu hvenær rútan fer?"
     ]
    }
   },
@@ -84,7 +86,7 @@
    "id": "uncontracted-átt",
    "group": "contraction",
    "why": "In a question 'Átt þú' sounds stiff or translated. Everyday Icelandic writes 'Áttu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)átt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)átt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Áttu",
@@ -99,10 +101,10 @@
    },
    "examples": {
     "bad": [
-     "Átt þú bóka herbergi?"
+     "Átt þú bókun hjá okkur?"
     ],
     "good": [
-     "Áttu bóka herbergi?"
+     "Áttu bókun hjá okkur?"
     ]
    }
   },
@@ -110,7 +112,7 @@
    "id": "uncontracted-kannt",
    "group": "contraction",
    "why": "In a question 'Kannt þú' sounds stiff or translated. Everyday Icelandic writes 'Kanntu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)kannt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)kannt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Kanntu",
@@ -125,10 +127,10 @@
    },
    "examples": {
     "bad": [
-     "Kannt þú bóka herbergi?"
+     "Kannt þú að nota kerfið?"
     ],
     "good": [
-     "Kanntu bóka herbergi?"
+     "Kanntu að nota kerfið?"
     ]
    }
   },
@@ -136,7 +138,7 @@
    "id": "uncontracted-þarft",
    "group": "contraction",
    "why": "In a question 'Þarft þú' sounds stiff or translated. Everyday Icelandic writes 'Þarftu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)þarft\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)þarft\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Þarftu",
@@ -151,10 +153,10 @@
    },
    "examples": {
     "bad": [
-     "Þarft þú bóka herbergi?"
+     "Þarft þú aðstoð við bókunina?"
     ],
     "good": [
-     "Þarftu bóka herbergi?"
+     "Þarftu aðstoð við bókunina?"
     ]
    }
   },
@@ -162,7 +164,7 @@
    "id": "uncontracted-mátt",
    "group": "contraction",
    "why": "In a question 'Mátt þú' sounds stiff or translated. Everyday Icelandic writes 'Máttu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)mátt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)mátt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Máttu",
@@ -177,10 +179,10 @@
    },
    "examples": {
     "bad": [
-     "Mátt þú bóka herbergi?"
+     "Mátt þú koma með hundinn?"
     ],
     "good": [
-     "Máttu bóka herbergi?"
+     "Máttu koma með hundinn?"
     ]
    }
   },
@@ -188,7 +190,7 @@
    "id": "uncontracted-skalt",
    "group": "contraction",
    "why": "In a question 'Skalt þú' sounds stiff or translated. Everyday Icelandic writes 'Skaltu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)skalt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)skalt\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Skaltu",
@@ -203,10 +205,10 @@
    },
    "examples": {
     "bad": [
-     "Skalt þú bóka herbergi?"
+     "Skalt þú fara á morgun?"
     ],
     "good": [
-     "Skaltu bóka herbergi?"
+     "Skaltu fara á morgun?"
     ]
    }
   },
@@ -214,7 +216,7 @@
    "id": "uncontracted-sérð",
    "group": "contraction",
    "why": "In a question 'Sérð þú' sounds stiff or translated. Everyday Icelandic writes 'Sérðu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)sérð\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)sérð\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Sérðu",
@@ -229,10 +231,10 @@
    },
    "examples": {
     "bad": [
-     "Sérð þú bóka herbergi?"
+     "Sérð þú laus herbergi í ágúst?"
     ],
     "good": [
-     "Sérðu bóka herbergi?"
+     "Sérðu laus herbergi í ágúst?"
     ]
    }
   },
@@ -240,7 +242,7 @@
    "id": "uncontracted-manst",
    "group": "contraction",
    "why": "In a question 'Manst þú' sounds stiff or translated. Everyday Icelandic writes 'Manstu'.",
-   "pattern": "(?:^|[.!?]\\s+|,\\s*)manst\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+|,\\s*)manst\\s+þú(?=\\s+\\p{L}+[^.!?]*\\?)",
    "scope": "all",
    "severity": "warning",
    "suggest": "Manstu",
@@ -255,10 +257,10 @@
    },
    "examples": {
     "bad": [
-     "Manst þú bóka herbergi?"
+     "Manst þú hvenær innritun hefst?"
     ],
     "good": [
-     "Manstu bóka herbergi?"
+     "Manstu hvenær innritun hefst?"
     ]
    }
   }

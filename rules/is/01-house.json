@@ -6,9 +6,10 @@
    "id": "long-dash",
    "group": "house",
    "why": "The long dash reads as machine-made text in Icelandic. Use a comma, a colon, a full stop or brackets.",
-   "pattern": "—|\\s–\\s",
+   "pattern": "—|(?<=\\s)–(?=\\s)",
    "scope": "all",
    "severity": "error",
+   "langNeutral": true,
    "suggest": "comma, colon, full stop or brackets",
    "basis": "house",
    "origin": "owner",
@@ -201,7 +202,7 @@
    "id": "honesty-as-selling-point",
    "group": "house",
    "why": "Honesty is a given, not a feature. Copy says what the product does, never that it does not make things up.",
-   "pattern": "skáld(?:ar|a|að|uð){RB}|skáldskap|{LB}gisk\\p{L}*|sannreyn|{LB}sannað|{LB}sönnun|heiðarleg|hreint út|{LB}eingöngu{RB}|{LB}einungis{RB}|réttu\\s+upplýsing",
+   "pattern": "skáld(?:ar|a|að|uð){RB}|skáldskap|{LB}gisk\\p{L}*|sannreyn|{LB}sannað|{LB}sönnun|heiðarleg|hreint út|{LB}eingöngu{RB}|réttu\\s+upplýsing",
    "scope": "product",
    "severity": "error",
    "suggest": "say what it does for the customer",
@@ -260,8 +261,8 @@
   {
    "id": "bara-ja",
    "group": "house",
-   "why": "'Svaraðu bara já' reads as machine-made. Ask the question plainly.",
-   "pattern": "svar(?:aðu|ið|a)\\s+bara\\s+[„\"'“]?já",
+   "why": "'Svaraðu bara já' and 'Svaraðu „já“' read as machine-made. Ask the question plainly.",
+   "pattern": "{LB}svar(?:aðu|ið|a)\\s+(?:bara\\s+)?[„\"'“]?já{RB}",
    "scope": "all",
    "severity": "warning",
    "suggest": "Viltu að ég bóki þetta?",
@@ -269,7 +270,8 @@
    "origin": "owner",
    "examples": {
     "bad": [
-     "Svaraðu bara „já“ og ég bóka."
+     "Svaraðu bara „já“ og ég bóka.",
+     "Svaraðu „já“ ef þú vilt dæmi."
     ],
     "good": [
      "Viltu að ég bóki þetta?"
@@ -318,7 +320,7 @@
    "id": "slash-gender",
    "group": "house",
    "why": "Forms like 'sjálf/ur', 'búin/n' and 'sátt(ur)' read like a form letter. Rewrite the sentence so the gender does not show.",
-   "pattern": "{LB}\\p{L}+(?:/(?:ur|n|nn|in|ir|a|ar)|\\((?:ur|n|in|ir|a)\\)){RB}",
+   "pattern": "{LB}\\p{L}{2,}(?:/(?:ur|n|nn|in|ir|a|ar)|\\((?:ur|n|in|ir|a)\\)){RB}",
    "scope": "all",
    "severity": "error",
    "suggest": "Þarftu að koma þér á staðinn?",
@@ -331,7 +333,8 @@
     ],
     "good": [
      "Þarftu að koma þér á staðinn?",
-     "Þú borgar þegar þér líkar útlitið."
+     "Þú borgar þegar þér líkar útlitið.",
+     "Þetta er N/A."
     ]
    }
   },
@@ -365,6 +368,9 @@
    "scope": "all",
    "severity": "error",
    "suggest": "Hafðu samband",
+   "replace": {
+    "talaðu við okkur": "hafðu samband"
+   },
    "basis": "native",
    "origin": "owner",
    "evidence": {
@@ -513,6 +519,7 @@
    "pattern": "!{2,}",
    "scope": "all",
    "severity": "error",
+   "langNeutral": true,
    "suggest": "one '!' or none",
    "basis": "grammar",
    "origin": "ai",

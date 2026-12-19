@@ -4,10 +4,11 @@
     {
       "id": "long-dash",
       "why": "The long dash reads as machine-made text. Use a comma, a colon, a full stop or brackets.",
-      "pattern": "—|\\s–\\s",
+      "pattern": "—|(?<=\\s)–(?=\\s)",
       "scope": "all",
       "severity": "error",
-      "examples": { "bad": ["Price — 24,900 ISK."], "good": ["Price: 24,900 ISK.", "Open 2–5 December."] }
+      "langNeutral": true,
+      "examples": { "bad": ["Price — 24,900 ISK.", "Open – every day."], "good": ["Price: 24,900 ISK.", "Open 2–5 December."] }
     },
     {
       "id": "vat-claim",
