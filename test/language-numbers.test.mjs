@@ -54,6 +54,8 @@ test("detectLanguage keeps Danish and English separate without folded collisions
   assert.equal(detectLanguage("How much is the room?").lang, "en");
   assert.equal(detectLanguage("What are your opening hours?").lang, "en");
   assert.equal(detectLanguage("They forgot their password.").lang, "en");
+  assert.equal(detectLanguage("Their flight landed.").lang, "en");
+  assert.equal(detectLanguage("Þeir koma á morgun.").lang, "is");
   assert.equal(detectLanguage("I was born in Reykjavík.").lang, "en");
   assert.equal(detectLanguage("That is a very thin book.").lang, "en");
   assert.equal(detectLanguage("It takes 5 min to return your order.").lang, "en");
@@ -79,12 +81,31 @@ test("detectLanguage reads short English sentences with Icelandic place names as
 test("foreignSentences does not split on Icelandic abbreviations or ordinal dates", () => {
   const single = "Innritun er kl. 15:00 og kostar 2.500 kr. t.d. fyrir morgunmat.";
   assert.deepEqual(foreignSentences(single, "is"), []);
+  const singleAsEn = foreignSentences(single, "en");
+  assert.equal(singleAsEn.length, 1);
+  assert.equal(singleAsEn[0].sentence, single);
 
   const abbrevs = "Dr. Jón svarar m.a. fyrir gesti nr. 4 bls. 2 o.fl. á morgun kl. 10.00.";
   assert.deepEqual(foreignSentences(abbrevs, "is"), []);
+  const abbrevsAsEn = foreignSentences(abbrevs, "en");
+  assert.equal(abbrevsAsEn.length, 1);
+  assert.equal(abbrevsAsEn[0].sentence, abbrevs);
 
   const ordinals = "Opið 1. maí til 3. desember, t.d. 2. til 5. desember fyrir hópa.";
   assert.deepEqual(foreignSentences(ordinals, "is"), []);
+  const ordinalsAsEn = foreignSentences(ordinals, "en");
+  assert.equal(ordinalsAsEn.length, 1);
+  assert.equal(ordinalsAsEn[0].sentence, ordinals);
+
+  const mixedTheir = foreignSentences("Það er laust á morgun. Ask their reception desk.", "is");
+  assert.equal(mixedTheir.length, 1);
+  assert.equal(mixedTheir[0].lang, "en");
+  assert.equal(mixedTheir[0].sentence, "Ask their reception desk.");
+
+  const mixedColonLower = foreignSentences("Innritun er kl. 15:00. parking is free right outside.", "is");
+  assert.equal(mixedColonLower.length, 1);
+  assert.equal(mixedColonLower[0].lang, "en");
+  assert.equal(mixedColonLower[0].sentence, "parking is free right outside.");
 
   const mixedDate = foreignSentences("Það er laust 3. desember. Parking is free right outside.", "is");
   assert.equal(mixedDate.length, 1);
@@ -120,10 +141,16 @@ test("extractNumbers recognizes Icelandic dot clocks and clock ranges without mi
   assert.deepEqual(v("Opið 10:00-14:00."), ["10:00", "14:00"]);
   assert.deepEqual(v("Opið 10:00\u201314:00."), ["10:00", "14:00"]);
 
-  // Non-time decimals and prices must stay numeric
+  // Non-time decimals, currency-prefixed ranges and duration ranges must stay numeric
   assert.deepEqual(v("Verð er 14.50 EUR."), [14.5]);
   assert.deepEqual(v("Morgunmatur kostar 2.500 kr."), [2500]);
   assert.deepEqual(v("Verð 10.00-14.00 EUR."), [10, 14]);
+  assert.deepEqual(v("Price is EUR 10.00-14.00."), [10, 14]);
+  assert.deepEqual(v("Price is € 12.50-18.00."), [12.5, 18]);
+  assert.deepEqual(v("Verð er kr. 10.00-14.00."), [10, 14]);
+  assert.deepEqual(v("10.00-14.00 klst."), [10, 14]);
+  assert.deepEqual(v("10.00-14.00 mín."), [10, 14]);
+  assert.deepEqual(v("10.00-14.00 sek."), [10, 14]);
 
   // Exact indices for clock ranges and kl. clocks
   const rangeHits = extractNumbers("Opið 10.00-14.00.");
@@ -154,10 +181,16 @@ test("extractNumbers distinguishes number ranges from negative numbers", () => {
   assert.deepEqual(v("2.000\u20133.000 kr."), [2000, 3000]);
   assert.deepEqual(v("Sending tekur 2-5 dagar."), [2, 5]);
   assert.deepEqual(v("Afsláttur er 10-15%."), [10, 15]);
+  assert.deepEqual(v("Opið 10.-15. desember."), [10, 15]);
+  assert.deepEqual(v("1.-5. maí."), [1, 5]);
+  assert.deepEqual(v("10%-15%."), [10, 15]);
+  assert.deepEqual(v("2.000 kr.-3.000 kr."), [2000, 3000]);
+  assert.deepEqual(v("10€-20€."), [10, 20]);
 
   assert.deepEqual(v("-5°C"), [-5]);
   assert.deepEqual(v("Hitinn er -10,5 gráður."), [-10.5]);
   assert.deepEqual(v("Hitinn er -5 til -2°C."), [-5, -2]);
+  assert.deepEqual(v("(-5) og x=-2 og -5--2"), [-5, -2, -5, -2]);
 
   // Negative numbers must not match positive facts or allowUpTo
   assert.deepEqual(untracedNumbers("Hitinn er -5°C.", ["Hitinn er 5°C."]).map((n) => n.raw), ["-5"]);
@@ -208,25 +241,91 @@ test("extractDates parses Icelandic written, dotted and ISO dates and skips non-
 
   // Non-dates must not be extracted as dates
   assert.deepEqual(extractDates("Verð er 3.12 EUR."), []);
+  assert.deepEqual(extractDates("The rating is 4.8."), []);
+  assert.deepEqual(extractDates("The trip takes 1.5."), []);
+  assert.deepEqual(extractDates("The price is $3.12."), []);
+  assert.deepEqual(extractDates("Verð er kr. 03.12."), []);
   assert.deepEqual(extractDates("Innritun kl. 12.10."), []);
+  assert.deepEqual(extractDates("kl. 25.10."), []);
   assert.deepEqual(extractDates("31.02.2026"), []);
   assert.deepEqual(extractDates("Sjá https://example.com/2026-12-03"), []);
+
+  // Written date ranges emit endpoint dates
+  assert.deepEqual(extractDates("2. til 5. desember").map((d) => d.key), ["12-02", "12-05"]);
+  assert.deepEqual(extractDates("10.-15. desember").map((d) => d.key), ["12-10", "12-15"]);
+  assert.deepEqual(extractDates("2. til 5. desember 2026").map((d) => d.key), ["2026-12-02", "2026-12-05"]);
 });
 
-test("extractNumbers preserves 3. desember compatibility and extracts full numeric dates cleanly", () => {
+test("extractNumbers preserves 3. desember compatibility, leaves sentence-final decimals numeric, and promotes unambiguous dates", () => {
   assert.deepEqual(extractNumbers("3. desember"), [{ raw: "3", value: 3, index: 0 }]);
   assert.deepEqual(extractNumbers("03.12.2026"), [{ raw: "03.12.2026", value: "2026-12-03", index: 0 }]);
   assert.deepEqual(extractNumbers("3.12.2026"), [{ raw: "3.12.2026", value: "2026-12-03", index: 0 }]);
   assert.deepEqual(extractNumbers("2026-12-03"), [{ raw: "2026-12-03", value: "2026-12-03", index: 0 }]);
+  assert.deepEqual(extractNumbers("Laust 03.12."), [{ raw: "03.12.", value: "12-03", index: 6 }]);
+  assert.deepEqual(extractNumbers("Laust 3.12. á morgun."), [{ raw: "3.12.", value: "12-03", index: 6 }]);
+
+  // Sentence-ending decimals must not be hijacked as short dates
+  assert.deepEqual(extractNumbers("The rating is 4.8.").map((n) => n.value), [4.8]);
+  assert.deepEqual(extractNumbers("The trip takes 1.5.").map((n) => n.value), [1.5]);
+  assert.deepEqual(extractNumbers("The price is $3.12.").map((n) => n.value), [3.12]);
+  assert.deepEqual(extractNumbers("The price is 19.10.").map((n) => n.value), [19.1]);
+  assert.deepEqual(extractNumbers("The price is 19.10. Breakfast is free.").map((n) => n.value), [19.1]);
 });
 
-test("untracedNumbers cross-matches dates across written, dotted and ISO formats", () => {
+test("untracedNumbers cross-matches dates and ranges, keeps sentence-final decimals traced, and catches wrong months or day 1", () => {
   assert.deepEqual(untracedNumbers("Laust 03.12.2026.", ["Laus herbergi eru 3. desember 2026."]), []);
   assert.deepEqual(untracedNumbers("Laust 3. desember 2026.", ["Laus herbergi eru 03.12.2026."]), []);
   assert.deepEqual(untracedNumbers("Laust 03.12.", ["Laus herbergi eru 3. desember."]), []);
+  assert.deepEqual(untracedNumbers("Laust 3.12.", ["Laus herbergi eru 3. desember."]), []);
   assert.deepEqual(untracedNumbers("Laust 3. desember.", ["Laus herbergi eru 03.12."]), []);
   assert.deepEqual(untracedNumbers("Laust 2026-12-03.", ["Laus herbergi eru 3. desember 2026."]), []);
   assert.deepEqual(untracedNumbers("Laust 3. desember 2026.", ["Laus herbergi eru 2026-12-03."]), []);
+
+  // Sentence-ending decimals still match numeric facts
+  assert.deepEqual(untracedNumbers("Það kostar 14.5.", ["Verð er 14,5 EUR."]), []);
+  assert.deepEqual(untracedNumbers("The price is 19.10.", ["Price is 19.10 EUR."]), []);
+
+  // Written date ranges trace endpoints and covered range days, and catch outside days/months
+  assert.deepEqual(untracedNumbers("Laust 2. desember.", ["Laus herbergi eru 2. til 5. desember."]), []);
+  assert.deepEqual(untracedNumbers("Laust 3. desember.", ["Laus herbergi eru 2. til 5. desember."]), []);
+  assert.deepEqual(untracedNumbers("Laust 5. desember.", ["Laus herbergi eru 2. til 5. desember."]), []);
+  assert.deepEqual(untracedNumbers("Laust 12. desember.", ["Opið 10.-15. desember."]), []);
+  assert.deepEqual(untracedNumbers("Laust 3. desember 2026.", ["Laus herbergi eru 2. til 5. desember 2026."]), []);
+  assert.deepEqual(untracedNumbers("Laust 10.-15. desember.", ["Opið 10. til 15. desember."]), []);
+  assert.deepEqual(
+    untracedNumbers("Laust 6. desember.", ["Laus herbergi eru 2. til 5. desember."]).map((n) => n.raw),
+    ["6"],
+  );
+  assert.deepEqual(
+    untracedNumbers("Laust 2. til 6. desember.", ["Laus herbergi eru 2. til 5. desember."]).map((n) => n.raw),
+    ["6"],
+  );
+  assert.deepEqual(
+    untracedNumbers("Laust 1. til 5. desember.", ["Laus herbergi eru 2. til 5. desember."]).map((n) => n.raw),
+    ["1"],
+  );
+  assert.deepEqual(
+    untracedNumbers("Laust 2. til 5. nóvember.", ["Laus herbergi eru 2. til 5. desember."]).map((n) => n.raw),
+    ["2", "5"],
+  );
+
+  // Hallucinated written dates with wrong month or day 1 must NEVER slip through
+  assert.deepEqual(
+    untracedNumbers("Laust 3. nóvember 2026.", ["Laus herbergi eru 3. desember 2026."]).map((n) => n.raw),
+    ["3", "2026"],
+  );
+  assert.deepEqual(
+    untracedNumbers("Laust 3. mars.", ["Laus herbergi eru 3. desember."]).map((n) => n.raw),
+    ["3"],
+  );
+  assert.deepEqual(
+    untracedNumbers("Laust 1. desember 2026.", ["Laus herbergi eru 3. desember 2026."]).map((n) => n.raw),
+    ["1", "2026"],
+  );
+  assert.deepEqual(
+    untracedNumbers("Laust 1. desember.", ["Laus herbergi eru 3. desember."]).map((n) => n.raw),
+    ["1"],
+  );
 
   assert.deepEqual(
     untracedNumbers("Laust 04.12.2026.", ["Laus herbergi eru 3. desember 2026."]).map((n) => n.raw),
@@ -235,6 +334,10 @@ test("untracedNumbers cross-matches dates across written, dotted and ISO formats
   assert.deepEqual(
     untracedNumbers("Laust 03.12.2026.", ["Laus herbergi eru 3. desember."]).map((n) => n.raw),
     ["03.12.2026"],
+  );
+  assert.deepEqual(
+    untracedNumbers("Laust 4.12.", ["Laus herbergi eru 3. desember."]).map((n) => n.raw),
+    ["4.12"],
   );
 });
 
@@ -376,7 +479,11 @@ test("edge cases: leap years, date ranges, ordinal dash ranges, and zero node:* 
   assert.deepEqual(extractNumbers("03.12.-05.12.").map((n) => n.value), ["12-03", "12-05"]);
 
   // Ordinal range with spaced hyphen stays one Icelandic sentence
-  assert.deepEqual(foreignSentences("Opið 2. - 5. desember fyrir alla gesti.", "is"), []);
+  const spacedOrdinal = "Opið 2. - 5. desember fyrir alla gesti.";
+  assert.deepEqual(foreignSentences(spacedOrdinal, "is"), []);
+  const spacedAsEn = foreignSentences(spacedOrdinal, "en");
+  assert.equal(spacedAsEn.length, 1);
+  assert.equal(spacedAsEn[0].sentence, spacedOrdinal);
 
   // NBSP thousands with decimal and Unicode minus sign
   assert.deepEqual(extractNumbers("24\u00a0900,50 kr.").map((n) => n.value), [24900.5]);
@@ -388,4 +495,46 @@ test("edge cases: leap years, date ranges, ordinal dash ranges, and zero node:* 
     const src = fs.readFileSync(new URL(rel, import.meta.url), "utf8");
     assert.doesNotMatch(src, /from\s+["']node:/, `${rel} must not import node:* modules`);
   }
+});
+
+test("visibleText stops Markdown inline code and link blanking at LF/CRLF paragraph breaks, quoted link titles and escaped backslashes", () => {
+  const strayTicks = "Lína með stökum ` merki.\n\nSmíðað á Íslandi.\n\nÖnnur lína með ` kóða.";
+  const seenTicks = visibleText("notes.md", strayTicks);
+  assert.equal(seenTicks.length, strayTicks.length);
+  assert.equal(seenTicks.split("\n").length, strayTicks.split("\n").length);
+  assert.match(seenTicks, /Smíðað á Íslandi\./);
+  assert.deepEqual(checkStyle(strayTicks, { fileName: "notes.md", scope: "product" }).map((h) => h.rule), ["smid"]);
+
+  const strayTicksCrlf = "Lína með stökum ` merki.\r\n\r\nSmíðað á Íslandi.\r\n\r\nÖnnur lína með ` kóða.";
+  const seenTicksCrlf = visibleText("notes.md", strayTicksCrlf);
+  assert.equal(seenTicksCrlf.length, strayTicksCrlf.length);
+  assert.equal(seenTicksCrlf.split("\n").length, strayTicksCrlf.split("\n").length);
+  assert.match(seenTicksCrlf, /Smíðað á Íslandi\./);
+
+  const quotedTitle = '[Gert](https://example.com "1 < 2") Smíðað (1 > 0) hér.';
+  const seenTitle = visibleText("notes.md", quotedTitle);
+  assert.equal(seenTitle.length, quotedTitle.length);
+  assert.doesNotMatch(seenTitle, /example\.com|1 < 2/);
+  assert.match(seenTitle, /Smíðað \(1 > 0\) hér\./);
+  assert.deepEqual(checkStyle(quotedTitle, { fileName: "notes.md", scope: "product" }).map((h) => h.rule), ["smid"]);
+
+  const singleQuotedTitle = "[Gert](https://example.com '1 < 2 ) a') Smíðað (1 > 0) hér.";
+  const seenSingle = visibleText("notes.md", singleQuotedTitle);
+  assert.equal(seenSingle.length, singleQuotedTitle.length);
+  assert.doesNotMatch(seenSingle, /example\.com|1 < 2/);
+  assert.match(seenSingle, /Smíðað \(1 > 0\) hér\./);
+
+  const crlfLink = "[Gert](https://example.com/unclosed\r\n\r\nSmíðað (1) hér.";
+  const seenCrlfLink = visibleText("notes.md", crlfLink);
+  assert.equal(seenCrlfLink.length, crlfLink.length);
+  assert.equal(seenCrlfLink.split("\n").length, crlfLink.split("\n").length);
+  assert.match(seenCrlfLink, /Smíðað \(1\) hér\./);
+  assert.deepEqual(checkStyle(crlfLink, { fileName: "notes.md", scope: "product" }).map((h) => h.rule), ["smid"]);
+
+  const escapedSlash = "Slóð \\\\`skrunaðu` og smíðað.";
+  const seenSlash = visibleText("notes.md", escapedSlash);
+  assert.equal(seenSlash.length, escapedSlash.length);
+  assert.doesNotMatch(seenSlash, /skrunaðu/);
+  assert.match(seenSlash, /smíðað/);
+  assert.deepEqual(checkStyle(escapedSlash, { fileName: "notes.md", scope: "product" }).map((h) => h.rule), ["smid"]);
 });

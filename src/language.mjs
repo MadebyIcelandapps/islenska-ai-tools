@@ -59,8 +59,8 @@ stjórnborðinu kerfi kerfið appið snjallsími prufutími samningur gleymdi gl
 // Words whose folded forms collide with Danish, English or other common words;
 // only their accented / Icelandic-letter spellings count for Icelandic.
 const SHARED_WHEN_FOLDED = new Set([
-  "er", "fra", "um", "med", "her", "ma", "hvad", "vid", "minn",
-  "ja", "thin", "min", "god", "fa", "born", "tho", "mal",
+  "fra", "med", "her", "ma", "hvad", "vid",
+  "ja", "thin", "min", "god", "fa", "born", "tho", "mal", "their",
 ]);
 const IS_WORDS = new Set(IS);
 const IS_FOLDED = new Set(IS.map(fold).filter((w) => !SHARED_WHEN_FOLDED.has(w)));
@@ -141,7 +141,7 @@ function splitSentences(text) {
       if (abbrev && UNIT_ABBREV.has(abbrev) && /[\p{Ll}\p{N}]/u.test(nextChar)) continue;
 
       // Ordinal numbers such as "3. desember", "1. maí", "2. til 5. desember", "2. - 5. desember".
-      if (/(?:^|[^\p{L}\p{N}.,])\d+$/u.test(before) && (/[\p{Ll}\p{N}]/u.test(nextChar) || /^[-–]/u.test(after))) continue;
+      if (/(?:^|[^\p{L}\p{N}.,:])\d+$/u.test(before) && (/[\p{Ll}\p{N}]/u.test(nextChar) || /^[-–]/u.test(after))) continue;
     }
     const piece = text.slice(start, end).trim();
     if (piece) parts.push(piece);

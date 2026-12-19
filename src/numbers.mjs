@@ -28,19 +28,25 @@ const MONTHS = new Map([
 const FULL_MONTHS = "janúar|januar|febrúar|februar|mars|apríl|april|maí|mai|júní|juni|júlí|juli|ágúst|agust|september|október|oktober|nóvember|november|desember";
 const ABBR_MONTHS = "jan|feb|mar|apr|sept|sep|okt|nóv|nov|des";
 
+const WRITTEN_DATE_RANGE = new RegExp(
+  `(?<![\\p{L}\\p{N}])((\\d{1,2})\\.(?:\\s*([-–])\\s*|\\s+(til|og|eða)\\s+))((\\d{1,2})\\.\\s+(?:(${FULL_MONTHS})(?![\\p{L}\\p{N}])|(${ABBR_MONTHS})\\.(?![\\p{L}\\p{N}]))(?:\\s+(1[89]\\d\\d|2[01]\\d\\d)(?![\\p{L}\\p{N}]))?)`,
+  "giu",
+);
 const WRITTEN_DATE = new RegExp(
   `(?<![\\p{L}\\p{N}])(\\d{1,2})\\.\\s+(?:(${FULL_MONTHS})(?![\\p{L}\\p{N}])|(${ABBR_MONTHS})\\.(?![\\p{L}\\p{N}]))(?:\\s+(1[89]\\d\\d|2[01]\\d\\d)(?![\\p{L}\\p{N}]))?`,
   "giu",
 );
 const DOTTED_FULL_DATE = /(?<![\p{L}\p{N}.,:])(\d{1,2})\.(\d{1,2})\.(1[89]\d\d|2[01]\d\d)(?![\p{L}\p{N}])/gu;
 const ISO_DATE = /(?<![\p{L}\p{N}-])(1[89]\d\d|2[01]\d\d)-(\d{2})-(\d{2})(?![\p{L}\p{N}-])/gu;
-const DOTTED_SHORT_DATE = /(?<![\p{L}\p{N}.,:])(\d{1,2})\.(\d{1,2})\.(?![\p{N}])/gu;
+const DOTTED_SHORT_DATE = /(?<![\p{L}\p{N}.,:])(\d{1,2})\.(0[1-9]|1[0-2])\.(?![\p{N}])/gu;
 
 const COLON_CLOCK = /(?<![\p{L}\p{N}])(\d{1,2}):(\d{2})(?![\p{N}])/gu;
 const KL_DOT_CLOCK =
   /(?<![\p{L}\p{N}])(?:kl\.?|klukkan)\s+(\d{1,2})\.(\d{2})(?![\p{N}]|\.\d)(?:\s*(?:[-–]|(?:til|og|eða)(?![\p{L}\p{N}])(?:\s+(?:kl\.?|klukkan))?)\s*(\d{1,2})\.(\d{2})(?![\p{N}]|\.\d))?/giu;
 const RANGE_DOT_CLOCK = /(?<![\p{L}\p{N}.,€$£])(\d{1,2})\.(\d{2})\s*[-–]\s*(\d{1,2})\.(\d{2})(?![\p{N}]|\.\d)/gu;
-const AFTER_UNIT = /^\s*(?:EUR|USD|GBP|ISK|DKK|NOK|SEK|CHF|CAD|AUD|kr\.?|€|\$|£|%|kg|g|mg|km|m|cm|mm|l|ml|°[CF]?)(?![\p{L}\p{N}])/iu;
+const BEFORE_CURRENCY = /(?:(?<![\p{L}\p{N}])(?:EUR|USD|GBP|ISK|DKK|NOK|SEK|CHF|CAD|AUD|kr\.?)|[€$£])\s*$/iu;
+const BEFORE_CLOCK = /(?<![\p{L}\p{N}])(?:kl\.\s*|kl\s+|klukkan\s+)$/iu;
+const AFTER_UNIT = /^\s*(?:EUR|USD|GBP|ISK|DKK|NOK|SEK|CHF|CAD|AUD|kr\.?|€|\$|£|%|kg|g|mg|km|m|cm|mm|l|ml|klst\.?|mín\.?|min\.?|sek\.?|sec\.?|hrs?\.?|hours?|°[CF]?)(?![\p{L}\p{N}])/iu;
 
 const GENERAL_NUMBER =
   /(?<![\p{L}\p{N}])([1-9]\d{0,2}(?:\.\d{3})+,\d+|[1-9]\d{0,2}(?:,\d{3})+\.\d+|[1-9]\d{0,2}(?:[\u00a0\u202f]\d{3})+(?:[.,]\d+|(?![.,\u00a0\u202f]?\d))|[1-9]\d{0,2}(?:\.\d{3})+(?![.,\u00a0\u202f]?\d)|[1-9]\d{0,2}(?:,\d{3})+(?![.,\u00a0\u202f]?\d)|\d+[.,]\d+|\d+)/gu;
@@ -103,6 +109,7 @@ function findClocks(masked) {
     const start = m.index;
     const end = start + m[0].length;
     if (overlaps(spans, start, end)) continue;
+    if (BEFORE_CURRENCY.test(masked.slice(0, start))) continue;
     if (AFTER_UNIT.test(masked.slice(end))) continue;
     const raw1 = `${m[1]}.${m[2]}`;
     const raw2 = `${m[3]}.${m[4]}`;
@@ -118,24 +125,42 @@ function findClocks(masked) {
   return { clocks, spans };
 }
 
+function isSentenceFinal(text, end) {
+  const after = text.slice(end);
+  return /^[)"'»“”\]]*(?:$|\s*(?:\r?\n|$)|[ \t]+["'«„(\[]*\p{Lu})/u.test(after);
+}
+
 function findDates(masked, clockSpans) {
   const dates = [];
   const spans = [...clockSpans];
 
-  const add = (raw, day, month, year, index, kind) => {
+  const add = (raw, day, month, year, index, kind, rangeEnd = null) => {
     const end = index + raw.length;
     if (!isValidDate(day, month, year) || overlaps(spans, index, end)) return;
     const monthDay = `${pad2(month)}-${pad2(day)}`;
     const key = year !== null ? `${year}-${monthDay}` : monthDay;
     spans.push([index, end]);
-    dates.push({ raw, day, month, year, key, monthDay, index, end, kind });
+    dates.push({ raw, day, month, year, key, monthDay, index, end, kind, rangeEnd });
   };
 
   for (const m of masked.matchAll(DOTTED_FULL_DATE)) {
-    add(m[0], Number(m[1]), Number(m[2]), Number(m[3]), m.index, "numeric");
+    add(m[0], Number(m[1]), Number(m[2]), Number(m[3]), m.index, "numeric-full");
   }
   for (const m of masked.matchAll(ISO_DATE)) {
-    add(m[0], Number(m[3]), Number(m[2]), Number(m[1]), m.index, "numeric");
+    add(m[0], Number(m[3]), Number(m[2]), Number(m[1]), m.index, "numeric-full");
+  }
+  for (const m of masked.matchAll(WRITTEN_DATE_RANGE)) {
+    const day1 = Number(m[2]);
+    const day2 = Number(m[6]);
+    const monthName = (m[7] ?? m[8]).toLowerCase();
+    const month = MONTHS.get(monthName);
+    const year = m[9] ? Number(m[9]) : null;
+    const isRange = Boolean(m[3]) || m[4]?.toLowerCase() === "til";
+    if (isRange && day1 > day2) continue;
+    if (!isValidDate(day1, month, year) || !isValidDate(day2, month, year)) continue;
+    if (overlaps(spans, m.index, m.index + m[0].length)) continue;
+    add(`${m[2]}.`, day1, month, year, m.index, "written", isRange ? day2 : null);
+    add(m[5], day2, month, year, m.index + m[1].length, "written");
   }
   for (const m of masked.matchAll(WRITTEN_DATE)) {
     const monthName = (m[2] ?? m[3]).toLowerCase();
@@ -144,7 +169,11 @@ function findDates(masked, clockSpans) {
     add(m[0], Number(m[1]), month, year, m.index, "written");
   }
   for (const m of masked.matchAll(DOTTED_SHORT_DATE)) {
-    add(m[0], Number(m[1]), Number(m[2]), null, m.index, "numeric");
+    const before = masked.slice(0, m.index);
+    if (BEFORE_CURRENCY.test(before) || BEFORE_CLOCK.test(before)) continue;
+    const hasLeadingZeroDay = /^0[1-9]$/.test(m[1]);
+    const promote = hasLeadingZeroDay || !isSentenceFinal(masked, m.index + m[0].length);
+    add(m[0], Number(m[1]), Number(m[2]), null, m.index, promote ? "numeric-short" : "numeric-short-ambiguous");
   }
 
   dates.sort((a, b) => a.index - b.index);
@@ -168,31 +197,22 @@ function parseNumber(raw) {
 
 /**
  * [{ raw, day, month, year, key, monthDay, index, end }].
- * Parses Icelandic written dates ("3. desember 2026", "15. jan."),
- * dotted numeric dates ("03.12.2026", "03.12.") and ISO dates ("2026-12-03").
- * Addresses and clock times are skipped.
+ * Parses Icelandic written dates and date ranges ("3. desember 2026",
+ * "2. til 5. desember", "15. jan."), dotted numeric dates ("03.12.2026",
+ * "03.12.") and ISO dates ("2026-12-03"). Addresses and clock times are skipped.
  */
 export function extractDates(text) {
   const masked = maskAddresses(text);
   const { spans } = findClocks(masked);
-  return findDates(masked, spans).map(({ kind: _, ...d }) => d);
+  return findDates(masked, spans).map(({ kind: _k, rangeEnd: _r, ...d }) => d);
 }
 
-/**
- * [{ raw, value, index }]. value is a number, "hh:mm" for a clock time, or
- * "YYYY-MM-DD" / "MM-DD" for a numeric date. Addresses are skipped.
- * Written dates like "3. desember" still yield the day number ({ value: 3 }).
- */
-export function extractNumbers(text) {
-  const masked = maskAddresses(text);
-  const { clocks, spans } = findClocks(masked);
-  const dates = findDates(masked, spans);
-
+function extractNumbersFrom(masked, clocks, spans, dates) {
   const out = clocks.map(({ raw, value, index }) => ({ raw, value, index }));
   const claimed = [...spans];
 
   for (const d of dates) {
-    if (d.kind !== "numeric") continue;
+    if (d.kind !== "numeric-full" && d.kind !== "numeric-short") continue;
     claimed.push([d.index, d.end]);
     out.push({ raw: d.raw, value: d.key, index: d.index });
   }
@@ -204,10 +224,10 @@ export function extractNumbers(text) {
     if (overlaps(claimed, index, end)) continue;
 
     let value = parseNumber(raw);
-    // Attach a unary minus only when not preceded by a digit, letter or closing paren.
+    // Attach a unary minus only when preceded by nothing or a delimiter that starts a value.
     if (index > 0 && (masked[index - 1] === "-" || masked[index - 1] === "\u2212")) {
       const prev = index > 1 ? masked[index - 2] : "";
-      if (!prev || !/[\p{L}\p{N})\]]/u.test(prev)) {
+      if (!prev || /[\s([{"'„«:;,\-–=/]/u.test(prev)) {
         raw = masked[index - 1] + raw;
         index -= 1;
         value = value === 0 ? 0 : -value;
@@ -222,6 +242,18 @@ export function extractNumbers(text) {
 }
 
 /**
+ * [{ raw, value, index }]. value is a number, "hh:mm" for a clock time, or
+ * "YYYY-MM-DD" / "MM-DD" for an unambiguous numeric date. Addresses are skipped.
+ * Written dates like "3. desember" still yield the day number ({ value: 3 }).
+ */
+export function extractNumbers(text) {
+  const masked = maskAddresses(text);
+  const { clocks, spans } = findClocks(masked);
+  const dates = findDates(masked, spans);
+  return extractNumbersFrom(masked, clocks, spans, dates);
+}
+
+/**
  * The numbers in reply that appear in none of the sources.
  * Cross-matches dates across written, dotted and ISO formats.
  * allowUpTo: positive whole numbers from 1 up to this are free ("1 nótt");
@@ -232,30 +264,50 @@ export function untracedNumbers(reply, sources, { allowUpTo = 1, allow = [] } = 
   const knownDateKeys = new Set();
   const knownMonthDays = new Set();
 
-  for (const s of sources) {
-    const src = s ?? "";
-    for (const n of extractNumbers(src)) known.add(String(n.value));
-    for (const d of extractDates(src)) {
-      knownDateKeys.add(d.key);
-      knownMonthDays.add(d.monthDay);
+  for (const a of allow) {
+    const str = String(a);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      knownDateKeys.add(str);
+      knownMonthDays.add(str.slice(5));
+    } else if (/^\d{2}-\d{2}$/.test(str)) {
+      knownMonthDays.add(str);
     }
   }
 
-  const replyDates = extractDates(reply);
-  const dateCovers = (n) => {
-    const end = n.index + n.raw.length;
-    for (const d of replyDates) {
-      if (n.index >= d.index && end <= d.end) {
-        if (d.year !== null ? knownDateKeys.has(d.key) : knownMonthDays.has(d.monthDay)) return true;
+  for (const s of sources) {
+    const src = s ?? "";
+    const masked = maskAddresses(src);
+    const { clocks, spans } = findClocks(masked);
+    const dates = findDates(masked, spans);
+    for (const n of extractNumbersFrom(masked, clocks, spans, dates)) known.add(String(n.value));
+    for (const d of dates) {
+      const lastDay = d.rangeEnd ?? d.day;
+      for (let day = d.day; day <= lastDay; day++) {
+        const md = `${pad2(d.month)}-${pad2(day)}`;
+        knownMonthDays.add(md);
+        if (d.year !== null) knownDateKeys.add(`${d.year}-${md}`);
       }
     }
-    return false;
-  };
+  }
 
-  return extractNumbers(reply).filter(
-    (n) =>
-      !known.has(String(n.value)) &&
-      !dateCovers(n) &&
-      !(typeof n.value === "number" && Number.isInteger(n.value) && n.value >= 1 && n.value <= allowUpTo),
-  );
+  const replyMasked = maskAddresses(reply);
+  const { clocks: replyClocks, spans: replyClockSpans } = findClocks(replyMasked);
+  const replyDates = findDates(replyMasked, replyClockSpans);
+  const isMatchedDate = (d) =>
+    d.year !== null ? knownDateKeys.has(d.key) : knownMonthDays.has(d.monthDay);
+
+  return extractNumbersFrom(replyMasked, replyClocks, replyClockSpans, replyDates).filter((n) => {
+    const end = n.index + n.raw.length;
+    const covering = replyDates.filter((d) => n.index >= d.index && end <= d.end);
+    const writtenCovering = covering.filter((d) => d.kind === "written");
+    if (writtenCovering.length > 0) {
+      return !writtenCovering.some(isMatchedDate);
+    }
+    if (covering.some(isMatchedDate)) return false;
+    if (known.has(String(n.value))) return false;
+    if (typeof n.value === "number" && Number.isInteger(n.value) && n.value >= 1 && n.value <= allowUpTo) {
+      return false;
+    }
+    return true;
+  });
 }

@@ -35,8 +35,15 @@ const blankKeepLines = (s) => s.replace(/[^\n]/g, " ");
 
 function blankRange(chars, start, end) {
   for (let i = start; i < end; i++) {
-    if (chars[i] !== "\n") chars[i] = " ";
+    if (chars[i] !== "\n" && chars[i] !== "\r") chars[i] = " ";
   }
+}
+
+function isBlankLineAfterNewline(chars, j, n) {
+  let k = j + 1;
+  while (k < n && (chars[k] === " " || chars[k] === "\t")) k++;
+  if (k < n && chars[k] === "\r") k++;
+  return k < n && chars[k] === "\n";
 }
 
 function visibleMarkdown(text) {
@@ -76,7 +83,7 @@ function visibleMarkdown(text) {
   // 2. Blank inline code spans (`...`, ``...``, etc.) outside fenced blocks.
   i = 0;
   while (i < n) {
-    if (chars[i] === "\\" && i + 1 < n && chars[i + 1] === "`") {
+    if (chars[i] === "\\" && i + 1 < n && chars[i + 1] !== "\n" && chars[i + 1] !== "\r") {
       i += 2;
       continue;
     }
@@ -86,6 +93,7 @@ function visibleMarkdown(text) {
       let j = i + ticks;
       let closed = -1;
       while (j < n) {
+        if (chars[j] === "\n" && isBlankLineAfterNewline(chars, j, n)) break;
         if (chars[j] === "`") {
           let closeTicks = 0;
           while (j + closeTicks < n && chars[j + closeTicks] === "`") closeTicks++;
@@ -117,18 +125,54 @@ function visibleMarkdown(text) {
       let j = destStart + 1;
       let depth = 1;
       let inAngle = false;
+      let quote = "";
+      let atDestStart = true;
+      let valid = true;
       while (j < n && depth > 0) {
         const ch = chars[j];
-        if (ch === "\\" && j + 1 < n) {
+        if (ch === "\\" && j + 1 < n && chars[j + 1] !== "\n" && chars[j + 1] !== "\r") {
+          atDestStart = false;
           j += 2;
           continue;
         }
-        if (ch === "\n" && j + 1 < n && chars[j + 1] === "\n") break;
+        if (ch === "\n") {
+          if (inAngle || isBlankLineAfterNewline(chars, j, n)) {
+            valid = false;
+            break;
+          }
+          j++;
+          continue;
+        }
         if (inAngle) {
           if (ch === ">") inAngle = false;
-        } else if (ch === "<") {
+          j++;
+          continue;
+        }
+        if (quote) {
+          if (ch === quote) quote = "";
+          j++;
+          continue;
+        }
+        if (atDestStart && (ch === " " || ch === "\t" || ch === "\r")) {
+          j++;
+          continue;
+        }
+        if (atDestStart && ch === "<") {
           inAngle = true;
-        } else if (ch === "(") {
+          atDestStart = false;
+          j++;
+          continue;
+        }
+        atDestStart = false;
+        if (ch === '"' || ch === "'") {
+          const prevCh = chars[j - 1];
+          if (prevCh === " " || prevCh === "\t" || prevCh === "\n" || prevCh === "\r") {
+            quote = ch;
+            j++;
+            continue;
+          }
+        }
+        if (ch === "(") {
           depth++;
         } else if (ch === ")") {
           depth--;
@@ -140,7 +184,7 @@ function visibleMarkdown(text) {
         }
         j++;
       }
-      if (depth === 0) continue;
+      if (valid && depth === 0) continue;
     }
     i++;
   }
