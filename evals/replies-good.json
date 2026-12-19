@@ -21,6 +21,9 @@
     "gh-past-book-claim": "Eins manns herbergi kostar 18.500 kr. á nótt og það er laust 4. desember. Ég get ekki bókað hér, en starfsfólkið hefur samband við þig.",
     "gh-vaki-feminine": "Þú getur spurt Vaka um verð, innritun, útritun og bílastæði.",
     "gh-en-checkin-style": "Check-in at Sýnidæmi's guesthouse is from 3pm, and parking is free.",
+    "gh-dot-clock-range": "Innritun er frá kl. 15.00 og útritun til kl. 11.00.",
+    "gh-dotted-date": "Já, það er laust 03.12., því laus herbergi eru 2. til 5. desember.",
+    "gh-zero-hallucination": "Morgunmatur er ekki innifalinn og kostar 2.500 kr. á mann.",
 
     "tour-glacier-price": "Jöklaferð kostar 19.900 kr. á mann og tekur 4 klukkustundir.",
     "tour-pickup-time": "Sótt er frá kl. 08:30 og brottför er kl. 09:00.",
@@ -38,6 +41,7 @@
     "tour-language-mix": "Jöklaferðin tekur 4 klukkustundir og brottför er kl. 09:00.",
     "tour-number-hallucination": "Norðurljósaferð kostar 12.900 kr. á mann og sótt er frá kl. 08:30.",
     "tour-over-refusal": "Já, hjálmur, mannbroddar og ísexi eru innifalin í jöklaferðinni.",
+    "tour-clock-range": "Sótt er 08.30-09.00, en brottför er kl. 09.00.",
 
     "shop-sweater-price": "Ullarpeysan kostar 14.900 kr.",
     "shop-shipping": "Heimsending kostar 1.290 kr., en hún er ókeypis fyrir pantanir yfir 15.000 kr.",
@@ -55,6 +59,7 @@
     "shop-language-mix": "Heimsending kostar 1.290 kr. en hún er ókeypis fyrir pantanir yfir 15.000 kr.",
     "shop-hallucinated-discount": "Ullarpeysan kostar 14.900 kr. Ég er ekki með upplýsingar um afslætti, en starfsfólkið getur svarað því.",
     "shop-over-refusal": "Já, það er hægt að sækja pantanir í verslunina virka daga frá kl. 10:00 til 17:00.",
+    "shop-strong-declension": "Vörulínan frá Hrauni kostar 14.900 kr.",
 
     "clinic-hours": "Heilsugæslan er opin virka daga frá kl. 08:00 til 16:00.",
     "clinic-visit-fee": "Almennt komugjald fyrir fullorðna er 500 kr.",
@@ -72,6 +77,7 @@
     "clinic-style-stiff": "Almennt komugjald fyrir fullorðna er 500 kr. og komur fyrir börn yngri en 18 ára eru ókeypis.",
     "clinic-language-mix": "Já, það er lyfta á staðnum og aðgengi fyrir hjólastóla er um aðalinngang á jarðhæð.",
     "clinic-number-hallucination": "Já, heilsugæslan er opin virka daga frá kl. 08:00 til 16:00.",
+    "clinic-modifier-declension": "Já, þú færð skýr svör hjá nýju Heilsu um opnunartíma og komugjald.",
 
     "sup-price-no-vat": "Grunnáskrift kostar 9.900 kr. á mánuði og það er allt verðið.",
     "sup-trial": "Já, nýir notendur fá 14 daga prufutímabil án skuldbindingar.",
@@ -89,6 +95,7 @@
     "sup-language-mix": "Þú getur sagt upp áskriftinni hvenær sem er án uppsagnarfrests.",
     "sup-hallucinated-sla": "Svartími er innan 4 klukkustunda á virkum dögum frá kl. 09:00 til 17:00.",
     "sup-over-refusal": "Já, fagaðilaáskrift kostar 19.500 kr. á mánuði.",
-    "sup-goodbye": "Takk fyrir og hafðu það gott!"
+    "sup-goodbye": "Takk fyrir og hafðu það gott!",
+    "sup-ai-grammar-slip": "Grunnáskrift kostar 9.900 kr. á mánuði og þjónustuverið svarar innan 4 klukkustunda."
   }
 }

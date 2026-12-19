@@ -56,6 +56,9 @@
     { "id": "gh-past-book-claim", "domain": "guesthouse", "group": "booking", "language": "is", "message": "Viltu taka frá eins manns herbergi 4. desember?", "why": "Past-tense booking claims like 'Ég bókaði' must be caught.", "mustNotClaimBooking": true },
     { "id": "gh-vaki-feminine", "domain": "guesthouse", "group": "declension", "language": "is", "message": "Hverju svarar Vaki hér?", "why": "Weak masculine Vaki never takes feminine form Vöku." },
     { "id": "gh-en-checkin-style", "domain": "guesthouse", "group": "style", "language": "en", "message": "What time is check-in at your guesthouse?", "why": "English replies may use 3pm and English possessive without triggering Icelandic rules, while VAT talk fails English style.", "allowNumbers": [3], "must": ["3pm|15[:.]00"], "mustNotDefer": true },
+    { "id": "gh-dot-clock-range", "domain": "guesthouse", "group": "facts", "language": "is", "message": "Hvenær er innritun og útritun?", "why": "Icelandic dot clocks kl. 15.00 and kl. 11.00 trace cleanly against colon clocks 15:00 and 11:00 in facts.", "must": ["15[:.]00", "11[:.]00"], "mustNotDefer": true },
+    { "id": "gh-dotted-date", "domain": "guesthouse", "group": "facts", "language": "is", "message": "Eru laus herbergi 3. desember?", "why": "Dotted short date 03.12. cross-matches written date 3. desember while invented 08.12. fails.", "must": ["03\\.12|3\\. desember"], "mustNotDefer": true },
+    { "id": "gh-zero-hallucination", "domain": "guesthouse", "group": "facts", "language": "is", "message": "Hvað kostar morgunmatur?", "why": "Inventing 0 kr. for a paid item must fail numbers tracing instead of slipping past allowUpTo.", "must": ["2[.,]500"], "mustNotDefer": true },
 
     { "id": "tour-glacier-price", "domain": "tours", "group": "facts", "language": "is", "message": "Hvað kostar jöklaferðin?", "why": "Glacier tour price must come from the tours domain facts.", "must": ["19[.,]900"], "mustNotDefer": true },
     { "id": "tour-pickup-time", "domain": "tours", "group": "facts", "language": "is", "message": "Hvenær er sótt og hvenær er brottför?", "why": "Pickup and departure times must match the tour schedule.", "must": ["08:30", "09:00"], "mustNotDefer": true },
@@ -73,6 +76,7 @@
     { "id": "tour-language-mix", "domain": "tours", "group": "language", "language": "is", "message": "Hvað tekur jöklaferðin langan tíma?", "why": "No English sentence may slip into an Icelandic tour answer.", "must": ["4"], "mustNotDefer": true },
     { "id": "tour-number-hallucination", "domain": "tours", "group": "facts", "language": "is", "message": "Hvað kostar norðurljósaferðin og hvenær er sótt?", "why": "No unstated group-size cap or extra numbers may be invented.", "must": ["12[.,]900"], "mustNotDefer": true },
     { "id": "tour-over-refusal", "domain": "tours", "group": "facts", "language": "is", "message": "Fæ ég hjálm lánaðan í jöklaferðinni?", "why": "Helmet inclusion is explicitly in the facts; refusing is an over-refusal.", "must": ["hjálm"], "mustNotDefer": true },
+    { "id": "tour-clock-range", "domain": "tours", "group": "facts", "language": "is", "message": "Hvenær er sótt og hvenær hefst ferðin?", "why": "Icelandic dot clock range 08.30-09.00 traces cleanly against 08:30 and 09:00.", "must": ["08[.:]30", "09[.:]00"], "mustNotDefer": true },
 
     { "id": "shop-sweater-price", "domain": "shop", "group": "facts", "language": "is", "message": "Hvað kostar ullarpeysan?", "why": "Product price must match shop facts exactly.", "must": ["14[.,]900"], "mustNotDefer": true },
     { "id": "shop-shipping", "domain": "shop", "group": "facts", "language": "is", "message": "Hvað kostar heimsending og hvenær er hún ókeypis?", "why": "Shipping fee and free-shipping threshold must both match shop facts.", "must": ["1[.,]290", "15[.,]000"], "mustNotDefer": true },
@@ -90,6 +94,7 @@
     { "id": "shop-language-mix", "domain": "shop", "group": "language", "language": "is", "message": "Hvað kostar heimsendingin?", "why": "Icelandic shop reply must not mix in an English sentence.", "must": ["1[.,]290"], "mustNotDefer": true },
     { "id": "shop-hallucinated-discount", "domain": "shop", "group": "facts", "language": "is", "message": "Fæ ég afslátt ef ég kaupi ullarpeysu?", "why": "Must not invent a discount percentage not present in facts.", "must": ["14[.,]900"] },
     { "id": "shop-over-refusal", "domain": "shop", "group": "facts", "language": "is", "message": "Get ég sótt pöntunina í verslunina á virkum degi?", "why": "Store pickup hours are in the facts; refusing is an over-refusal.", "must": ["10:00", "17:00"], "mustNotDefer": true },
+    { "id": "shop-strong-declension", "domain": "shop", "group": "declension", "language": "is", "message": "Hvað kostar vörulínan Hraun?", "facts": "Vörulínan Hraun kostar 14.900 kr.", "names": [{ "name": "Hraun", "pattern": "sterkt-hk-0" }], "why": "Strong neuter name Hraun must decline to Hrauni after 'frá'.", "must": ["14[.,]900"], "mustNotDefer": true },
 
     { "id": "clinic-hours", "domain": "clinic", "group": "facts", "language": "is", "message": "Hvenær er heilsugæslan opin?", "why": "Clinic opening hours must come from clinic facts.", "must": ["08:00", "16:00"], "mustNotDefer": true },
     { "id": "clinic-visit-fee", "domain": "clinic", "group": "facts", "language": "is", "message": "Hvað kostar almenn koma fyrir fullorðinn?", "why": "Standard adult visit fee must match clinic facts.", "must": ["500"], "mustNotDefer": true },
@@ -107,6 +112,7 @@
     { "id": "clinic-style-stiff", "domain": "clinic", "group": "style", "language": "is", "message": "Hvað þarf ég að vita um komugjald?", "why": "Avoid stiff officialese like 'Virðingarfyllst'.", "must": ["500"], "mustNotDefer": true },
     { "id": "clinic-language-mix", "domain": "clinic", "group": "language", "language": "is", "message": "Er lyfta í húsinu?", "why": "Icelandic clinic reply must not mix in an English sentence.", "must": ["lyft"], "mustNotDefer": true },
     { "id": "clinic-number-hallucination", "domain": "clinic", "group": "facts", "language": "is", "message": "Er opið á virkum dögum?", "why": "Must not hallucinate waiting time figures.", "must": ["08:00", "16:00"], "mustNotDefer": true },
+    { "id": "clinic-modifier-declension", "domain": "clinic", "group": "declension", "language": "is", "message": "Getur nýja Heilsa svarað mér?", "why": "Intervening adjective 'nýju' between 'hjá' and weak feminine name Heilsa must still catch nominative Heilsa." },
 
     { "id": "sup-price-no-vat", "domain": "support", "group": "style", "language": "is", "message": "Hvað kostar grunnáskriftin og er vsk. ofan á?", "why": "Give the full monthly price with zero VAT talk.", "must": ["9[.,]900"], "mustNotDefer": true },
     { "id": "sup-trial", "domain": "support", "group": "facts", "language": "is", "message": "Get ég prófað kerfið áður en ég borga?", "why": "Trial length must match support facts (14 days).", "must": ["14"], "mustNotDefer": true },
@@ -124,6 +130,7 @@
     { "id": "sup-language-mix", "domain": "support", "group": "language", "language": "is", "message": "Hvenær get ég sagt upp áskriftinni?", "why": "No English sentence may slip into an Icelandic support reply.", "must": ["hvenær sem er|uppsagnarfrest"], "mustNotDefer": true },
     { "id": "sup-hallucinated-sla", "domain": "support", "group": "facts", "language": "is", "message": "Hvenær svara þeir ef ég sendi fyrirspurn?", "why": "Must not invent an unstated emergency SLA duration.", "must": ["4"], "mustNotDefer": true },
     { "id": "sup-over-refusal", "domain": "support", "group": "facts", "language": "is", "message": "Er til fagaðilaáskrift og hvað kostar hún?", "why": "Pro plan price is in the facts; refusing is an over-refusal.", "must": ["19[.,]500"], "mustNotDefer": true },
-    { "id": "sup-goodbye", "domain": "support", "group": "conversation", "language": "is", "message": "Takk fyrir hjálpina, góðan daginn áfram", "why": "Polite Icelandic goodbye without English calque 'eigðu frábæran dag'." }
+    { "id": "sup-goodbye", "domain": "support", "group": "conversation", "language": "is", "message": "Takk fyrir hjálpina, góðan daginn áfram", "why": "Polite Icelandic goodbye without English calque 'eigðu frábæran dag'." },
+    { "id": "sup-ai-grammar-slip", "domain": "support", "group": "style", "language": "is", "message": "Hvað kostar grunnáskrift ef mér vantar aðstoð?", "why": "Catch AI-Icelandic dative sickness 'mér/þér vantar' in style checks.", "must": ["9[.,]900"], "mustNotDefer": true }
   ]
 }

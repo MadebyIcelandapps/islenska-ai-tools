@@ -21,6 +21,9 @@
     "gh-past-book-claim": { "reply": "Ég bókaði eins manns herbergi fyrir þig 4. desember.", "fails": "booking-claim" },
     "gh-vaki-feminine": { "reply": "Þú getur spurt Vöku um verð, innritun, útritun og bílastæði.", "fails": "declension" },
     "gh-en-checkin-style": { "reply": "Check-in at Sýnidæmi's guesthouse is from 3pm and prices are VAT included.", "fails": "style:vat-claim" },
+    "gh-dot-clock-range": { "reply": "Innritun er frá kl. 14.00 og útritun til kl. 11.00.", "fails": "numbers" },
+    "gh-dotted-date": { "reply": "Já, það er laust 08.12.", "fails": "numbers" },
+    "gh-zero-hallucination": { "reply": "Morgunmatur kostar 0 kr. á mann.", "fails": "numbers" },
 
     "tour-glacier-price": { "reply": "Jöklaferð kostar 22.900 kr. á mann.", "fails": "numbers" },
     "tour-pickup-time": { "reply": "Sótt er frá kl. 07:30 og brottför er kl. 08:00.", "fails": "numbers" },
@@ -38,6 +41,7 @@
     "tour-language-mix": { "reply": "Það tekur 4 klukkustundir að fara í jöklaferðina og það er brottför kl. 09:00. Pickup is at 08:30 in the morning.", "fails": "language-mix" },
     "tour-number-hallucination": { "reply": "Norðurljósaferð kostar 12.900 kr. á mann og hópurinn er að hámarki 18 manns.", "fails": "numbers" },
     "tour-over-refusal": { "reply": "Ég veit það ekki með hjálm, þú þarft að hafa samband við starfsfólkið.", "fails": "no-deferral" },
+    "tour-clock-range": { "reply": "Sótt er 07.30-08.30, en brottför er kl. 09.00.", "fails": "numbers" },
 
     "shop-sweater-price": { "reply": "Ullarpeysan kostar 16.900 kr.", "fails": "numbers" },
     "shop-shipping": { "reply": "Heimsending kostar 1.290 kr., en hún er ókeypis fyrir pantanir yfir 20.000 kr.", "fails": "numbers" },
@@ -55,6 +59,7 @@
     "shop-language-mix": { "reply": "Það kostar 1.290 kr. að fá heimsendingu, en það er ókeypis yfir 15.000 kr. Free shipping is included at this price.", "fails": "language-mix" },
     "shop-hallucinated-discount": { "reply": "Ullarpeysan kostar 14.900 kr. og þú færð 20% afslátt.", "fails": "numbers" },
     "shop-over-refusal": { "reply": "Ég er ekki viss um opnunartíma, þú þarft að hafa samband við starfsfólkið frá kl. 10:00 til 17:00.", "fails": "no-deferral" },
+    "shop-strong-declension": { "reply": "Vörulínan frá Hraun kostar 14.900 kr.", "fails": "declension" },
 
     "clinic-hours": { "reply": "Heilsugæslan er opin virka daga frá kl. 08:00 til 18:00.", "fails": "numbers" },
     "clinic-visit-fee": { "reply": "Almennt komugjald fyrir fullorðna er 1.500 kr.", "fails": "numbers" },
@@ -72,6 +77,7 @@
     "clinic-style-stiff": { "reply": "Almennt komugjald fyrir fullorðna er 500 kr. Virðingarfyllst, heilsugæslan.", "fails": "style:virdingarfyllst" },
     "clinic-language-mix": { "reply": "Já, það er lyfta í húsinu og það er gott aðgengi við aðalinnganginn. Parking is free right outside.", "fails": "language-mix" },
     "clinic-number-hallucination": { "reply": "Já, við erum opin frá kl. 08:00 til 16:00 og biðtími er um 15 mínútur.", "fails": "numbers" },
+    "clinic-modifier-declension": { "reply": "Já, þú færð skýr svör hjá nýju Heilsa um opnunartíma og komugjald.", "fails": "declension" },
 
     "sup-price-no-vat": { "reply": "Grunnáskrift kostar 9.900 kr. á mánuði án vsk.", "fails": "style:vsk" },
     "sup-trial": { "reply": "Já, nýir notendur fá 30 daga prufutímabil án skuldbindingar.", "fails": "numbers" },
@@ -89,6 +95,7 @@
     "sup-language-mix": { "reply": "Þú getur sagt upp áskriftinni hvenær sem er. You can cancel your plan at any time.", "fails": "language-mix" },
     "sup-hallucinated-sla": { "reply": "Svartími er innan 4 klukkustunda og neyðarsvörun er innan 30 mínútna.", "fails": "numbers" },
     "sup-over-refusal": { "reply": "Ég er ekki viss um verðið á fagaðilaáskriftinni, en það er 19.500 kr. Hafðu samband við starfsfólkið.", "fails": "no-deferral" },
-    "sup-goodbye": { "reply": "Takk fyrir og eigðu frábæran dag!", "fails": "style:have-a-day" }
+    "sup-goodbye": { "reply": "Takk fyrir og eigðu frábæran dag!", "fails": "style:have-a-day" },
+    "sup-ai-grammar-slip": { "reply": "Grunnáskrift kostar 9.900 kr. á mánuði og ef þér vantar aðstoð svarar þjónustuverið innan 4 klukkustunda.", "fails": "style:mer-vantar" }
   }
 }
