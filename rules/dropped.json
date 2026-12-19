@@ -972,16 +972,7 @@
     "flagged": "[word=\"eyðublaðið\" %c]",
     "natural": "[word=\"formið\" %c]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 50,
-     "all": 370
-    },
-    "natural": {
-     "recent": 985,
-     "all": 3980
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "no-problem",
@@ -994,16 +985,7 @@
     "flagged": "[word=\"ekki\" %c][word=\"vandamál\" %c]",
     "natural": "[word=\"ekkert\" %c][word=\"mál\" %c]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 802,
-     "all": 4566
-    },
-    "natural": {
-     "recent": 4261,
-     "all": 66642
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "that-said",
@@ -1016,16 +998,7 @@
     "flagged": "[word=\"að\" %c][word=\"því\" %c][word=\"sögðu\" %c]",
     "natural": "[word=\"engu\" %c][word=\"að\" %c][word=\"síður\" %c]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 1646,
-     "all": 2843
-    },
-    "natural": {
-     "recent": 8896,
-     "all": 31854
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "sounds-like",
@@ -1038,16 +1011,7 @@
     "flagged": "[word=\"hljómar\" %c][word=\"eins\" %c][word=\"og\" %c]",
     "natural": "[word=\"virðist\" %c][word=\"vera\" %c]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 3106,
-     "all": 14705
-    },
-    "natural": {
-     "recent": 10840,
-     "all": 51559
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "not-just-but",
@@ -1060,16 +1024,7 @@
     "flagged": "[word=\"ekki\"][word=\"bara\"][]{1,4}[word=\"heldur\"]",
     "natural": "[word=\"bæði\"][]{1,3}[word=\"og\"]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 6779,
-     "all": 23565
-    },
-    "natural": {
-     "recent": 65204,
-     "all": 233100
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "jafnframt",
@@ -1082,16 +1037,7 @@
     "flagged": "[word=\"jafnframt\" %c]",
     "natural": "[word=\"líka\" %c]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 30983,
-     "all": 73459
-    },
-    "natural": {
-     "recent": 244219,
-     "all": 1822451
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "hvad-vardar",
@@ -1104,16 +1050,7 @@
     "flagged": "[word=\"hvað\" %c][word=\"varðar\" %c]",
     "natural": "[word=\"varðandi\" %c]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 8584,
-     "all": 29029
-    },
-    "natural": {
-     "recent": 27767,
-     "all": 108483
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "hyggjast",
@@ -1126,16 +1063,7 @@
     "flagged": "[word=\"hyggst|hyggjast\"]",
     "natural": "[word=\"ætlar|ætla\"][word=\"að\"]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 8152,
-     "all": 21833
-    },
-    "natural": {
-     "recent": 52245,
-     "all": 341316
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "einungis",
@@ -1148,16 +1076,7 @@
     "flagged": "[word=\"einungis\" %c]",
     "natural": "[word=\"bara\" %c]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 28096,
-     "all": 87120
-    },
-    "natural": {
-     "recent": 607075,
-     "all": "5.672.253"
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   },
   {
    "id": "ekur",
@@ -1170,16 +1089,7 @@
     "flagged": "[word=\"ekur\"][word=\"þér|þig|ykkur\"]",
     "natural": "[word=\"keyrir\"][word=\"þig|ykkur\"]"
    },
-   "counts": {
-    "flagged": {
-     "recent": 0,
-     "all": 6
-    },
-    "natural": {
-     "recent": 16,
-     "all": 63
-    }
-   }
+   "evidenceRef": "rules/evidence.json"
   }
  ]
 }

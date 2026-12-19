@@ -27,9 +27,12 @@ for (const r of rules) {
     assert.equal(r.suggest.includes("\u2014"), false, `${r.id}: em dash in suggest`);
   });
   for (const bad of r.examples?.bad ?? []) {
-    test(`${r.id}: caught under lang auto: ${bad}`, () => {
+    test(`${r.id}: caught under lang auto with trimmed match: ${bad}`, () => {
       const hits = checkStyle(bad, { rules, scope: "product", lang: "auto" }).filter((h) => h.rule === r.id);
       assert.ok(hits.length > 0, `lang: "auto" missed ${r.id} on: ${bad}`);
+      for (const h of hits) {
+        assert.equal(/^\s|\s$/.test(h.match), false, `${r.id} match has leading or trailing whitespace: ${JSON.stringify(h.match)}`);
+      }
     });
   }
   if (r.basis === "native") {
@@ -74,6 +77,8 @@ test("rules/evidence.json#review records all 166 baseline rules accurately", () 
       assert.ok(entry, `DROP rule ${id} missing from rules/dropped.json`);
       assert.ok(entry.reviewed, `DROP rule ${id} missing reviewed date in dropped.json`);
       assert.ok(entry.reviewReason, `DROP rule ${id} missing reviewReason in dropped.json`);
+      assert.equal(entry.evidenceRef, "rules/evidence.json", `DROP rule ${id} must reference rules/evidence.json instead of duplicating counts`);
+      assert.equal(entry.counts, undefined, `DROP rule ${id} should not duplicate counts already stored in rules/evidence.json`);
     }
   }
   const added = [...activeIds].filter((id) => !decisions[id]).length;
@@ -117,10 +122,48 @@ test("RESEARCH.md has no em dashes and documents the native rule-by-rule review"
   assert.match(research, /Native rule-by-rule review/);
 });
 
-test("no rule the corpus contradicted is back in the list", () => {
+test("no active IS or EN rule produces leading or trailing whitespace in any bad-example match", () => {
+  for (const lang of ["is", "en"]) {
+    const langRules = loadRules(lang);
+    for (const r of langRules) {
+      for (const bad of r.examples?.bad ?? []) {
+        const hits = checkStyle(bad, { rules: langRules, scope: "product" }).filter((h) => h.rule === r.id);
+        assert.ok(hits.length > 0, `${lang}/${r.id} missed bad example: ${bad}`);
+        for (const h of hits) {
+          assert.equal(/^\s|\s$/.test(h.match), false, `${lang}/${r.id} match has leading or trailing whitespace: ${JSON.stringify(h.match)}`);
+        }
+      }
+    }
+  }
+});
+
+test("no rule the corpus contradicted is back in the list and dropped counts or evidenceRef entries are numeric", () => {
   const active = new Set(rules.map((r) => r.id));
   assert.ok(dropped.length > 0);
-  for (const d of dropped) assert.ok(!active.has(d.id), `${d.id} was dropped for lack of evidence`);
+  const assertNumericCounts = (label, obj) => {
+    for (const side of ["flagged", "natural"]) {
+      for (const span of ["recent", "all"]) {
+        const val = obj?.[side]?.[span];
+        assert.equal(typeof val, "number", `${label}.${side}.${span} must be a number, got ${typeof val} (${JSON.stringify(val)})`);
+        assert.ok(Number.isFinite(val) && Number.isInteger(val) && val >= 0, `${label}.${side}.${span} must be a finite non-negative integer, got ${val}`);
+      }
+    }
+  };
+  for (const d of dropped) {
+    assert.ok(!active.has(d.id), `${d.id} was dropped for lack of evidence`);
+    assert.ok(d.counts !== undefined || d.evidenceRef === "rules/evidence.json", `${d.id} must have counts or evidenceRef: "rules/evidence.json"`);
+    if (d.counts !== undefined) {
+      assertNumericCounts(`${d.id}.counts`, d.counts);
+    }
+    if (d.evidenceRef !== undefined) {
+      assert.equal(d.evidenceRef, "rules/evidence.json", `${d.id}: unexpected evidenceRef ${JSON.stringify(d.evidenceRef)}`);
+      const ref = evidence[d.id];
+      assert.ok(ref, `${d.id}: evidenceRef points to rules/evidence.json but rules.${d.id} is missing`);
+      assertNumericCounts(`evidence.rules.${d.id}`, ref);
+      assert.equal(ref.flaggedQuery, d.evidence?.flagged, `${d.id}: flaggedQuery mismatch with rules/evidence.json`);
+      assert.equal(ref.naturalQuery, d.evidence?.natural, `${d.id}: naturalQuery mismatch with rules/evidence.json`);
+    }
+  }
 });
 
 test("lang auto keeps Icelandic rules off English lines and on Icelandic ones", () => {

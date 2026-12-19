@@ -282,7 +282,7 @@
    "id": "fragment-triplet",
    "group": "ad-speak",
    "why": "Three one-word sentences in a row ('Rautt ljós. Sveitt. Alvöru.') is a copywriting tic.",
-   "pattern": "(?<=^|[.!?]\\s+)\\p{Lu}\\p{L}*(?:\\s\\p{L}+)?\\.\\s+\\p{Lu}\\p{L}*\\.\\s+\\p{Lu}\\p{L}*\\.",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)\\p{Lu}\\p{L}*(?:\\s\\p{L}+)?\\.\\s+\\p{Lu}\\p{L}*\\.\\s+\\p{Lu}\\p{L}*\\.",
    "flags": "u",
    "scope": "product",
    "severity": "error",

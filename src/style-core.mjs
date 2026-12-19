@@ -39,7 +39,7 @@ const ICELANDIC_DISTINCT =
 // Icelandic word is on the line too (Spanish "confirmó ella" has the vowel but not the word).
 const ACCENTED = /[áéíóúýÁÉÍÓÚÝ]/;
 const ICELANDIC_WORD =
-  /(?<!\p{L})(?:er|eru|og|að|ég|hvar|hvað|hvernig|hvenær|get|getur|má|fyrir|með|frá|til|ekki|hægt|án|hjá|úr|sem|aftur|strax|bara|líka|mjög|oft|núna|hér|þar|eftir|yfir|undir)(?!\p{L})/iu;
+  /(?<!\p{L})(?:er|eru|og|að|ég|hvar|hvað|hvernig|hvenær|getur|má|fyrir|með|frá|til|ekki|hægt|án|hjá|úr|sem|aftur|strax|bara|líka|mjög|oft|núna|hér|þar|eftir|yfir|undir)(?!\p{L})/iu;
 const looksIcelandic = (line) =>
   ICELANDIC_LETTERS.test(line) ||
   ICELANDIC_DISTINCT.test(line) ||
@@ -61,7 +61,7 @@ function lineLanguageFits(rule, line) {
   return guess === rule.lang;
 }
 
-const SEVERITY_RANK = { error: 2, warning: 1 };
+const SEVERITY_RANK = { error: 2, warning: 1, warn: 1 };
 
 /**
  * Every hit: [{ rule, severity, line, column, match, why, suggest, context }].
@@ -82,7 +82,7 @@ export function checkStyle(text, { rules, scope = "all", fileName, lang } = {}) 
       if (!m[0]) continue;
       const line = lineAt(text, m.index);
       if (rule.allowMarker && line.includes(rule.allowMarker)) continue;
-      if (lang === "auto" && !lineLanguageFits(rule, lineAt(seen, m.index))) continue;
+      if (lang === "auto" && !lineLanguageFits(rule, lineAt(masked, m.index))) continue;
       const pos = lineCol(text, m.index);
       const hit = {
         rule: rule.id,
@@ -110,7 +110,7 @@ function getReplaceEntries(rule) {
   entries = Object.entries(rule.replace ?? {})
     .sort((a, b) => b[0].length - a[0].length)
     .map(([from, to]) => {
-      const body = escapeRe(from).replace(/\s+/g, "\\s+");
+      const body = escapeRe(from).replace(/\s+/g, "[ \\t]+");
       return {
         to,
         stickyRe: new RegExp(`${LB}${body}${RB}`, "yiu"),
@@ -141,7 +141,7 @@ export function rewriteStyle(text, { rules, scope = "all", fileName, lang } = {}
       if (!m[0]) continue;
       const line = lineAt(text, m.index);
       if (rule.allowMarker && line.includes(rule.allowMarker)) continue;
-      if (lang === "auto" && !lineLanguageFits(rule, lineAt(seen, m.index))) continue;
+      if (lang === "auto" && !lineLanguageFits(rule, lineAt(masked, m.index))) continue;
 
       let matched = null;
       for (const entry of entries) {

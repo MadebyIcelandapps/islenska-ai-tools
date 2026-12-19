@@ -2447,8 +2447,8 @@
   "date": "2026-12-19",
   "baselineCount": 166,
   "summary": {
-   "keep": 96,
-   "fix": 60,
+   "keep": 95,
+   "fix": 61,
    "drop": 10,
    "added": 13,
    "activeTotal": 169
@@ -2957,7 +2957,7 @@
    "med-tilliti-til": {
     "action": "FIX",
     "group": "stiff",
-    "reason": "Report-style preposition ('með tilliti til' -> 'miðað við'); downgraded to warning and added safe replace map."
+    "reason": "Report-style preposition ('með tilliti til' -> 'miðað við'); downgraded to warning without auto-rewrite because 'með tilliti til' governs genitive while 'miðað við' governs accusative."
    },
    "i-ljosi-thess": {
     "action": "FIX",
@@ -2970,9 +2970,9 @@
     "reason": "Archaic/stiff verb ('kunngjöra' -> 'tilkynna', 'kynna')."
    },
    "aeskja": {
-    "action": "KEEP",
+    "action": "FIX",
     "group": "stiff",
-    "reason": "Formal/stiff verb ('æskja' -> 'óska eftir', 'vilja')."
+    "reason": "Formal/stiff verb ('æskja' -> 'óska eftir', 'vilja'); made optional object group wrap whitespace plus {RB} so match has no trailing space."
    },
    "hyggjast": {
     "action": "DROP",
@@ -3117,17 +3117,17 @@
    "language-capital": {
     "action": "FIX",
     "group": "grammar",
-    "reason": "Extended lookbehind to start-of-string prepositions so sentence-initial 'Á Ensku og Þýsku.' is caught."
+    "reason": "Extended lookbehind to start-of-string prepositions so sentence-initial 'Á Ensku og Þýsku.' is caught, and covered u-umlaut forms Fr[aö]nsk and D[aö]nsk."
    },
    "date-order": {
     "action": "FIX",
     "group": "grammar",
-    "reason": "Restricted day numbers to 1..31 and blocked percentages so 'Afsláttur í nóvember 50%.' is not falsely flagged."
+    "reason": "Restricted day numbers to 1..31 (including zero-padded 01..09) and blocked percentages so 'Afsláttur í nóvember 50%.' is not falsely flagged."
    },
    "am-pm": {
     "action": "FIX",
     "group": "grammar",
-    "reason": "Restricted hour to 1..12 with a leading digit boundary so codes like '100pm' and '99pm' are not falsely flagged."
+    "reason": "Restricted hour to 1..12 (including zero-padded 01..09) with a leading digit boundary so codes like '100pm' and '99pm' are not falsely flagged."
    },
    "thousands-comma": {
     "action": "FIX",

@@ -453,7 +453,7 @@
    "id": "se-conditional",
    "group": "stiff",
    "why": "Starting a condition with 'Sé ...' is formal. Everyday Icelandic says 'Ef ... er'.",
-   "pattern": "(?<=^|[.!?]\\s+)Sé\\s+(?:svarið|verðið|ferðin|plantan|moldin|opinber|þetta|það){RB}",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)Sé\\s+(?:svarið|verðið|ferðin|plantan|moldin|opinber|þetta|það){RB}",
    "flags": "u",
    "scope": "all",
    "severity": "error",
@@ -508,9 +508,6 @@
    "scope": "all",
    "severity": "warning",
    "suggest": "miðað við",
-   "replace": {
-    "með tilliti til": "miðað við"
-   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -576,7 +573,7 @@
    "id": "aeskja",
    "group": "stiff",
    "why": "'Æskja' is formal. Say 'óska eftir' or 'vilja'.",
-   "pattern": "{LB}æsk(?:ja|ir|ið|um|ti|tu)\\s+(?:þess|eftir)?",
+   "pattern": "{LB}æsk(?:ja|ir|ið|um|ti|tu)(?:\\s+(?:þess|eftir))?{RB}",
    "scope": "all",
    "severity": "error",
    "suggest": "óska eftir",
