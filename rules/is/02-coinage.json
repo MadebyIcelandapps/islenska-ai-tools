@@ -102,6 +102,16 @@
    "scope": "all",
    "severity": "error",
    "suggest": "netfang",
+   "replace": {
+    "tölvupóstfang": "netfang",
+    "tölvupóstfangi": "netfangi",
+    "tölvupóstfangið": "netfangið",
+    "tölvupóstfanginu": "netfanginu",
+    "tölvupóstfangs": "netfangs",
+    "tölvupóstfangsins": "netfangsins",
+    "tölvupóstföng": "netföng",
+    "tölvupóstföngin": "netföngin"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -125,6 +135,16 @@
    "scope": "all",
    "severity": "error",
    "suggest": "tölvupóstur",
+   "replace": {
+    "rafpóstur": "tölvupóstur",
+    "rafpóst": "tölvupóst",
+    "rafpósti": "tölvupósti",
+    "rafpósts": "tölvupósts",
+    "rafpóstinn": "tölvupóstinn",
+    "rafpósturinn": "tölvupósturinn",
+    "rafpóstinum": "tölvupóstinum",
+    "rafpóstsins": "tölvupóstsins"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -166,10 +186,10 @@
   {
    "id": "smaskilabod",
    "group": "coinage",
-   "why": "'Smáskilaboð' is the official word for a text message; people say 'SMS' or 'skilaboð'.",
+   "why": "'Smáskilaboð' is the official word for a text message; people usually say 'SMS' or 'skilaboð'.",
    "pattern": "{LB}smáskilaboð\\p{L}*",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "SMS, skilaboð",
    "basis": "native",
    "origin": "ai",
@@ -194,6 +214,14 @@
    "scope": "all",
    "severity": "error",
    "suggest": "lykilorð",
+   "replace": {
+    "aðgangsorð": "lykilorð",
+    "aðgangsorði": "lykilorði",
+    "aðgangsorðið": "lykilorðið",
+    "aðgangsorðinu": "lykilorðinu",
+    "aðgangsorðs": "lykilorðs",
+    "aðgangsorðsins": "lykilorðsins"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -263,6 +291,14 @@
    "scope": "all",
    "severity": "error",
    "suggest": "póstlisti",
+   "replace": {
+    "tölvupóstlisti": "póstlisti",
+    "tölvupóstlista": "póstlista",
+    "tölvupóstlistinn": "póstlistinn",
+    "tölvupóstlistann": "póstlistann",
+    "tölvupóstlistanum": "póstlistanum",
+    "tölvupóstlistans": "póstlistans"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -275,29 +311,6 @@
     ],
     "good": [
      "Skráðu þig á póstlistann."
-    ]
-   }
-  },
-  {
-   "id": "eydublad-web",
-   "group": "coinage",
-   "why": "On the web it is 'formið'. 'Eyðublað' is a paper form.",
-   "pattern": "{LB}eyðublað\\p{L}*",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "formið",
-   "basis": "native",
-   "origin": "ours",
-   "evidence": {
-    "flagged": "[word=\"eyðublaðið\" %c]",
-    "natural": "[word=\"formið\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Fylltu út eyðublaðið hér fyrir neðan."
-    ],
-    "good": [
-     "Fylltu út formið hér fyrir neðan."
     ]
    }
   },

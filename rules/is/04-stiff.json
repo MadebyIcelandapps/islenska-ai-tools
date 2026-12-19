@@ -18,10 +18,10 @@
    },
    "examples": {
     "bad": [
-     "Vinsamlegast snúðu þér til fyrirtækisins."
+     "Vinsamlegast sendu okkur línu ef eitthvað er."
     ],
     "good": [
-     "Hafðu endilega samband við fyrirtækið."
+     "Sendu okkur endilega línu ef eitthvað er."
     ]
    }
   },
@@ -78,8 +78,11 @@
    "why": "'Sökum' is formal. Say 'vegna'.",
    "pattern": "{LB}sökum{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "vegna",
+   "replace": {
+    "sökum": "vegna"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -119,36 +122,16 @@
    }
   },
   {
-   "id": "jafnframt",
-   "group": "stiff",
-   "why": "'Jafnframt' is report language. In copy say 'líka'.",
-   "pattern": "{LB}jafnframt{RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "líka",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"jafnframt\" %c]",
-    "natural": "[word=\"líka\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Við bjóðum jafnframt upp á akstur."
-    ],
-    "good": [
-     "Við bjóðum líka upp á akstur."
-    ]
-   }
-  },
-  {
    "id": "thar-af-leidandi",
    "group": "stiff",
    "why": "'Þar af leiðandi' is formal. Say 'þess vegna'.",
    "pattern": "{LB}þar\\s+af\\s+leiðandi{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "þess vegna",
+   "replace": {
+    "þar af leiðandi": "þess vegna"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -425,6 +408,9 @@
    "scope": "all",
    "severity": "error",
    "suggest": "héðan í frá",
+   "replace": {
+    "eftirleiðis": "héðan í frá"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -467,7 +453,7 @@
    "id": "se-conditional",
    "group": "stiff",
    "why": "Starting a condition with 'Sé ...' is formal. Everyday Icelandic says 'Ef ... er'.",
-   "pattern": "(?:^|[.!?]\\s+)Sé\\s+(?:svarið|verðið|ferðin|plantan|moldin|opinber|þetta|það){RB}",
+   "pattern": "(?<=^|[.!?]\\s+)Sé\\s+(?:svarið|verðið|ferðin|plantan|moldin|opinber|þetta|það){RB}",
    "flags": "u",
    "scope": "all",
    "severity": "error",
@@ -480,7 +466,8 @@
    },
    "examples": {
     "bad": [
-     "Sé svarið ekki í skránni lætur hann þig vita."
+     "Sé svarið ekki í skránni lætur hann þig vita.",
+     "Hafðu þetta í huga. Sé svarið ekki í skránni lætur hann þig vita."
     ],
     "good": [
      "Ef svarið er ekki í skránni lætur hann þig vita."
@@ -495,6 +482,9 @@
    "scope": "all",
    "severity": "error",
    "suggest": "eins fljótt og hægt er",
+   "replace": {
+    "og auðið er": "og hægt er"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -511,36 +501,16 @@
    }
   },
   {
-   "id": "hvad-vardar",
-   "group": "stiff",
-   "why": "'Hvað varðar' is report language. Say 'um' or start with the thing.",
-   "pattern": "{LB}hvað\\s+varðar{RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "um ...",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"hvað\" %c][word=\"varðar\" %c]",
-    "natural": "[word=\"varðandi\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Hvað varðar verðið, þá er það 24.900 kr."
-    ],
-    "good": [
-     "Verðið er 24.900 kr."
-    ]
-   }
-  },
-  {
    "id": "med-tilliti-til",
    "group": "stiff",
    "why": "'Með tilliti til' is report language. Say 'miðað við'.",
    "pattern": "{LB}með\\s+tilliti\\s+til{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "miðað við",
+   "replace": {
+    "með tilliti til": "miðað við"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -562,7 +532,7 @@
    "why": "'Í ljósi þess að' is formal. Say 'af því að' or 'þar sem'.",
    "pattern": "{LB}í\\s+ljósi\\s+þess\\s+að{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "af því að",
    "basis": "native",
    "origin": "ai",
@@ -626,29 +596,6 @@
    }
   },
   {
-   "id": "hyggjast",
-   "group": "stiff",
-   "why": "'Hyggst' is news language. Say 'ætlar'.",
-   "pattern": "{LB}hygg(?:st|jast|ðist|ðust){RB}",
-   "scope": "all",
-   "severity": "error",
-   "suggest": "ætlar",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"hyggst|hyggjast\"]",
-    "natural": "[word=\"ætlar|ætla\"][word=\"að\"]"
-   },
-   "examples": {
-    "bad": [
-     "Hyggst þú dvelja lengur?"
-    ],
-    "good": [
-     "Ætlarðu að vera lengur?"
-    ]
-   }
-  },
-  {
    "id": "aetid",
    "group": "stiff",
    "why": "'Ætíð' is old-fashioned. Say 'alltaf'.",
@@ -656,6 +603,9 @@
    "scope": "all",
    "severity": "error",
    "suggest": "alltaf",
+   "replace": {
+    "ætíð": "alltaf"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -679,6 +629,9 @@
    "scope": "all",
    "severity": "error",
    "suggest": "alls staðar",
+   "replace": {
+    "hvarvetna": "alls staðar"
+   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -691,29 +644,6 @@
     ],
     "good": [
      "Norðurljósin sjást víða."
-    ]
-   }
-  },
-  {
-   "id": "einungis",
-   "group": "stiff",
-   "why": "'Einungis' is formal. Say 'bara' or 'aðeins'.",
-   "pattern": "{LB}einungis{RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "bara, aðeins",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"einungis\" %c]",
-    "natural": "[word=\"bara\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Einungis tíu sæti eru laus."
-    ],
-    "good": [
-     "Það eru bara tíu sæti laus."
     ]
    }
   },
@@ -737,29 +667,6 @@
     ],
     "good": [
      "Afsakaðu þetta, við lögum það."
-    ]
-   }
-  },
-  {
-   "id": "ekur",
-   "group": "stiff",
-   "why": "'Ekur' is written style. Everyday Icelandic says 'keyrir'.",
-   "pattern": "{LB}(?:ekur|ekið|ók|óku|aka|ekur\\s+þér)\\s+(?:þér|þig|ykkur|beint|af\\s+stað){RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "keyrir",
-   "basis": "native",
-   "origin": "ours",
-   "evidence": {
-    "flagged": "[word=\"ekur\"][word=\"þér|þig|ykkur\"]",
-    "natural": "[word=\"keyrir\"][word=\"þig|ykkur\"]"
-   },
-   "examples": {
-    "bad": [
-     "Bílstjórinn ekur þér á hótelið."
-    ],
-    "good": [
-     "Bílstjórinn keyrir þig á hótelið."
     ]
    }
   },

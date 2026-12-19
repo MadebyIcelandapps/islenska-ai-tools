@@ -10,6 +10,9 @@
    "scope": "all",
    "severity": "error",
    "suggest": "Ég vil",
+   "replace": {
+    "ég vill": "ég vil"
+   },
    "basis": "grammar",
    "origin": "owner",
    "evidence": {
@@ -33,6 +36,12 @@
    "scope": "all",
    "severity": "error",
    "suggest": "Mig langar",
+   "replace": {
+    "mér langar": "mig langar",
+    "þér langar": "þig langar",
+    "honum langar": "hann langar",
+    "henni langar": "hana langar"
+   },
    "basis": "grammar",
    "origin": "ai",
    "evidence": {
@@ -56,6 +65,13 @@
    "scope": "all",
    "severity": "error",
    "suggest": "Ég hlakka til",
+   "replace": {
+    "mér hlakkar": "ég hlakka",
+    "mig hlakkar": "ég hlakka",
+    "þér hlakkar": "þú hlakkar",
+    "þig hlakkar": "þú hlakkar",
+    "okkur hlakkar": "við hlökkum"
+   },
    "basis": "grammar",
    "origin": "ai",
    "evidence": {
@@ -133,10 +149,10 @@
    },
    "examples": {
     "bad": [
-     "Við vonum að þú getur ánægður."
+     "Við vonum að þú getur komið á morgun."
     ],
     "good": [
-     "Við vonum að þú getir sáttur."
+     "Við vonum að þú getir komið á morgun."
     ]
    }
   },
@@ -156,10 +172,10 @@
    },
    "examples": {
     "bad": [
-     "Við vonum að þú vilt ánægður."
+     "Við vonum að þú vilt koma aftur."
     ],
     "good": [
-     "Við vonum að þú viljir sáttur."
+     "Við vonum að þú viljir koma aftur."
     ]
    }
   },
@@ -179,10 +195,10 @@
    },
    "examples": {
     "bad": [
-     "Við vonum að þú átt ánægður."
+     "Við vonum að þú átt góðan dag fram undan."
     ],
     "good": [
-     "Við vonum að þú eigir sáttur."
+     "Við vonum að þú eigir góðan dag fram undan."
     ]
    }
   },
@@ -202,10 +218,10 @@
    },
    "examples": {
     "bad": [
-     "Við vonum að þú nýtur ánægður."
+     "Við vonum að þú nýtur ferðarinnar."
     ],
     "good": [
-     "Við vonum að þú njótir sáttur."
+     "Við vonum að þú njótir ferðarinnar."
     ]
    }
   },
@@ -236,7 +252,7 @@
    "id": "month-capital",
    "group": "grammar",
    "why": "Month and weekday names are lower case in Icelandic: 'í desember', 'á mánudaginn'.",
-   "pattern": "(?<=\\p{Ll}[,]?\\s)(?:Janúar|Febrúar|Mars|Apríl|Maí|Júní|Júlí|Ágúst|September|Október|Nóvember|Desember|Mánudag|Þriðjudag|Miðvikudag|Fimmtudag|Föstudag|Laugardag|Sunnudag)\\p{L}*",
+   "pattern": "(?<=\\p{Ll},?\\s|\\d\\.\\s|(?<!\\p{L})[ÍÁ]\\s)(?:Janúar|Febrúar|Mars|Apríl|Maí|Júní|Júlí|September|Október|Nóvember|Desember){RB}|(?<=(?<!\\p{L})(?:[íÍ]|[fF]rá|[tT]il|byrjun|lok|miðjum)\\s|\\d\\.\\s)Ágúst{RB}|(?<=\\p{Ll},?\\s|(?<!\\p{L})[ÍÁ]\\s)(?:Mánud|Þriðjud|Miðvikud|Fimmtud|Föstud|Laugard|Sunnud)(?:ag|eg|ög)\\p{L}*",
    "flags": "u",
    "scope": "all",
    "severity": "error",
@@ -245,10 +261,14 @@
    "origin": "ai",
    "examples": {
     "bad": [
-     "Opið í Desember og á Mánudögum."
+     "Opið í Desember og á Mánudögum.",
+     "Laust 3. Desember.",
+     "Opið í Ágúst og 1. Ágúst."
     ],
     "good": [
-     "Opið í desember og á mánudögum."
+     "Opið í desember og á mánudögum.",
+     "Hafðu samband við Ágúst.",
+     "Sendu póst til Ágústu og kveðju frá Ágústi og Ágústssyni."
     ]
    }
   },
@@ -256,7 +276,7 @@
    "id": "language-capital",
    "group": "grammar",
    "why": "Names of languages are lower case in Icelandic: 'á ensku', 'á íslensku'.",
-   "pattern": "(?<=\\s(?:á|í|og|eða|frá|um|til|úr)\\s)(?:Ensk|Íslensk|Þýsk|Fransk|Dönsk|Spænsk|Pólsk|Sænsk|Norsk|Ítölsk|Japönsk|Kínversk|Kóresk|Rússnesk|Hollensk)\\p{L}*",
+   "pattern": "(?<=(?:^|\\s)(?:[áÁ]|[íÍ]|og|eða|[fF]rá|[uU]m|[tT]il|[úÚ]r)\\s)(?:Ensk|Íslensk|Þýsk|Fransk|Dönsk|Spænsk|Pólsk|Sænsk|Norsk|Ítölsk|Japönsk|Kínversk|Kóresk|Rússnesk|Hollensk)\\p{L}*",
    "flags": "u",
    "scope": "all",
    "severity": "error",
@@ -265,10 +285,12 @@
    "origin": "ai",
    "examples": {
     "bad": [
-     "Leiðsögn á Ensku og Þýsku."
+     "Leiðsögn á Ensku og Þýsku.",
+     "Á Ensku og Þýsku."
     ],
     "good": [
-     "Leiðsögn á ensku og þýsku."
+     "Leiðsögn á ensku og þýsku.",
+     "Á ensku og þýsku."
     ]
    }
   },
@@ -276,7 +298,7 @@
    "id": "date-order",
    "group": "grammar",
    "why": "Icelandic dates are '3. desember', not 'desember 3' or '3 desember'.",
-   "pattern": "{LB}(?:janúar|febrúar|mars|apríl|maí|júní|júlí|ágúst|september|október|nóvember|desember)\\s+\\d{1,2}(?:st|nd|rd|th)?(?!\\d)(?!\\.\\d)|(?<![\\d.])\\d{1,2}\\s+(?:janúar|febrúar|mars|apríl|maí|júní|júlí|ágúst|september|október|nóvember|desember){RB}",
+   "pattern": "{LB}(?:janúar|febrúar|mars|apríl|maí|júní|júlí|ágúst|september|október|nóvember|desember)\\s+(?:3[01]|[12]\\d|[1-9])(?:st|nd|rd|th)?(?![\\d%]|\\.\\d|\\s*%)|(?<![\\d.])(?:3[01]|[12]\\d|[1-9])\\s+(?:janúar|febrúar|mars|apríl|maí|júní|júlí|ágúst|september|október|nóvember|desember){RB}",
    "scope": "all",
    "severity": "error",
    "suggest": "3. desember",
@@ -288,7 +310,8 @@
      "Laust 3 desember."
     ],
     "good": [
-     "Laust 3. desember."
+     "Laust 3. desember.",
+     "Afsláttur í nóvember 50%."
     ]
    }
   },
@@ -296,7 +319,7 @@
    "id": "am-pm",
    "group": "grammar",
    "why": "Icelandic uses the 24-hour clock: 'kl. 15:00', not '3pm'.",
-   "pattern": "(?<![\\p{L}])\\d{1,2}(?::\\d{2})?\\s*(?:am|pm|a\\.m\\.|p\\.m\\.)(?![\\p{L}])",
+   "pattern": "(?<![\\p{L}\\d])(?:1[0-2]|[1-9])(?::[0-5]\\d)?\\s*(?:am|pm|a\\.m\\.|p\\.m\\.)(?![\\p{L}])",
    "scope": "all",
    "severity": "error",
    "suggest": "kl. 15:00",
@@ -307,7 +330,8 @@
      "Brottför kl. 3pm."
     ],
     "good": [
-     "Brottför kl. 15:00."
+     "Brottför kl. 15:00.",
+     "Skýrslan vísar í 100pm og 99pm."
     ]
    }
   },
@@ -315,7 +339,7 @@
    "id": "thousands-comma",
    "group": "grammar",
    "why": "In Icelandic krónur the thousands mark is a dot: '24.900 kr.'.",
-   "pattern": "(?<![\\d.,])\\d{1,3}(?:,\\d{3})+(?![\\d,])\\s*(?:kr|krónur)",
+   "pattern": "(?<![\\d.,])\\d{1,3}(?:,\\d{3})+(?![\\d,])\\s*(?:kr|krónur|króna|krónum){RB}",
    "scope": "all",
    "severity": "error",
    "suggest": "24.900 kr.",
@@ -323,7 +347,9 @@
    "origin": "ai",
    "examples": {
     "bad": [
-     "Verð: 24,900 kr."
+     "Verð: 24,900 kr.",
+     "Verð: 24,900 króna.",
+     "Kostar 24,900 krónum meira."
     ],
     "good": [
      "Verð: 24.900 kr."
@@ -334,7 +360,7 @@
    "id": "english-quotes",
    "group": "grammar",
    "why": "Icelandic quotes open low: „svona“. English “quotes” look foreign.",
-   "pattern": "(?:^|[\\s(])“(?=\\p{L})",
+   "pattern": "(?<=^|[\\s(])“(?=\\p{L})",
    "flags": "u",
    "scope": "all",
    "severity": "error",
@@ -367,6 +393,369 @@
     ],
     "good": [
      "Skoðaðu verðskrána hjá Vaka."
+    ]
+   }
+  },
+  {
+   "id": "mer-vantar",
+   "group": "grammar",
+   "why": "'Mér vantar' is wrong in standard Icelandic: 'vanta' takes an accusative subject ('mig vantar', 'þig vantar').",
+   "pattern": "{LB}(?:mér|þér|honum|henni)\\s+vantar{RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "Mig vantar",
+   "replace": {
+    "mér vantar": "mig vantar",
+    "þér vantar": "þig vantar",
+    "honum vantar": "hann vantar",
+    "henni vantar": "hana vantar"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Mér vantar hjálp með bókunina.",
+     "Honum vantar upplýsingar um verðið."
+    ],
+    "good": [
+     "Mig vantar hjálp með bókunina.",
+     "Hann vantar upplýsingar um verðið."
+    ]
+   }
+  },
+  {
+   "id": "mer-dreymdi",
+   "group": "grammar",
+   "why": "'Mér dreymdi' is wrong in standard Icelandic: 'dreyma' takes an accusative subject ('mig dreymdi', 'mig dreymir').",
+   "pattern": "{LB}(?:mér|þér|honum|henni)\\s+dreym(?:di|ir){RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "Mig dreymdi",
+   "replace": {
+    "mér dreymdi": "mig dreymdi",
+    "þér dreymdi": "þig dreymdi",
+    "honum dreymdi": "hann dreymdi",
+    "henni dreymdi": "hana dreymdi",
+    "mér dreymir": "mig dreymir",
+    "þér dreymir": "þig dreymir",
+    "honum dreymir": "hann dreymir",
+    "henni dreymir": "hana dreymir"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Mér dreymdi um Ísland í nótt."
+    ],
+    "good": [
+     "Mig dreymdi um Ísland í nótt."
+    ]
+   }
+  },
+  {
+   "id": "thakka-thig",
+   "group": "grammar",
+   "why": "'Þakka' governs the dative case for the person thanked: say 'þakka þér', not 'þakka þig'.",
+   "pattern": "{LB}(?:þakk(?:a|ar|aði|að|ið)|þökkum)\\s+(?:þig|mig){RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "þakka þér",
+   "replace": {
+    "þakka þig": "þakka þér",
+    "þakkar þig": "þakkar þér",
+    "þakkaði þig": "þakkaði þér",
+    "þakkað þig": "þakkað þér",
+    "þökkum þig": "þökkum þér",
+    "þakkið þig": "þakkið þér",
+    "þakka mig": "þakka mér",
+    "þakkar mig": "þakkar mér",
+    "þakkaði mig": "þakkaði mér",
+    "þakkað mig": "þakkað mér",
+    "þakkið mig": "þakkið mér"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Ég þakka þig kærlega fyrir bókunina.",
+     "Við þökkum þig fyrir skilaboðin."
+    ],
+    "good": [
+     "Ég þakka þér kærlega fyrir bókunina.",
+     "Við þökkum þér fyrir skilaboðin."
+    ]
+   }
+  },
+  {
+   "id": "hjalpa-thig",
+   "group": "grammar",
+   "why": "'Hjálpa' governs the dative case: say 'hjálpa þér' and 'hjálpa mér', not 'hjálpa þig' or 'hjálpa mig'.",
+   "pattern": "{LB}(?:hjálp(?:a|ar|aði|að|ið)|hjálpum)\\s+(?:þig|mig){RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "hjálpa þér",
+   "replace": {
+    "hjálpa þig": "hjálpa þér",
+    "hjálpar þig": "hjálpar þér",
+    "hjálpaði þig": "hjálpaði þér",
+    "hjálpað þig": "hjálpað þér",
+    "hjálpum þig": "hjálpum þér",
+    "hjálpa mig": "hjálpa mér",
+    "hjálpar mig": "hjálpar mér",
+    "hjálpaði mig": "hjálpaði mér",
+    "hjálpað mig": "hjálpað mér",
+    "hjálpið mig": "hjálpið mér"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Ég skal hjálpa þig með bókunina.",
+     "Ég get hjálpað þig með þetta.",
+     "Hann hjálpar þig á morgun."
+    ],
+    "good": [
+     "Ég skal hjálpa þér með bókunina.",
+     "Ég get hjálpað þér með þetta.",
+     "Hann hjálpar þér á morgun."
+    ]
+   }
+  },
+  {
+   "id": "treysta-thig",
+   "group": "grammar",
+   "why": "'Treysta' governs the dative case: say 'treysta þér' and 'treysti þér', not 'treysta þig'.",
+   "pattern": "{LB}treyst(?:a|i|ir|um|ið|u)?\\s+(?:þig|mig){RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "treysta þér",
+   "replace": {
+    "treysta þig": "treysta þér",
+    "treysti þig": "treysti þér",
+    "treystir þig": "treystir þér",
+    "treystum þig": "treystum þér",
+    "treystið þig": "treystið þér",
+    "treystu þig": "treystu þér",
+    "treyst þig": "treyst þér",
+    "treysta mig": "treysta mér",
+    "treysti mig": "treysti mér",
+    "treystir mig": "treystir mér",
+    "treystið mig": "treystið mér",
+    "treystu mig": "treystu mér",
+    "treyst mig": "treyst mér"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Við treystum þig til að sjá um þetta.",
+     "Þú getur treyst mig."
+    ],
+    "good": [
+     "Við treystum þér til að sjá um þetta.",
+     "Þú getur treyst mér."
+    ]
+   }
+  },
+  {
+   "id": "spyrja-ther",
+   "group": "grammar",
+   "why": "'Spyrja' governs the accusative case for the person asked: say 'spyrja þig', not 'spyrja þér'.",
+   "pattern": "{LB}(?:spyr(?:ja|ð|jum|jið)?|spur(?:ði|ðir|ðum|ðuð|ðu|t))\\s+(?:þér|mér){RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "spyrja þig",
+   "replace": {
+    "spyrja þér": "spyrja þig",
+    "spyr þér": "spyr þig",
+    "spyrjum þér": "spyrjum þig",
+    "spurði þér": "spurði þig",
+    "spurðum þér": "spurðum þig",
+    "spurðu þér": "spurðu þig",
+    "spurt þér": "spurt þig",
+    "spyrja mér": "spyrja mig",
+    "spyr mér": "spyr mig",
+    "spyrð mér": "spyrð mig",
+    "spyrjið mér": "spyrjið mig",
+    "spurði mér": "spurði mig",
+    "spurðir mér": "spurðir mig",
+    "spurðuð mér": "spurðuð mig",
+    "spurðu mér": "spurðu mig",
+    "spurt mér": "spurt mig"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Má ég spyrja þér um verðið?",
+     "Hann spurði mér um innritun."
+    ],
+    "good": [
+     "Má ég spyrja þig um verðið?",
+     "Hann spurði mig um innritun."
+    ]
+   }
+  },
+  {
+   "id": "i-islandi",
+   "group": "grammar",
+   "why": "Iceland takes the preposition 'á', never 'í': say 'á Íslandi', not 'í Íslandi'.",
+   "pattern": "{LB}í\\s+Íslandi{RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "á Íslandi",
+   "replace": {
+    "í íslandi": "á Íslandi"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Gistihúsið er í Íslandi.",
+     "Í Íslandi er gott að ferðast."
+    ],
+    "good": [
+     "Gistihúsið er á Íslandi.",
+     "Á Íslandi er gott að ferðast."
+    ]
+   }
+  },
+  {
+   "id": "samband-til",
+   "group": "grammar",
+   "why": "'Hafa samband' takes 'við' plus accusative ('hafa samband við okkur'), never 'til'.",
+   "pattern": "{LB}(?:haf(?:a|ðu|ið|t)|hef(?:ur)?|höfum)\\s+samband\\s+til\\s+(?:okkar|mín|þín|þeirra|ykkar|hans|hennar){RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "hafa samband við okkur",
+   "replace": {
+    "samband til okkar": "samband við okkur",
+    "samband til mín": "samband við mig",
+    "samband til þín": "samband við þig",
+    "samband til ykkar": "samband við ykkur",
+    "samband til hans": "samband við hann",
+    "samband til hennar": "samband við hana"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Hafðu samband til okkar ef þú þarft aðstoð.",
+     "Starfsfólkið hefur samband til þín."
+    ],
+    "good": [
+     "Hafðu samband við okkur ef þú þarft aðstoð.",
+     "Starfsfólkið hefur samband við þig."
+    ]
+   }
+  },
+  {
+   "id": "i-stadin-typo",
+   "group": "grammar",
+   "why": "'Í staðinn' is spelled with double 'n', not 'í staðin'.",
+   "pattern": "{LB}í\\s+staðin{RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "í staðinn",
+   "replace": {
+    "í staðin": "í staðinn"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Veldu þetta í staðin fyrir hitt."
+    ],
+    "good": [
+     "Veldu þetta í staðinn fyrir hitt."
+    ]
+   }
+  },
+  {
+   "id": "thessvegna-joined",
+   "group": "grammar",
+   "why": "'Þess vegna' is always written as two words in Icelandic, not 'þessvegna'.",
+   "pattern": "{LB}þessvegna{RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "þess vegna",
+   "replace": {
+    "þessvegna": "þess vegna"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Þessvegna er gott að bóka snemma."
+    ],
+    "good": [
+     "Þess vegna er gott að bóka snemma."
+    ]
+   }
+  },
+  {
+   "id": "afhverju-joined",
+   "group": "grammar",
+   "why": "'Af hverju' is always written as two words in Icelandic, not 'afhverju'.",
+   "pattern": "{LB}afhverju{RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "af hverju",
+   "replace": {
+    "afhverju": "af hverju"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Afhverju er morgunmatur ekki innifalinn?"
+    ],
+    "good": [
+     "Af hverju er morgunmatur ekki innifalinn?"
+    ]
+   }
+  },
+  {
+   "id": "engann-typo",
+   "group": "grammar",
+   "why": "'Engan' is spelled with a single 'n', not 'engann'.",
+   "pattern": "{LB}engann{RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "engan",
+   "replace": {
+    "engann": "engan"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Það kostar engann aukakostnað."
+    ],
+    "good": [
+     "Það kostar engan aukakostnað."
+    ]
+   }
+  },
+  {
+   "id": "a-medan-ad",
+   "group": "grammar",
+   "why": "'Á meðan' does not take 'að' after it: write 'á meðan', not 'á meðan að'.",
+   "pattern": "{LB}á\\s+meðan\\s+að{RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "á meðan",
+   "replace": {
+    "á meðan að": "á meðan"
+   },
+   "basis": "grammar",
+   "origin": "ai",
+   "examples": {
+    "bad": [
+     "Bíddu á meðan að ég skoða bókunina."
+    ],
+    "good": [
+     "Bíddu á meðan ég skoða bókunina."
     ]
    }
   }

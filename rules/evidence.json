@@ -2442,5 +2442,848 @@
    },
    "checked": "2026-10-25"
   }
+ },
+ "review": {
+  "date": "2026-12-19",
+  "baselineCount": 166,
+  "summary": {
+   "keep": 96,
+   "fix": 60,
+   "drop": 10,
+   "added": 13,
+   "activeTotal": 169
+  },
+  "decisions": {
+   "long-dash": {
+    "action": "FIX",
+    "group": "house",
+    "reason": "Owner house ban on em/en dash punctuation; fixed en-dash regex with lookarounds so match has no leading space and marked langNeutral for short lines."
+   },
+   "smid": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner house rule replacing stiff software 'smíðað/smíði' with everyday 'gert/bjó til/gerð'; replace map and examples are clean."
+   },
+   "skruna": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner house rule replacing coined 'skrunaðu' with natural 'sjáðu neðar'; corpus confirms 'skrolla' over 'skruna'."
+   },
+   "sjalfa": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner house rule replacing coined 'sjálfa' with 'selfie'; pattern safely targets photo-taking context."
+   },
+   "gervigreind": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner product-scope rule keeping AI out of marketing copy while permitting legally required notices via allowMarker."
+   },
+   "spjallmenni": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner product-scope rule avoiding dated 'spjallmenni' in favour of product name or 'aðstoðarmaður'."
+   },
+   "litil": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner product-scope rule removing belittling size qualifiers like 'lítil fyrirtæki'; short-line auto-detection now catches all bad examples."
+   },
+   "vsk": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Core owner rule quoting full customer prices with no VAT talk; pattern cleanly matches vsk variants and virðisaukaskattur."
+   },
+   "honesty-as-selling-point": {
+    "action": "FIX",
+    "group": "house",
+    "reason": "Owner product-scope rule; removed bare 'einungis' from pattern to eliminate false alarms and overlap with stiff rules."
+   },
+   "easy-steps": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner product-scope rule flagging tired 'þrjú einföld skref' copywriting."
+   },
+   "google-claim": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner product-scope rule flagging 'finnst á Google' as a non-selling-point."
+   },
+   "bara-ja": {
+    "action": "FIX",
+    "group": "house",
+    "reason": "Owner house rule; made 'bara' optional so 'Svaraðu „já“' without 'bara' is also caught."
+   },
+   "pilot": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner product-scope rule avoiding 'prufuverkefni' and 'pilot' labels."
+   },
+   "my-own-label": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner product-scope rule avoiding self-deprecating 'mitt eigið verkefni' labels."
+   },
+   "slash-gender": {
+    "action": "FIX",
+    "group": "house",
+    "reason": "Owner house rule; required at least two letters before '/' or '(' so 'N/A' and 'Q/A' are not falsely flagged."
+   },
+   "vaki-feminine": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner brand declension rule catching erroneous feminine inflections of masculine brand name Vaki."
+   },
+   "talk-to-us": {
+    "action": "FIX",
+    "group": "house",
+    "reason": "Strong native calque rule ('talaðu við okkur' -> 'hafðu samband'); added safe one-to-one replace map."
+   },
+   "how-we-connect": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner house rule catching literal English heading calque 'Hvernig við tengjumst'."
+   },
+   "tol": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner product-scope warning preferring 'tól' over 'verkfæri' in software copy; context lookahead avoids hardware false hits."
+   },
+   "paste-limdu": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner house rule preferring 'settu inn' over literal 'límdu' for pasting URLs or text."
+   },
+   "domain": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner house rule preferring established Icelandic 'lén' over English 'domain'."
+   },
+   "vendor": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Owner house rule replacing English 'vendor' with 'söluaðili' or 'birgir'."
+   },
+   "ascii-icelandic": {
+    "action": "KEEP",
+    "group": "house",
+    "reason": "Product-scope grammar check catching ASCII-folded Icelandic words missing þ, ð, æ or ö."
+   },
+   "exclaim-double": {
+    "action": "FIX",
+    "group": "house",
+    "reason": "Clean punctuation check for repeated exclamation marks; marked langNeutral so short lines like 'Velkomin!!' are caught under lang auto."
+   },
+   "smaforrit": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "Officialese coinage ('smáforrit'); everyday Icelandic strongly prefers 'app' (10:1 since 2018)."
+   },
+   "vefsetur": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "Stiff officialese coinage ('vefsetur'); everyday Icelandic says 'vefur' or 'vefsíða'."
+   },
+   "veffang": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "Dictionary coinage ('veffang'); everyday Icelandic says 'slóð' or 'vefslóð'."
+   },
+   "heimilisfang-url": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "Clear calque confusing street address ('heimilisfang') with web URL ('slóð'); pattern is safely scoped to web contexts."
+   },
+   "tolvupostfang": {
+    "action": "FIX",
+    "group": "coinage",
+    "reason": "Stiff coinage ('tölvupóstfang' -> 'netfang'); added safe morphological replace map."
+   },
+   "rafpostur": {
+    "action": "FIX",
+    "group": "coinage",
+    "reason": "Dated coinage ('rafpóstur' -> 'tölvupóstur'); added safe morphological replace map."
+   },
+   "veraldarvefur": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "Dated 1990s coinage ('veraldarvefur'); everyday Icelandic says 'netið'."
+   },
+   "smaskilabod": {
+    "action": "FIX",
+    "group": "coinage",
+    "reason": "Official term ('smáskilaboð') still appears on bank and public sites; downgraded from error to warning while suggesting 'SMS' or 'skilaboð'."
+   },
+   "adgangsord": {
+    "action": "FIX",
+    "group": "coinage",
+    "reason": "Officialese coinage ('aðgangsorð' -> 'lykilorð'); added safe morphological replace map."
+   },
+   "fesbok": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "Jokey purist coinage ('Fésbók'); normal Icelandic copy uses 'Facebook'."
+   },
+   "nidurhala": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "Clumsy back-formed verb ('niðurhala'); pattern targets verb forms while leaving noun 'niðurhal' alone."
+   },
+   "tolvupostlisti": {
+    "action": "FIX",
+    "group": "coinage",
+    "reason": "Wordy compound ('tölvupóstlisti' -> 'póstlisti'); added safe morphological replace map."
+   },
+   "eydublad-web": {
+    "action": "DROP",
+    "group": "coinage",
+    "reason": "'Eyðublað' is standard modern Icelandic for both web and paper forms; corpus ratio against 'formið' was skewed by unrelated senses of 'form' (shape, fitness)."
+   },
+   "sokn-pickup": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "High-value rule catching AI mistranslation of hotel pickup as 'sókn' (attack or parish)."
+   },
+   "innifela": {
+    "action": "KEEP",
+    "group": "coinage",
+    "reason": "Active verb 'innifela' copies English 'include'; idiomatic Icelandic uses participle 'innifalinn/innifalið'."
+   },
+   "preposed-possessive": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Warning catches English-order possessives ('á þinni síðu' -> 'á síðunni þinni') on common site nouns."
+   },
+   "i-gegnum-channel": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Warning catches English 'through/via' calque ('í gegnum formið/tölvupóst') in favour of 'í forminu' or 'í tölvupósti'."
+   },
+   "reach-out": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Clear LLM calque ('ná til okkar' from 'reach out'); Icelandic says 'hafa samband'."
+   },
+   "have-a-day": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Clear English calque ('Hafðu góðan dag' -> 'Eigðu góðan dag'); added safe replace entry for 'hafðu góðan dag'."
+   },
+   "no-problem": {
+    "action": "DROP",
+    "group": "calque",
+    "reason": "Pattern '{LB}ekki vandamál{RB}' falsely flags everyday Icelandic predicates like 'Það er ekki vandamál' (802 recent / 4,566 all-time corpus hits)."
+   },
+   "welcome-to": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Clear calque ('þú ert velkominn að'); natural Icelandic uses 'þér er velkomið að' or 'endilega'."
+   },
+   "youre-welcome": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Clear English chatbot calque ('Þú ert velkominn!'); switched sentence boundary to lookbehind so match no longer includes leading '. '."
+   },
+   "that-said": {
+    "action": "DROP",
+    "group": "calque",
+    "reason": "'Að því sögðu' has 1,646 recent (2,843 all-time) hits in modern Icelandic news and forums; flagging it as an error is purist and corpus query compared it against stiffer 'engu að síður'."
+   },
+   "how-sounds": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Owner-flagged English calque ('hvernig hljómar það?' -> 'hentar það?')."
+   },
+   "sounds-like": {
+    "action": "DROP",
+    "group": "calque",
+    "reason": "'Það hljómar eins og' is completely normal everyday Icelandic (3,106 recent / 14,705 all-time corpus hits); flagging it causes frequent false alarms."
+   },
+   "gera-sens": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Pure LLM calque ('gerir sens', 0 corpus hits); Icelanders say 'meikar sens' casually or 'er skynsamlegt' in copy."
+   },
+   "gera-mun-fyrir": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Clear English calque ('gera mikinn mun fyrir'); idiomatic Icelandic says 'skipta miklu máli fyrir'."
+   },
+   "would-love-to": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Clear English calque; fixed 'myndim' regex typo to match full subject-verb paradigms (ég myndi, þú myndir, við myndum, þið mynduð)."
+   },
+   "make-it-easy": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Wordy English calque ('gerir það auðvelt að' -> 'auðveldar')."
+   },
+   "basis": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Blatant English calque ('á daglegum grundvelli', 0 recent hits -> 'daglega')."
+   },
+   "in-what-today": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Stock English call-centre calque ('aðstoðað þig í dag')."
+   },
+   "here-to-help": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Stock AI chatbot calque ('Ég er hér til að hjálpa')."
+   },
+   "let-me": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Stock English chatbot calque ('Leyfðu mér að athuga' -> 'Ég skal athuga')."
+   },
+   "understand-perfectly": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Stock AI support calque ('Ég skil fullkomlega' -> 'Ég skil það vel')."
+   },
+   "summarize": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Clear English calque ('til að draga saman' -> 'í stuttu máli'); added safe replace map."
+   },
+   "worth-mentioning": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Chatty filler ('það er vert að nefna'); still grammatical Icelandic (210 recent hits), so downgraded from error to warning."
+   },
+   "as-an-ai": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Pure LLM boilerplate ('Sem gervigreind get ég ekki')."
+   },
+   "great-question": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Classic chatbot tic ('Frábær spurning!'); switched sentence boundary to lookbehind so mid-paragraph match has no leading '. '."
+   },
+   "great-choice": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Classic chatbot tic ('Frábært val!')."
+   },
+   "whether-you-are": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Translated sales opener ('Hvort sem þú ert...'); switched sentence boundary to lookbehind for clean match spans."
+   },
+   "not-just-but": {
+    "action": "DROP",
+    "group": "calque",
+    "reason": "'Ekki bara ... heldur (líka)' is standard idiomatic Icelandic (6,779 recent / 23,565 all-time hits); flagging it hurts trust."
+   },
+   "both-gender-double": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Owner/house rule against clumsy doubled gender pairs; fixed 'viss eða vissu' typo and added common doubled pairs (ánægð/ánægður, sátt/sáttur, tilbúin/tilbúinn, velkomin/velkominn)."
+   },
+   "where-relative": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Clear calque (', hvar þú getur' -> 'þar sem'); converted comma prefix to lookbehind so match starts at 'hvar'."
+   },
+   "whose-relative": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Clear calque (', hvers eigandi' -> 'sem'); converted comma prefix to lookbehind so match starts at 'hvers'."
+   },
+   "lifandi-leidsogn": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Clear mistranslation of English 'live guide' ('lifandi leiðsögn' -> 'leiðsögn' or 'leiðsögumaður')."
+   },
+   "state-progressive": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Clear English progressive calque ('ég er að skilja/vita/þurfa/vilja'); removed 'eiga' to avoid false positives on 'eiga góðan dag' or childbirth."
+   },
+   "per-unit": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Clear English 'per' calque ('per manneskju/nótt' -> 'á mann/nótt'); added safe replace entries."
+   },
+   "heyra-fra": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "'Heyra frá þér' is used in Icelandic emails (71 vs 150 recent), though 'heyra í þér' is warmer; downgraded from error to warning."
+   },
+   "vertu-viss": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Calque of 'make sure' ('vertu viss um að' -> 'passaðu að'); downgraded to warning and added safe replace entry."
+   },
+   "gakktu-ur-skugga": {
+    "action": "FIX",
+    "group": "calque",
+    "reason": "Grammatical but formal phrasing ('gakktu úr skugga um' -> 'passaðu að'); downgraded from error to warning."
+   },
+   "own-pace": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Clear calque of 'at your own pace' ('á þínum eigin hraða' -> 'í rólegheitum')."
+   },
+   "eiga-godan-tima": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Blatant calque of 'have a good time' ('eigðu góðan tíma', 0 recent hits -> 'góða skemmtun')."
+   },
+   "hvar-get-eg-fundid": {
+    "action": "KEEP",
+    "group": "calque",
+    "reason": "Clear calque of 'where can I find' ('hvar get ég fundið' -> 'hvar finn ég')."
+   },
+   "vinsamlegast": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Good warning against stiff boilerplate 'vinsamlegast'; updated bad example so it no longer double-hits 'snudu-ther-til'."
+   },
+   "eigi-ad-sidur": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Archaic formal phrase ('eigi að síður' -> 'samt')."
+   },
+   "ella": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Archaic lowercase 'ella' (case-sensitive pattern safely avoids personal name 'Ella')."
+   },
+   "sokum": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Formal preposition ('sökum' -> 'vegna', identical genitive governance); added safe replace map and tuned severity to warning."
+   },
+   "ennfremur": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Formal report connector ('ennfremur' -> 'líka', 'auk þess')."
+   },
+   "jafnframt": {
+    "action": "DROP",
+    "group": "stiff",
+    "reason": "'Jafnframt' is normal modern Icelandic across business sites and news (30,983 recent / 73,459 all-time hits), parallel to already-dropped 'einnig'."
+   },
+   "thar-af-leidandi": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Formal connector ('þar af leiðandi' -> 'þess vegna'); added safe replace map and tuned severity to warning."
+   },
+   "yður": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Archaic formal pronoun ('yður' -> 'þér', 'ykkur')."
+   },
+   "ver": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Archaic pronoun ('vér' -> 'við'); accented spelling avoids any false hit on 'ver'."
+   },
+   "virdingarfyllst": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Overly formal sign-off ('virðingarfyllst' -> 'Kveðja', 'Bestu kveðjur')."
+   },
+   "vinsemd-og-virdingu": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Overly formal sign-off ('með vinsemd og virðingu' -> 'Kveðja')."
+   },
+   "kaeri-vidskiptavinur": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Stiff mass-mail greeting ('kæri viðskiptavinur'), appropriately scoped as warning."
+   },
+   "ofangreint": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Bureaucratic report wording ('ofangreint/framangreint/neðangreint')."
+   },
+   "tedur": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Archaic legal/officialese word ('téður' -> 'þessi')."
+   },
+   "thess-ma-geta": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Journalistic filler ('þess má geta að'), appropriately scoped as warning."
+   },
+   "skal": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Legalistic 'skal' safely restricted to administrative verbs so everyday 'Ég skal athuga' is never flagged."
+   },
+   "ber-ad": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Officialese obligation ('gestum ber að mæta' -> 'mættu')."
+   },
+   "framkvaema": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Bureaucratic noun-verb padding ('framkvæma bókun' -> 'bóka')."
+   },
+   "eftirleidis": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Formal adverb ('eftirleiðis' -> 'héðan í frá'); added safe one-to-one replace map."
+   },
+   "ad-loknu": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Formal dative absolute ('að ferð lokinni' -> 'eftir ferðina')."
+   },
+   "se-conditional": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Formal inverted conditional ('Sé svarið...'); switched sentence boundary to lookbehind so match starts at 'Sé'."
+   },
+   "eins-og-audid-er": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Formal phrase ('og auðið er' -> 'og hægt er'); added safe replace entry."
+   },
+   "hvad-vardar": {
+    "action": "DROP",
+    "group": "stiff",
+    "reason": "'Hvað varðar' is normal everyday modern Icelandic (8,584 recent / 29,029 all-time hits); flagging it produces false alarms on natural copy."
+   },
+   "med-tilliti-til": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Report-style preposition ('með tilliti til' -> 'miðað við'); downgraded to warning and added safe replace map."
+   },
+   "i-ljosi-thess": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Formal connector ('í ljósi þess að' -> 'af því að'); common in written Icelandic (5,137 recent), so downgraded from error to warning."
+   },
+   "kunngjora": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Archaic/stiff verb ('kunngjöra' -> 'tilkynna', 'kynna')."
+   },
+   "aeskja": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Formal/stiff verb ('æskja' -> 'óska eftir', 'vilja')."
+   },
+   "hyggjast": {
+    "action": "DROP",
+    "group": "stiff",
+    "reason": "'Hyggst/hyggjast' is standard modern Icelandic (8,152 recent / 21,833 all-time hits); flagging it as an error is a false alarm."
+   },
+   "aetid": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Archaic adverb ('ætíð' -> 'alltaf'); added safe one-to-one replace map."
+   },
+   "hvarvetna": {
+    "action": "FIX",
+    "group": "stiff",
+    "reason": "Formal adverb ('hvarvetna' -> 'alls staðar'); added safe one-to-one replace map."
+   },
+   "einungis": {
+    "action": "DROP",
+    "group": "stiff",
+    "reason": "'Einungis' is normal everyday modern Icelandic on signs, menus and websites (28,096 recent / 87,120 all-time hits)."
+   },
+   "velvirdingar": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Form-letter apology ('biðjumst velvirðingar á óþægindunum' -> 'afsakaðu þetta')."
+   },
+   "ekur": {
+    "action": "DROP",
+    "group": "stiff",
+    "reason": "'Aka/ekur' is normal everyday Icelandic for driving; tiny corpus count (0/6 vs 16/63) only measured 'ekur þér', and regex had a duplicate branch and flagged natural 'ekur af stað'."
+   },
+   "snudu-ther-til": {
+    "action": "KEEP",
+    "group": "stiff",
+    "reason": "Stiff translated phrase ('snúðu þér til' -> 'hafðu samband við')."
+   },
+   "uncontracted-vilt": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched sentence/comma prefix to lookbehind so match points directly at 'vilt þú' and added declarative good example."
+   },
+   "uncontracted-ert": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Ert þú bóka herbergi?' example with natural Icelandic."
+   },
+   "uncontracted-veist": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Veist þú bóka herbergi?' example with natural Icelandic."
+   },
+   "uncontracted-átt": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Átt þú bóka herbergi?' example with natural Icelandic."
+   },
+   "uncontracted-kannt": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Kannt þú bóka herbergi?' example with natural Icelandic."
+   },
+   "uncontracted-þarft": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Þarft þú bóka herbergi?' example with natural Icelandic."
+   },
+   "uncontracted-mátt": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Mátt þú bóka herbergi?' example with natural Icelandic."
+   },
+   "uncontracted-skalt": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Skalt þú bóka herbergi?' example with natural Icelandic."
+   },
+   "uncontracted-sérð": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Sérð þú bóka herbergi?' example with natural Icelandic."
+   },
+   "uncontracted-manst": {
+    "action": "FIX",
+    "group": "contraction",
+    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Manst þú bóka herbergi?' example with natural Icelandic."
+   },
+   "eg-vill": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Core grammar error ('Ég vill' -> 'Ég vil'); added safe one-to-one replace map."
+   },
+   "mer-langar": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Classic dative-subject error ('Mér langar' -> 'Mig langar'); added safe replace map for all four pronouns."
+   },
+   "mer-hlakkar": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Classic oblique-subject error ('Mér hlakkar' -> 'Ég hlakka'); added safe replace map."
+   },
+   "vona-ad-hefur": {
+    "action": "KEEP",
+    "group": "grammar",
+    "reason": "Clean subjunctive rule after 'vona að' ('að þú hafir') with grammatical examples."
+   },
+   "vona-ad-ert": {
+    "action": "KEEP",
+    "group": "grammar",
+    "reason": "Clean subjunctive rule after 'vona að' ('að þú sért') with grammatical examples."
+   },
+   "vona-ad-getur": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Good subjunctive rule; replaced broken copy-pasted 'að þú getur ánægður' example with grammatical Icelandic."
+   },
+   "vona-ad-vilt": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Good subjunctive rule; replaced broken copy-pasted 'að þú vilt ánægður' example with grammatical Icelandic."
+   },
+   "vona-ad-átt": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Good subjunctive rule; replaced broken copy-pasted 'að þú átt ánægður' example with grammatical Icelandic."
+   },
+   "vona-ad-nýtur": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Good subjunctive rule; replaced broken copy-pasted 'að þú nýtur ánægður' example with grammatical Icelandic."
+   },
+   "tho-ad-indicative": {
+    "action": "KEEP",
+    "group": "grammar",
+    "reason": "Clean subjunctive rule after 'þó að' ('þó að það sé')."
+   },
+   "month-capital": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Removed trailing wildcard from uninflected month names so 'Ágústssyni/Ágústi/Ágústu' are never flagged, restricted 'Ágúst' to month contexts so personal name 'við Ágúst' is allowed, and caught ordinal dates like '3. Desember'."
+   },
+   "language-capital": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Extended lookbehind to start-of-string prepositions so sentence-initial 'Á Ensku og Þýsku.' is caught."
+   },
+   "date-order": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Restricted day numbers to 1..31 and blocked percentages so 'Afsláttur í nóvember 50%.' is not falsely flagged."
+   },
+   "am-pm": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Restricted hour to 1..12 with a leading digit boundary so codes like '100pm' and '99pm' are not falsely flagged."
+   },
+   "thousands-comma": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Extended currency unit pattern to also catch 'króna' and 'krónum'."
+   },
+   "english-quotes": {
+    "action": "FIX",
+    "group": "grammar",
+    "reason": "Converted opening boundary to lookbehind so match points directly at '“' without leading whitespace."
+   },
+   "english-possessive": {
+    "action": "KEEP",
+    "group": "grammar",
+    "reason": "Clean rule catching English apostrophe-s possessives on capitalized names ('Vaki's')."
+   },
+   "en-booking": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'booking' with everyday Icelandic 'bókun'."
+   },
+   "en-pricing": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'pricing' with 'verð' or 'verðskrá'."
+   },
+   "en-onboarding": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'onboarding' with 'uppsetning'."
+   },
+   "en-workflow": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'workflow' with 'vinnulag' or 'ferli'."
+   },
+   "en-feature": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'feature' with 'eiginleiki' or 'virkni'."
+   },
+   "en-insights": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'insights' with 'innsýn' or 'yfirlit'."
+   },
+   "en-newsletter": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'newsletter' with 'fréttabréf'."
+   },
+   "en-subscription": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'subscription' with 'áskrift'."
+   },
+   "en-chatbot": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'chatbot' with 'spjall' or 'aðstoðarmaður'."
+   },
+   "en-online": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'online' with 'á netinu' in Icelandic landing-page copy."
+   },
+   "en-website": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'website' with 'vefur' or 'vefsíða'."
+   },
+   "en-support": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'support' with 'aðstoð' or 'þjónusta'."
+   },
+   "en-deal": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'deal' with 'tilboð' or 'samningur'."
+   },
+   "en-free-trial": {
+    "action": "KEEP",
+    "group": "jargon",
+    "reason": "Product-scope warning replacing English 'free trial' with 'frítt í 14 daga'."
+   },
+   "vegferd": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching overused corporate buzzword 'vegferð' in landing-page copy."
+   },
+   "heildarlausn": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching vague corporate hype 'heildarlausn'."
+   },
+   "byltingarkennd": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching AI ad hype 'byltingarkennd'."
+   },
+   "oadfinnanleg": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching AI ad hype 'óaðfinnanleg'."
+   },
+   "leidandi": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching empty claim 'leiðandi fyrirtæki/lausn'."
+   },
+   "nystarleg": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching hype phrase 'nýstárleg lausn/tækni'."
+   },
+   "umbreyta": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching translated 'transform' hype ('umbreyta rekstrinum')."
+   },
+   "valdefla": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching corporate buzzword 'valdefla'."
+   },
+   "uppgotvadu": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching translated 'Discover' opener ('Uppgötvaðu')."
+   },
+   "kannadu": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching translated 'Explore' opener ('Kannaðu')."
+   },
+   "kafadu": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching translated 'Dive into' cliché ('Kafaðu ofan í')."
+   },
+   "spennandi-taekifaeri": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Product-scope warning catching empty ad filler 'spennandi tækifæri'."
+   },
+   "fragment-triplet": {
+    "action": "FIX",
+    "group": "ad-speak",
+    "reason": "Owner product-scope rule; switched sentence prefix to lookbehind so mid-paragraph match starts at the first fragment."
+   },
+   "negation-list": {
+    "action": "KEEP",
+    "group": "ad-speak",
+    "reason": "Owner product-scope rule catching disclaimer-style 'Ekki X, ekki Y, ekki Z' lists."
+   }
+  }
  }
 }
