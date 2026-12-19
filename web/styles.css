@@ -10,6 +10,7 @@
   --ink-muted: #596579;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
+  --accent-deep: #1e3a8a;
   --accent-soft: #eff6ff;
   --accent-border: #bfdbfe;
   --accent-ring: rgba(37, 99, 235, 0.16);
@@ -736,7 +737,7 @@ textarea {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--accent-deep);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
@@ -940,7 +941,7 @@ textarea {
 }
 
 .filter-pill.is-active .filter-count {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--accent-deep);
   color: #ffffff;
 }
 

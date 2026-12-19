@@ -338,3 +338,60 @@ test("web UI avoids decorative dots, keeps WCAG AA error contrast, 12px+ text an
   assert.match(mobileBlock, /\.seg-btn\s*\{[^}]*min-width:\s*44px;/);
   assert.match(mobileBlock, /\.filter-bar\s*\{[^}]*gap:\s*8px;/);
 });
+
+test("web/styles.css button and active filter count badges meet WCAG AA contrast (>= 4.5:1)", () => {
+  const css = fs.readFileSync(path.join(WEB_DIR, "styles.css"), "utf8");
+  const rootMatch = css.match(/:root\s*\{([^}]+)\}/);
+  assert.ok(rootMatch, "missing :root block in web/styles.css");
+  const vars = new Map();
+  for (const [, name, val] of rootMatch[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+    vars.set(name, val.trim());
+  }
+
+  const resolveColor = (raw, parentRgb) => {
+    let val = raw.trim();
+    const varMatch = val.match(/^var\((--[a-z0-9-]+)\)$/i);
+    if (varMatch) val = vars.get(varMatch[1]) || val;
+    const hex = val.match(/^#([0-9a-f]{6})$/i);
+    if (hex) {
+      return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16));
+    }
+    const rgba = val.match(/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)$/i);
+    if (rgba) {
+      const a = Number(rgba[4]);
+      return [0, 1, 2].map((i) => Math.round(Number(rgba[i + 1]) * a + parentRgb[i] * (1 - a)));
+    }
+    throw new Error(`Unsupported color value in test: ${raw}`);
+  };
+
+  const luminance = ([r, g, b]) =>
+    [r, g, b]
+      .map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      })
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+
+  const contrastRatio = (fg, bg) => {
+    const l1 = luminance(fg);
+    const l2 = luminance(bg);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+
+  const accentRgb = resolveColor("var(--accent)");
+  for (const selector of [".btn-badge", ".filter-pill.is-active .filter-count"]) {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const blockMatch = css.match(new RegExp(`${escaped}\\s*\\{([^}]+)\\}`));
+    assert.ok(blockMatch, `missing CSS rule for ${selector}`);
+    const bgMatch = blockMatch[1].match(/background\s*:\s*([^;]+);/);
+    const fgMatch = blockMatch[1].match(/(?:^|[\s;])color\s*:\s*([^;]+);/);
+    assert.ok(bgMatch && fgMatch, `${selector} must declare explicit background and color`);
+    const bgRgb = resolveColor(bgMatch[1], accentRgb);
+    const fgRgb = resolveColor(fgMatch[1], bgRgb);
+    const ratio = contrastRatio(fgRgb, bgRgb);
+    assert.ok(
+      ratio >= 4.5,
+      `${selector} contrast ${ratio.toFixed(2)}:1 is below WCAG AA 4.5:1 (fg=${fgMatch[1].trim()}, bg=${bgMatch[1].trim()})`,
+    );
+  }
+});
