@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="is">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Íslenska: Stíll, nafnabeyging og tölur</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4.5l2.5-2"></path>
+            <path d="M12 8v11"></path>
+            <path d="M9 8h6"></path>
+            <path d="M9 19h6"></path>
+          </svg>
+        </div>
+        <div class="brand-title-row">
+          <h1 class="brand-title">Íslenska</h1>
+          <span class="pill pill-browser">
+            <span id="browserPillText">100% í vafra</span>
+          </span>
+          <span class="pill pill-rules" id="ruleCountPill">169 reglur</span>
+        </div>
+      </div>
+
+      <div class="ui-lang-switch" id="uiLangToggle" role="group" aria-label="Tungumál viðmóts">
+        <button type="button" class="seg-btn is-active" data-ui-lang="is" aria-pressed="true">IS</button>
+        <button type="button" class="seg-btn" data-ui-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="presets-bar" id="presetsSection" aria-label="Sýnidæmi">
+    <div class="container presets-inner">
+      <span class="presets-label" id="presetsLabel">Sýnidæmi</span>
+      <div class="presets-list" id="presetsList" role="group"></div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div id="loadError" class="load-error is-hidden" role="alert"></div>
+  </div>
+
+  <main class="container workbench">
+    <section class="pane pane-left" id="paneLeft" aria-label="Inntak og stillingar">
+      <div class="card editor-card">
+        <div class="card-head">
+          <label class="card-title" id="editorTitle" for="editorInput">Texti til skoðunar</label>
+          <div class="card-head-actions">
+            <span class="meta-text" id="textStats">0 orð · 0 stafir</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearBtn">Hreinsa</button>
+          </div>
+        </div>
+        <textarea
+          id="editorInput"
+          class="editor-textarea"
+          rows="7"
+          spellcheck="false"
+          placeholder="Skrifaðu eða settu inn íslenskan texta hér..."
+        ></textarea>
+      </div>
+
+      <div class="card preview-card">
+        <div class="card-head">
+          <h2 class="card-title" id="previewTitle">Lituð forsýning</h2>
+          <div class="legend" aria-hidden="true">
+            <span class="legend-item">
+              <span class="legend-dot dot-error"></span>
+              <span id="legendError">Villa</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot dot-warning"></span>
+              <span id="legendWarning">Viðvörun</span>
+            </span>
+          </div>
+        </div>
+        <div id="highlightedPreview" class="preview-body" aria-live="polite"></div>
+        <p id="previewHint" class="preview-hint">Smelltu á litað orð til að fara á athugasemd.</p>
+      </div>
+
+      <details class="card options-card" id="optionsPanel" open>
+        <summary class="options-summary">
+          <div class="options-summary-left">
+            <span class="card-title" id="optionsTitle">Stillingar og staðreyndir</span>
+            <span class="options-summary-meta" id="optionsSummaryMeta"></span>
+          </div>
+          <svg class="chevron" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 7.5l5 5 5-5"></path>
+          </svg>
+        </summary>
+
+        <div class="options-body">
+          <div class="controls-grid">
+            <div class="control-group">
+              <span class="option-label" id="scopeLabel">Umfang</span>
+              <div class="segmented" id="scopeToggle" role="group">
+                <button type="button" class="seg-btn is-active" id="scopeAllBtn" data-scope="all" aria-pressed="true">Allur texti</button>
+                <button type="button" class="seg-btn" id="scopeProductBtn" data-scope="product" aria-pressed="false">Markaðstexti</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="option-label" id="langModeLabel">Tungumál</span>
+              <div class="segmented" id="langModeToggle" role="group">
+                <button type="button" class="seg-btn is-active" id="langAutoBtn" data-lang-mode="auto" aria-pressed="true">Sjálfvirkt</button>
+                <button type="button" class="seg-btn" id="langIsBtn" data-lang-mode="is" aria-pressed="false">Íslenska</button>
+                <button type="button" class="seg-btn" id="langEnBtn" data-lang-mode="en" aria-pressed="false">Enska</button>
+                <button type="button" class="seg-btn" id="langAllBtn" data-lang-mode="all" aria-pressed="false">Allt</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="option-block">
+            <div class="option-head">
+              <span class="option-label" id="namesLabel">Nafnabeyging</span>
+              <span class="option-sub" id="namesHint">Sérnöfn og vörumerki sem eru athuguð</span>
+            </div>
+
+            <div id="namesChips" class="chip-list"></div>
+
+            <form id="addNameForm" class="add-name-form" novalidate>
+              <input
+                type="text"
+                id="nameInput"
+                class="input"
+                autocomplete="off"
+                placeholder="Nafn, t.d. Vaki"
+              >
+              <select id="patternSelect" class="select" aria-label="Beygingarmynstur"></select>
+              <button type="submit" class="btn btn-secondary btn-sm" id="addNameBtn">Bæta við</button>
+
+              <div id="customFormsRow" class="custom-forms-row is-hidden">
+                <input
+                  type="text"
+                  id="customFormsInput"
+                  class="input"
+                  autocomplete="off"
+                  placeholder="nf,þf,þgf,ef (t.d. Maður,Mann,Manni,Manns)"
+                >
+              </div>
+            </form>
+            <p id="nameFormFeedback" class="form-feedback" aria-live="polite"></p>
+          </div>
+
+          <div class="option-block">
+            <div class="option-head">
+              <label class="option-label" id="factsLabel" for="factsInput">Staðreyndir (valkvætt)</label>
+              <button type="button" class="btn btn-ghost btn-xs" id="clearFactsBtn">Hreinsa</button>
+            </div>
+            <textarea
+              id="factsInput"
+              class="facts-textarea"
+              rows="3"
+              spellcheck="false"
+              placeholder="Settu inn verð, opnunartíma eða dagsetningar til að rekja tölur..."
+            ></textarea>
+            <p class="field-hint" id="factsHint">Rekur tölur, klukku (kl. 15.00), tímabil (08.30-09.00) og dagsetningar (3. desember / 03.12.).</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="pane pane-right" id="paneRight" aria-label="Niðurstöður">
+      <div class="summary-grid">
+        <div class="metric-card">
+          <span class="metric-label" id="metricLangLabel">Tungumál</span>
+          <span class="metric-value metric-value-text" id="metricLang">-</span>
+        </div>
+        <div class="metric-card" id="metricErrorsCard">
+          <span class="metric-label" id="metricErrorsLabel">Villur</span>
+          <span class="metric-value" id="metricErrors">0</span>
+        </div>
+        <div class="metric-card" id="metricWarningsCard">
+          <span class="metric-label" id="metricWarningsLabel">Viðvaranir</span>
+          <span class="metric-value" id="metricWarnings">0</span>
+        </div>
+        <div class="metric-card" id="metricNumbersCard">
+          <span class="metric-label" id="metricNumbersLabel">Óstuddar tölur</span>
+          <span class="metric-value" id="metricNumbers">-</span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary" id="autoFixBtn" disabled>
+          <span>Lagfæra sjálfkrafa</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="copyBtn">
+          <span id="copyBtnText">Afrita texta</span>
+        </button>
+      </div>
+
+      <div class="fix-banner is-hidden" id="fixBanner" role="status">
+        <div class="fix-banner-head">
+          <span class="fix-banner-title" id="fixBannerTitle"></span>
+          <button type="button" class="btn btn-ghost btn-xs" id="undoFixBtn">Afturkalla</button>
+        </div>
+        <div class="fix-diff-list" id="fixDiffList"></div>
+      </div>
+
+      <div class="card findings-card">
+        <div class="filter-bar" id="filterBar" role="tablist"></div>
+        <div id="findingsList" class="findings-list" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span id="footerText">Keyrir að fullu í vafranum. Enginn texti er sendur á netþjón.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
