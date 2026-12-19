@@ -7,16 +7,40 @@
   "private": true,
   "bin": { "islenska": "bin/islenska.mjs" },
   "exports": {
-    "./declension": "./src/declension.mjs",
-    "./style": "./src/style.mjs",
-    "./evals": "./src/evals.mjs",
-    "./language": "./src/language.mjs",
-    "./numbers": "./src/numbers.mjs"
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./declension": {
+      "types": "./types/declension.d.ts",
+      "import": "./src/declension.mjs"
+    },
+    "./style": {
+      "types": "./types/style.d.ts",
+      "import": "./src/style.mjs"
+    },
+    "./evals": {
+      "types": "./types/evals.d.ts",
+      "import": "./src/evals.mjs"
+    },
+    "./scoreboard": {
+      "types": "./types/scoreboard.d.ts",
+      "import": "./src/scoreboard.mjs"
+    },
+    "./language": {
+      "types": "./types/language.d.ts",
+      "import": "./src/language.mjs"
+    },
+    "./numbers": {
+      "types": "./types/numbers.d.ts",
+      "import": "./src/numbers.mjs"
+    }
   },
-  "files": ["src", "rules", "evals", "bin", "LICENSE", "LICENSE-DATA", "README.md", "RESEARCH.md"],
+  "files": ["src", "types", "rules", "evals", "bin", "web", "LICENSE", "LICENSE-DATA", "README.md", "RESEARCH.md"],
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "scan": "node scripts/scan.mjs"
+    "scan": "node scripts/scan.mjs",
+    "build:web": "node scripts/build-web.mjs"
   }
 }
