@@ -12,7 +12,7 @@
 // formulas. For irregular words, look them up at https://bin.arnastofnun.is/ and
 // pass explicit "forms".
 
-import { LB, escapeRe, maskAddresses, visibleText, lineCol, keepCase } from "./text.mjs";
+import { LB, escapeRe, maskAddresses, lineCol, keepCase } from "./text.mjs";
 
 export const CASES = ["nf", "þf", "þgf", "ef"];
 export const CASE_NAMES = { nf: "nefnifall", þf: "þolfall", þgf: "þágufall", ef: "eignarfall" };
@@ -68,6 +68,9 @@ export const PATTERNS = Object.freeze({
 const MAX_MODIFIERS = 2;
 const WORD_CHAR_RE = /[\p{L}\p{N}_]/u;
 const SPACE_CHAR_RE = /\s/;
+const NOM_DETERMINERS = new Set(["hin", "hið", "þessi", "þetta"]);
+const HTML_BOUNDARY_TAG_RE =
+  /^<\/?(?:p|div|section|article|header|footer|main|nav|aside|h[1-6]|ul|ol|li|dl|dt|dd|table|thead|tbody|tfoot|tr|td|th|blockquote|pre|figure|figcaption|form|fieldset|legend|button|label|select|option|textarea|br|hr|head|title|body|caption|details|summary|dialog)(?=[\s/>])|^<\/a(?=[\s>])/i;
 // Short a/A that is the final vowel nucleus of the stem (followed only by 0+ consonants,
 // never another vowel and never part of diphthongs like au, ai, ae).
 const FINAL_SHORT_A_RE = /([aA])((?:(?![aáeéiíoóuúyýæöAÁEÉIÍOÓUÚYÝÆÖ])\p{L})*)$/u;
@@ -98,53 +101,67 @@ function normSpace(s) {
  */
 export function formsOf({ name, pattern, forms } = {}) {
   if (forms) {
-    for (const c of CASES) if (!forms[c]) throw new Error(`${name || forms.nf}: forms needs ${CASES.join(", ")}`);
-    return { ...forms };
+    const out = {};
+    for (const c of CASES) {
+      if (typeof forms[c] !== "string" || forms[c].trim().length === 0) {
+        throw new Error(`${name || forms.nf || "name"}: forms needs non-empty ${CASES.join(", ")}`);
+      }
+      out[c] = forms[c].trim();
+    }
+    return out;
   }
-  if (!name) throw new Error("formsOf needs a name or explicit forms");
-  const suf = (s) => suffixFor(name, s);
+  if (typeof name !== "string" || name.trim().length === 0) {
+    throw new Error("formsOf needs a non-empty name or explicit forms");
+  }
+  const clean = name.trim();
+  const suf = (s) => suffixFor(clean, s);
 
   if (pattern === "veikt-kk-i") {
-    if (!/i$/i.test(name)) throw new Error(`${name}: pattern veikt-kk-i needs a name ending in -i`);
-    const stem = name.slice(0, -1);
-    const a = isAllCaps(name) ? "A" : keepCase(name.slice(-1), "a");
-    return { nf: name, þf: stem + a, þgf: stem + a, ef: stem + a };
+    if (!/i$/i.test(clean)) throw new Error(`${clean}: pattern veikt-kk-i needs a name ending in -i`);
+    if (clean.length <= 1) throw new Error(`${clean}: pattern veikt-kk-i needs a non-empty stem before -i`);
+    const stem = clean.slice(0, -1);
+    const a = isAllCaps(clean) ? "A" : keepCase(clean.slice(-1), "a");
+    return { nf: clean, þf: stem + a, þgf: stem + a, ef: stem + a };
   }
   if (pattern === "veikt-kvk-a") {
-    if (!/a$/i.test(name)) throw new Error(`${name}: pattern veikt-kvk-a needs a name ending in -a`);
-    const stem = uUmlaut(name.slice(0, -1));
-    const u = isAllCaps(name) ? "U" : keepCase(name.slice(-1), "u");
-    return { nf: name, þf: stem + u, þgf: stem + u, ef: stem + u };
+    if (!/a$/i.test(clean)) throw new Error(`${clean}: pattern veikt-kvk-a needs a name ending in -a`);
+    if (clean.length <= 1) throw new Error(`${clean}: pattern veikt-kvk-a needs a non-empty stem before -a`);
+    const stem = uUmlaut(clean.slice(0, -1));
+    const u = isAllCaps(clean) ? "U" : keepCase(clean.slice(-1), "u");
+    return { nf: clean, þf: stem + u, þgf: stem + u, ef: stem + u };
   }
   if (pattern === "sterkt-kk-ur") {
-    if (!/ur$/i.test(name)) throw new Error(`${name}: pattern sterkt-kk-ur needs a name ending in -ur`);
-    const stem = name.slice(0, -2);
-    return { nf: name, þf: stem, þgf: stem + suf("i"), ef: stem + suf("s") };
+    if (!/ur$/i.test(clean)) throw new Error(`${clean}: pattern sterkt-kk-ur needs a name ending in -ur`);
+    if (clean.length <= 2) throw new Error(`${clean}: pattern sterkt-kk-ur needs a non-empty stem before -ur`);
+    const stem = clean.slice(0, -2);
+    return { nf: clean, þf: stem, þgf: stem + suf("i"), ef: stem + suf("s") };
   }
   if (pattern === "sterkt-kk-0") {
-    return { nf: name, þf: name, þgf: name + suf("i"), ef: name + suf("s") };
+    return { nf: clean, þf: clean, þgf: clean + suf("i"), ef: clean + suf("s") };
   }
   if (pattern === "sterkt-kk-ll") {
-    if (!/(?:ll|nn)$/i.test(name)) throw new Error(`${name}: pattern sterkt-kk-ll needs a name ending in -ll or -nn`);
-    const stem = name.slice(0, -1);
-    return { nf: name, þf: stem, þgf: stem + suf("i"), ef: stem + suf("s") };
+    if (!/(?:ll|nn)$/i.test(clean)) throw new Error(`${clean}: pattern sterkt-kk-ll needs a name ending in -ll or -nn`);
+    if (clean.length <= 2) throw new Error(`${clean}: pattern sterkt-kk-ll needs a non-empty stem before -ll or -nn`);
+    const stem = clean.slice(0, -1);
+    return { nf: clean, þf: stem, þgf: stem + suf("i"), ef: stem + suf("s") };
   }
   if (pattern === "sterkt-kvk-0") {
-    return { nf: name, þf: name, þgf: name, ef: name + suf("ar") };
+    return { nf: clean, þf: clean, þgf: clean, ef: clean + suf("ar") };
   }
   if (pattern === "sterkt-kvk-u") {
-    const um = uUmlaut(name);
+    const um = uUmlaut(clean);
     const u = suf("u");
-    return { nf: name, þf: um + u, þgf: um + u, ef: name + suf("ar") };
+    return { nf: clean, þf: um + u, þgf: um + u, ef: clean + suf("ar") };
   }
   if (pattern === "sterkt-hk-0") {
-    return { nf: name, þf: name, þgf: name + suf("i"), ef: name + suf("s") };
+    return { nf: clean, þf: clean, þgf: clean + suf("i"), ef: clean + suf("s") };
   }
   if (pattern === "sterkt-hk-i") {
-    if (!/i$/i.test(name)) throw new Error(`${name}: pattern sterkt-hk-i needs a name ending in -i`);
-    return { nf: name, þf: name, þgf: name, ef: name + suf("s") };
+    if (!/i$/i.test(clean)) throw new Error(`${clean}: pattern sterkt-hk-i needs a name ending in -i`);
+    if (clean.length <= 1) throw new Error(`${clean}: pattern sterkt-hk-i needs a non-empty stem before -i`);
+    return { nf: clean, þf: clean, þgf: clean, ef: clean + suf("s") };
   }
-  throw new Error(`${name}: unknown pattern "${pattern}". Use one of ${Object.keys(PATTERNS).join(", ")}, or give explicit forms`);
+  throw new Error(`${clean}: unknown pattern "${pattern}". Use one of ${Object.keys(PATTERNS).join(", ")}, or give explicit forms`);
 }
 
 /**
@@ -153,10 +170,11 @@ export function formsOf({ name, pattern, forms } = {}) {
  */
 export function wrongFormsOf({ name, pattern, wrongForms } = {}) {
   const out = [];
-  if (pattern === "veikt-kk-i" && name) {
-    const stem = name.slice(0, -1);
+  const clean = typeof name === "string" ? name.trim() : "";
+  if (pattern === "veikt-kk-i" && clean.length > 1 && /i$/i.test(clean)) {
+    const stem = clean.slice(0, -1);
     const um = uUmlaut(stem);
-    const suf = (s) => suffixFor(name, s);
+    const suf = (s) => suffixFor(clean, s);
     out.push(
       um + suf("u"),
       stem + suf("u"),
@@ -168,23 +186,35 @@ export function wrongFormsOf({ name, pattern, wrongForms } = {}) {
   }
   if (Array.isArray(wrongForms)) {
     for (const w of wrongForms) {
-      if (typeof w === "string" && w.trim()) out.push(w);
+      if (typeof w === "string" && w.trim()) out.push(w.trim());
     }
   }
   return [...new Set(out)];
 }
 
 /**
- * Blank HTML tags/scripts/styles/comments (keeping indices) and turn masked web/email
- * addresses into a non-whitespace sentinel so governors cannot jump across a blanked URL.
+ * Blank HTML tags/scripts/styles/comments (keeping exact indices and newlines) and turn
+ * structural HTML boundaries plus masked web/email addresses into \u0000 sentinels so
+ * governors cannot jump across block tags, closing links, scripts/styles, or URLs.
  */
 function prepareText(text, fileName) {
-  const visible = fileName ? visibleText(fileName, text) : text;
-  const masked = maskAddresses(visible);
-  if (masked === visible) return masked;
+  const isHtml = /\.html?$/i.test(fileName || "");
+  let base = text;
+  if (isHtml) {
+    const blankBoundary = (m) => m.replace(/[^\n]/g, "\u0000");
+    const blankSpace = (m) => m.replace(/[^\n]/g, " ");
+    base = text
+      .replace(/<style(?=[\s>])[\s\S]*?<\/style\s*>/gi, blankBoundary)
+      .replace(/<script(?=[\s>])[\s\S]*?<\/script\s*>/gi, blankBoundary)
+      .replace(/<!--[\s\S]*?-->/g, blankSpace)
+      .replace(/<[^>]*>/g, (m) => (HTML_BOUNDARY_TAG_RE.test(m) ? blankBoundary(m) : blankSpace(m)));
+  }
+  const spaceVisible = isHtml ? base.replace(/\u0000/g, " ") : base;
+  const masked = maskAddresses(spaceVisible);
+  if (masked === spaceVisible) return base;
   let out = "";
-  for (let i = 0; i < visible.length; i++) {
-    out += visible[i] === masked[i] ? masked[i] : "\u0000";
+  for (let i = 0; i < base.length; i++) {
+    out += spaceVisible[i] === masked[i] ? base[i] : "\u0000";
   }
   return out;
 }
@@ -231,6 +261,19 @@ function matchGovernor(tokens, byWord, modifierSet, maxGovWords) {
     const found = findLongestGovernorEndingAt(tokens, n - m, byWord, maxGovWords);
     if (!found) continue;
 
+    // Skip "opna" as a verb governor when preceded by nominative definite determiners
+    // ("Hin opna Saga er góð", "Hið opna Hraun"), where it is a weak nominative adjective.
+    const govStartIdx = n - m - found.govTokens.length;
+    if (
+      found.govTokens.length === 1 &&
+      found.gov.kind === "verb" &&
+      found.govTokens[0].lower === "opna" &&
+      govStartIdx > 0 &&
+      NOM_DETERMINERS.has(tokens[govStartIdx - 1].lower)
+    ) {
+      continue;
+    }
+
     // When a single-word verb governor is also a curated adjective modifier (like "opna"),
     // prefer an earlier non-"að" governor ("frá opna Vaki" -> gov "frá", mod "opna"),
     // while keeping the verb after infinitive marker "að" ("að opna Vaki" -> gov "opna").
@@ -266,39 +309,61 @@ function overlaps(start, end, occupied) {
 }
 
 function wrongFormHits(prepared, text, list, occupied) {
-  const hits = [];
+  const allValidLower = new Set();
   for (const n of list) {
-    const validLower = new Set(CASES.map((c) => normSpace(n.forms[c])));
-    const wrong = wrongFormsOf(n)
-      .filter((w) => !validLower.has(normSpace(w)))
-      .sort((a, b) => b.length - a.length);
-    if (!wrong.length) continue;
-    const patterns = wrong.map((w) => escapeRe(w.trim().replace(/\s+/g, " ")).replace(/ /g, "\\s+"));
-    const re = new RegExp(`${LB}(${patterns.join("|")})(?![\\p{L}\\p{N}_])(?!\\.[\\p{L}])(?!-[\\p{L}])`, "giu");
-    for (const m of prepared.matchAll(re)) {
-      const start = m.index;
-      const end = start + m[1].length;
-      if (overlaps(start, end, occupied)) continue;
-      const found = text.slice(start, end);
-      if (!n.anyCase && isLowerFirst(found)) continue;
-      occupied.push([start, end]);
-      const expected = [...new Set(["þf", "þgf", "ef"].map((c) => keepCase(found, n.forms[c])))];
-      const formsList = `${n.forms.nf}, ${n.forms.þf}, ${n.forms.þgf}, ${n.forms.ef}`;
-      const message =
-        n.pattern === "veikt-kk-i"
-          ? `"${found}" er ekki til sem beyging af ${n.forms.nf} (karlkynsorð: ${formsList}), svo "${expected.join("\" eða \"")}"`
-          : `"${found}" er ekki gild beyging af ${n.forms.nf} (${formsList}), svo "${expected.join("\" eða \"")}"`;
-      hits.push({
-        index: start,
-        ...lineCol(text, start),
-        governor: null,
-        found,
-        expected,
-        cases: ["þf", "þgf", "ef"],
-        level: "error",
-        message,
-      });
+    for (const c of CASES) {
+      const key = normSpace(n.forms[c]);
+      if (key) allValidLower.add(key);
     }
+  }
+
+  // Compile one combined longest-first wrong-form table across all names, excluding
+  // any form that is a valid inflected form of any name in the list.
+  const byWrongForm = new Map();
+  for (const n of list) {
+    for (const w of wrongFormsOf(n)) {
+      const key = normSpace(w);
+      if (!key || allValidLower.has(key)) continue;
+      if (!byWrongForm.has(key)) byWrongForm.set(key, []);
+      const bucket = byWrongForm.get(key);
+      if (!bucket.includes(n)) bucket.push(n);
+    }
+  }
+  if (!byWrongForm.size) return [];
+
+  const patterns = [...byWrongForm.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((w) => escapeRe(w).replace(/ /g, "\\s+"));
+  const re = new RegExp(`${LB}(${patterns.join("|")})(?![\\p{L}\\p{N}_])(?!\\.[\\p{L}])(?!-[\\p{L}])`, "giu");
+
+  const hits = [];
+  for (const m of prepared.matchAll(re)) {
+    const start = m.index;
+    const end = start + m[1].length;
+    if (overlaps(start, end, occupied)) continue;
+    const found = text.slice(start, end);
+    const key = normSpace(m[1]);
+    const candidates = (byWrongForm.get(key) || []).filter((n) => n.anyCase || !isLowerFirst(found));
+    if (!candidates.length) continue;
+
+    const n = candidates[0];
+    occupied.push([start, end]);
+    const expected = [...new Set(["þf", "þgf", "ef"].map((c) => keepCase(found, n.forms[c])))];
+    const formsList = `${n.forms.nf}, ${n.forms.þf}, ${n.forms.þgf}, ${n.forms.ef}`;
+    const message =
+      n.pattern === "veikt-kk-i"
+        ? `"${found}" er ekki til sem beyging af ${n.forms.nf} (karlkynsorð: ${formsList}), svo "${expected.join("\" eða \"")}"`
+        : `"${found}" er ekki gild beyging af ${n.forms.nf} (${formsList}), svo "${expected.join("\" eða \"")}"`;
+    hits.push({
+      index: start,
+      ...lineCol(text, start),
+      governor: null,
+      found,
+      expected,
+      cases: ["þf", "þgf", "ef"],
+      level: "error",
+      message,
+    });
   }
   return hits;
 }
@@ -308,6 +373,7 @@ function compile(names, governors, modifiers) {
   const byWord = new Map();
   let maxGovWords = 1;
   for (const g of governors) {
+    if (typeof g?.word !== "string") continue;
     const key = normSpace(g.word);
     if (!key) continue;
     byWord.set(key, g);
@@ -325,20 +391,21 @@ function compile(names, governors, modifiers) {
   for (const entry of list) {
     for (const c of CASES) {
       const key = normSpace(entry.forms[c]);
+      if (!key) continue;
       if (!byForm.has(key)) byForm.set(key, []);
       const bucket = byForm.get(key);
       if (!bucket.includes(entry)) bucket.push(entry);
     }
   }
   const formPatterns = [...byForm.keys()]
+    .filter(Boolean)
     .sort((a, b) => b.length - a.length)
     .map((f) => escapeRe(f).replace(/ /g, "\\s+"));
 
   // The name must stand alone: not part of a longer word, not a domain (vaki.chat), not a compound (Vaki-spjall).
-  const formRe = new RegExp(
-    `${LB}(${formPatterns.join("|")})(?![\\p{L}\\p{N}_])(?!\\.[\\p{L}])(?!-[\\p{L}])`,
-    "giu",
-  );
+  const formRe = formPatterns.length
+    ? new RegExp(`${LB}(${formPatterns.join("|")})(?![\\p{L}\\p{N}_])(?!\\.[\\p{L}])(?!-[\\p{L}])`, "giu")
+    : null;
 
   return { list, byWord, modifierSet, maxGovWords, byForm, formRe };
 }
@@ -355,8 +422,8 @@ export function checkDeclension(text, { names, governors = [], modifiers = [], f
   const hits = [];
   const occupied = [];
 
-  if (byWord.size > 0) {
-    const maxTokens = maxGovWords + MAX_MODIFIERS;
+  if (byWord.size > 0 && formRe) {
+    const maxTokens = maxGovWords + MAX_MODIFIERS + 1;
     for (const m of prepared.matchAll(formRe)) {
       const at = m.index;
       const found = text.slice(at, at + m[1].length);
@@ -374,8 +441,17 @@ export function checkDeclension(text, { names, governors = [], modifiers = [], f
 
       const name = candidates[0];
       const expected = [...new Set(gov.cases.map((c) => keepCase(found, name.forms[c])))];
-      const isNom = normSpace(name.forms.nf) === foundNorm;
-      const isWarn = Boolean(gov.ambiguous && isNom);
+      const isNom = candidates.some((n) => normSpace(n.forms.nf) === foundNorm);
+      const isWarnCase =
+        Array.isArray(gov.warnCases) &&
+        candidates.some((n) => gov.warnCases.some((c) => typeof n.forms[c] === "string" && normSpace(n.forms[c]) === foundNorm));
+      const isWarn = Boolean((gov.ambiguous && isNom) || isWarnCase);
+      const warnNote =
+        isWarnCase && gov.warnReason
+          ? gov.warnReason
+          : isNom && gov.ambiguous
+            ? gov.ambiguous
+            : gov.warnReason || gov.ambiguous || "";
       const govText = govTokens.map((t) => t.raw).join(" ");
       const modText = modTokens.length ? modTokens.map((t) => t.raw).join(" ") : null;
       const phrase = modText ? `${govText} ${modText} ${found}` : `${govText} ${found}`;
@@ -392,7 +468,7 @@ export function checkDeclension(text, { names, governors = [], modifiers = [], f
         level: isWarn ? "warning" : "error",
         message:
           `"${phrase}": "${govText}" stýrir ${caseWords}, svo "${expected.join("\" eða \"")}"` +
-          (isWarn ? ` (athugaðu: ${gov.ambiguous})` : ""),
+          (isWarn && warnNote ? ` (athugaðu: ${warnNote})` : ""),
       };
       hits.push(hit);
       occupied.push([at, at + found.length]);

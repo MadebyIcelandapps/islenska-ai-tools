@@ -1,5 +1,5 @@
 {
-  "_comment": "Words that govern a case other than the nominative (nefnifall) on the noun after them, plus curated intervening adjectives/modifiers. Standard Icelandic grammar, written for this repo (no BÍN data). cases: þf = accusative (þolfall), þgf = dative (þágufall), ef = genitive (eignarfall). ambiguous: the word has another use after which a nominative subject is correct, so a nominative hit is only a warning (an oblique wrong case is still an error).",
+  "_comment": "Words that govern a case other than the nominative (nefnifall) on the noun after them, plus curated intervening adjectives/modifiers. Standard Icelandic grammar, written for this repo (no BÍN data). cases: þf = accusative (þolfall), þgf = dative (þágufall), ef = genitive (eignarfall). ambiguous: the word has another use after which a nominative subject is correct, so a nominative hit is only a warning (an oblique wrong case is still an error). warnCases/warnReason: additional cases where the governor can be a noun homograph taking that case (e.g. possessive genitive), so hits in those cases warn instead of erroring.",
   "governors": [
     { "word": "um", "cases": ["þf"] },
     { "word": "gegnum", "cases": ["þf"] },
@@ -132,7 +132,7 @@
     { "word": "velur", "cases": ["þf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
     { "word": "veldu", "cases": ["þf"], "kind": "verb" },
     { "word": "valið", "cases": ["þf"], "kind": "verb" },
-    { "word": "valdi", "cases": ["þf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
+    { "word": "valdi", "cases": ["þf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order", "warnCases": ["ef"], "warnReason": "also the noun 'valdi' (dative of 'vald') taking a possessive genitive" },
 
     { "word": "tengja", "cases": ["þf"], "kind": "verb" },
     { "word": "tengir", "cases": ["þf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
@@ -140,9 +140,9 @@
     { "word": "tengt", "cases": ["þf", "þgf"], "kind": "verb" },
     { "word": "tengið", "cases": ["þf"], "kind": "verb" },
 
-    { "word": "kynna", "cases": ["þf"], "kind": "verb" },
-    { "word": "kynnir", "cases": ["þf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
-    { "word": "kynntu", "cases": ["þf"], "kind": "verb" },
+    { "word": "kynna", "cases": ["þf", "þgf"], "kind": "verb" },
+    { "word": "kynnir", "cases": ["þf", "þgf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order", "warnCases": ["ef"], "warnReason": "also the noun 'kynnir' (host/presenter) taking a possessive genitive" },
+    { "word": "kynntu", "cases": ["þf", "þgf"], "kind": "verb" },
 
     { "word": "opna", "cases": ["þf"], "kind": "verb" },
     { "word": "opnar", "cases": ["þf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
@@ -175,7 +175,7 @@
     { "word": "treystu", "cases": ["þgf"], "kind": "verb" },
 
     { "word": "hjálpa", "cases": ["þgf"], "kind": "verb" },
-    { "word": "hjálpar", "cases": ["þgf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
+    { "word": "hjálpar", "cases": ["þgf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order", "warnCases": ["ef"], "warnReason": "also the noun 'hjálpar' (genitive of 'hjálp') taking a possessive genitive" },
     { "word": "hjálpaðu", "cases": ["þgf"], "kind": "verb" },
     { "word": "hjálpaði", "cases": ["þgf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
     { "word": "hjálpað", "cases": ["þgf"], "kind": "verb" },
@@ -191,7 +191,7 @@
     { "word": "tengist", "cases": ["þgf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
 
     { "word": "stjórna", "cases": ["þgf"], "kind": "verb" },
-    { "word": "stjórnar", "cases": ["þgf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
+    { "word": "stjórnar", "cases": ["þgf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order", "warnCases": ["ef"], "warnReason": "also the noun 'stjórnar' (genitive of 'stjórn') taking a possessive genitive" },
     { "word": "stjórnað", "cases": ["þgf"], "kind": "verb" },
 
     { "word": "fylgja", "cases": ["þgf"], "kind": "verb" },
@@ -199,7 +199,7 @@
     { "word": "fylgdu", "cases": ["þgf"], "kind": "verb" },
     { "word": "fylgt", "cases": ["þgf"], "kind": "verb" },
 
-    { "word": "svara", "cases": ["þgf"], "kind": "verb" },
+    { "word": "svara", "cases": ["þgf"], "kind": "verb", "warnCases": ["ef"], "warnReason": "also the noun 'svara' (genitive plural of 'svar') taking a possessive genitive" },
     { "word": "svarar", "cases": ["þgf"], "kind": "verb", "ambiguous": "finite verb can take a nominative subject in V2 word order" },
     { "word": "svaraðu", "cases": ["þgf"], "kind": "verb" },
     { "word": "svarað", "cases": ["þgf"], "kind": "verb" },

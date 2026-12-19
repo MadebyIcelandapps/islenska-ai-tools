@@ -485,6 +485,12 @@ test("rules/governors.json has unique lowercase words, valid cases, and unique l
     for (const c of g.cases) {
       assert.ok(validCases.has(c), `governor ${g.word} has invalid case ${c}`);
     }
+    if (g.warnCases !== undefined) {
+      assert.ok(Array.isArray(g.warnCases) && g.warnCases.length > 0, `governor ${g.word} warnCases must be non-empty array`);
+      for (const c of g.warnCases) {
+        assert.ok(validCases.has(c), `governor ${g.word} has invalid warnCase ${c}`);
+      }
+    }
   }
 
   assert.ok(modifiers.length > 50, `expected curated modifiers, got ${modifiers.length}`);
@@ -496,4 +502,184 @@ test("rules/governors.json has unique lowercase words, valid cases, and unique l
     assert.ok(!seenMod.has(m), `duplicate modifier: ${m}`);
     seenMod.add(m);
   }
+});
+
+test("HTML block tags, closing </a>, and script/style act as token boundaries while inline tags stay transparent", () => {
+  const noFalsePositives = [
+    '<nav><a href="#um">Um</a> <a href="/">Vaki</a></nav>',
+    "<button>Opna</button><h3>Vaki</h3>",
+    "<p>Kveðja frá</p>\n<p>Vaki svarar strax.</p>",
+    "<p>Prófaðu</p><script>const x = 1;</script><p>Vaki svarar.</p>",
+    "<p>Prófaðu<style>.a { color: red; }</style>Vaki svarar.</p>",
+    "<table><tr><th>Frá</th><td>Vaki</td></tr></table>",
+    "<ul><li>Um</li><li>Vaki</li></ul>",
+    "<p>Kveðja frá<br>Vaki svarar.</p>",
+  ];
+  for (const html of noFalsePositives) {
+    assert.deepEqual(checkDeclension(html, { names: VAKI, fileName: "index.html" }), [], html);
+    assert.equal(fixDeclension(html, { names: VAKI, fileName: "index.html" }), html, html);
+  }
+
+  // Inline tags remain transparent and indices stay exact across multi-line blocks and URLs.
+  assert.equal(
+    fixDeclension("<p>Kveðja frá <b>Vaki</b>.</p>", { names: VAKI, fileName: "index.html" }),
+    "<p>Kveðja frá <b>Vaka</b>.</p>",
+  );
+  assert.equal(
+    fixDeclension('<p>Prófaðu <a href="/vaki">Vaki</a> í dag.</p>', { names: VAKI, fileName: "index.html" }),
+    '<p>Prófaðu <a href="/vaki">Vaka</a> í dag.</p>',
+  );
+  const withUrlAndBlock = "<p>Sjá https://vaki.chat</p>\n<p>Kveðja frá <strong>Vaki</strong>.</p>";
+  const hits = checkDeclension(withUrlAndBlock, { names: VAKI, fileName: "index.html" });
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].line, 2);
+  assert.equal(hits[0].found, "Vaki");
+  assert.equal(
+    fixDeclension(withUrlAndBlock, { names: VAKI, fileName: "index.html" }),
+    "<p>Sjá https://vaki.chat</p>\n<p>Kveðja frá <strong>Vaka</strong>.</p>",
+  );
+});
+
+test("ditransitive kynna, noun-homograph genitive warnings, and weak feminine nominative opna", () => {
+  // kynna e-m (þgf) e-ð (þf) allows both dative and accusative.
+  assert.deepEqual(checkDeclension("Við viljum kynna Ólafi nýja kerfið.", { names: OLAFUR }), []);
+  assert.equal(
+    fixDeclension("Við viljum kynna Ólafi nýja kerfið.", { names: OLAFUR }),
+    "Við viljum kynna Ólafi nýja kerfið.",
+  );
+  assert.deepEqual(checkDeclension("Við viljum kynna Ólaf fyrir liðinu.", { names: OLAFUR }), []);
+  assert.deepEqual(checkDeclension("Kynntu Ólafi kerfið.", { names: OLAFUR }), []);
+  assert.equal(fixDeclension("Við viljum kynna Vaki.", { names: VAKI }), "Við viljum kynna Vaka.");
+
+  // Noun-homograph governors warn on possessive genitives and are never corrupted by fixDeclension.
+  const homographGenitives = [
+    ["Ákvörðun stjórnar Hrauns var skýr.", HRAUN],
+    ["Þetta tókst án hjálpar Ólafs.", OLAFUR],
+    ["Þetta er í valdi Ólafs.", OLAFUR],
+    ["Kynnir Hrauns bauð gesti velkomna.", HRAUN],
+    ["Fjöldi svara Hrauns jókst.", HRAUN],
+  ];
+  for (const [text, names] of homographGenitives) {
+    const hits = checkDeclension(text, { names });
+    assert.equal(hits.length, 1, text);
+    assert.equal(hits[0].level, "warning", text);
+    assert.doesNotMatch(hits[0].message, /undefined/, text);
+    assert.equal(fixDeclension(text, { names }), text, text);
+  }
+
+  // True wrong cases after those same governors remain hard errors and still fix cleanly.
+  assert.equal(fixDeclension("Hún hjálpar Ólaf.", { names: OLAFUR }), "Hún hjálpar Ólafi.");
+  assert.equal(fixDeclension("Hún stjórnar Ólaf.", { names: OLAFUR }), "Hún stjórnar Ólafi.");
+  assert.equal(fixDeclension("Hún valdi Ólafi.", { names: OLAFUR }), "Hún valdi Ólaf.");
+  assert.equal(fixDeclension("Ég vil svara Ólaf.", { names: OLAFUR }), "Ég vil svara Ólafi.");
+  assert.equal(fixDeclension("Ég vil svara Vaki.", { names: VAKI }), "Ég vil svara Vaka.");
+
+  // Weak nominative adjective 'opna' after definite determiners is not treated as verb governor.
+  const SAGA = [{ name: "Saga", pattern: "veikt-kvk-a" }];
+  const KERFI = [{ name: "Kerfi", pattern: "sterkt-hk-i" }];
+  for (const [text, names] of [
+    ["Hin opna Saga er góð.", SAGA],
+    ["Hin opna nýja Saga er góð.", SAGA],
+    ["Þessi opna Saga er góð.", SAGA],
+    ["Hið opna Hraun er fallegt.", HRAUN],
+    ["Þetta opna Kerfi virkar vel.", KERFI],
+  ]) {
+    assert.deepEqual(checkDeclension(text, { names }), [], text);
+    assert.equal(fixDeclension(text, { names }), text, text);
+  }
+  // Verb 'opna' without a nominative determiner still fires as an error.
+  assert.equal(fixDeclension("Það er gott að opna Vaki.", { names: VAKI }), "Það er gott að opna Vaka.");
+  assert.equal(fixDeclension("Opna Vaki strax.", { names: VAKI }), "Opna Vaka strax.");
+});
+
+test("formsOf rejects empty stems and whitespace-only names or forms", () => {
+  assert.throws(() => formsOf({ name: "ur", pattern: "sterkt-kk-ur" }), /stem/);
+  assert.throws(() => formsOf({ name: "ll", pattern: "sterkt-kk-ll" }), /stem/);
+  assert.throws(() => formsOf({ name: "nn", pattern: "sterkt-kk-ll" }), /stem/);
+  assert.throws(() => formsOf({ name: "i", pattern: "veikt-kk-i" }), /stem/);
+  assert.throws(() => formsOf({ name: "a", pattern: "veikt-kvk-a" }), /stem/);
+  assert.throws(() => formsOf({ name: "i", pattern: "sterkt-hk-i" }), /stem/);
+  assert.throws(() => formsOf({ name: "   ", pattern: "sterkt-kk-0" }), /non-empty/);
+  assert.throws(
+    () => formsOf({ name: "X", forms: { nf: " ", þf: "X", þgf: "X", ef: "X" } }),
+    /needs/,
+  );
+  assert.throws(
+    () => formsOf({ name: "X", forms: { nf: "X", þf: "", þgf: "X", ef: "X" } }),
+    /needs/,
+  );
+  assert.throws(
+    () => checkDeclension("Kveðja frá ur.", { names: [{ name: "ur", pattern: "sterkt-kk-ur" }] }),
+    /stem/,
+  );
+  assert.deepEqual(wrongFormsOf({ name: "i", pattern: "veikt-kk-i" }), []);
+});
+
+test("wrongFormHits is order-independent, respects cross-name valid forms, and isNom checks all candidates", () => {
+  // Cross-name valid form exclusion: 'Vöku' is a valid oblique form of 'Vaka'.
+  const vakiAndVaka = [
+    { name: "Vaki", pattern: "veikt-kk-i" },
+    { name: "Vaka", pattern: "veikt-kvk-a" },
+  ];
+  assert.deepEqual(checkDeclension("Kveðja frá Vöku.", { names: vakiAndVaka }), []);
+  assert.deepEqual(checkDeclension("Kveðja frá Vöku.", { names: [...vakiAndVaka].reverse() }), []);
+  // 'Vakan' is still invalid for both Vaki and Vaka.
+  assert.equal(checkDeclension("Vakan svarar.", { names: vakiAndVaka }).length, 1);
+
+  // Longest-first wrong-form match across names regardless of array order.
+  const vaki = { name: "Vaki", pattern: "veikt-kk-i" };
+  const vakiPro = {
+    name: "Vaki Pro",
+    forms: { nf: "Vaki Pro", þf: "Vaka Pro", þgf: "Vaka Pro", ef: "Vaka Pro" },
+    wrongForms: ["Vöku Pro"],
+  };
+  for (const names of [[vaki, vakiPro], [vakiPro, vaki]]) {
+    const hits = checkDeclension("Prófaðu Vöku Pro.", { names });
+    assert.equal(hits.length, 1, JSON.stringify(names));
+    assert.equal(hits[0].found, "Vöku Pro");
+    assert.deepEqual(hits[0].expected, ["Vaka Pro"]);
+    assert.equal(fixDeclension("Prófaðu Vöku Pro.", { names }), "Prófaðu Vaka Pro.");
+  }
+
+  // isNom checks all candidates so V2 nominative warning does not depend on name order.
+  const sol = { name: "Sól", pattern: "sterkt-kvk-0" };
+  const solar = { name: "Sólar", pattern: "sterkt-kk-0" };
+  for (const names of [[sol, solar], [solar, sol]]) {
+    const hits = checkDeclension("Í dag svarar Sólar gestum.", { names });
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].level, "warning");
+  }
+});
+
+test("rules/governors.json is cached in src/declension.mjs and callers receive shallow copies", () => {
+  // Warm cache once.
+  const govA = defaultGovernors();
+  const modA = defaultModifiers();
+  const origGovLen = govA.length;
+  const origModLen = modA.length;
+
+  // Mutating returned arrays does not pollute the cache.
+  govA.push({ word: "plat", cases: ["þf"] });
+  modA.push("plat");
+  assert.equal(defaultGovernors().length, origGovLen);
+  assert.equal(defaultModifiers().length, origModLen);
+  assert.notEqual(defaultGovernors(), defaultGovernors());
+  assert.notEqual(defaultModifiers(), defaultModifiers());
+
+  // Subsequent calls do not re-read rules/governors.json from disk.
+  const origReadFileSync = fs.readFileSync;
+  let reads = 0;
+  fs.readFileSync = (...args) => {
+    reads++;
+    return origReadFileSync.apply(fs, args);
+  };
+  try {
+    defaultGovernors();
+    defaultModifiers();
+    checkDeclension("Kveðja frá Vaki.", { names: VAKI });
+    fixDeclension("Kveðja frá Vaki.", { names: VAKI });
+  } finally {
+    fs.readFileSync = origReadFileSync;
+  }
+  assert.equal(reads, 0, `expected 0 disk reads after cache warm-up, got ${reads}`);
 });

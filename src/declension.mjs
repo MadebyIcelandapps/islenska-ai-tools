@@ -16,26 +16,35 @@ import {
 export { CASES, CASE_NAMES, PATTERNS, formsOf, wrongFormsOf };
 
 const GOVERNORS_FILE = new URL("../rules/governors.json", import.meta.url);
+let cachedRules = null;
 
 function loadRulesFile() {
-  return JSON.parse(fs.readFileSync(GOVERNORS_FILE, "utf8"));
+  if (!cachedRules) {
+    const parsed = JSON.parse(fs.readFileSync(GOVERNORS_FILE, "utf8"));
+    cachedRules = {
+      governors: parsed.governors,
+      modifiers: parsed.modifiers ?? [],
+    };
+  }
+  return cachedRules;
 }
 
 /** The bundled list of words that govern a case (see rules/governors.json). */
 export function defaultGovernors() {
-  return loadRulesFile().governors;
+  return loadRulesFile().governors.slice();
 }
 
 /** The bundled list of curated intervening adjectives and modifiers (see rules/governors.json). */
 export function defaultModifiers() {
-  return loadRulesFile().modifiers ?? [];
+  return loadRulesFile().modifiers.slice();
 }
 
 function withDefaults(options = {}) {
+  const rules = options.governors === undefined || options.modifiers === undefined ? loadRulesFile() : null;
   return {
     ...options,
-    governors: options.governors === undefined ? defaultGovernors() : options.governors,
-    modifiers: options.modifiers === undefined ? defaultModifiers() : options.modifiers,
+    governors: options.governors === undefined ? rules.governors : options.governors,
+    modifiers: options.modifiers === undefined ? rules.modifiers : options.modifiers,
   };
 }
 
