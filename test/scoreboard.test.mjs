@@ -208,3 +208,77 @@ test("scoreboard integrates cleanly over the full 84+ case bundled multi-domain 
   assert.match(table, /\.\.\. and \d+ more/);
   assert.equal(table.includes("\u2014"), false);
 });
+
+test("compareModels and formatters handle prototype model names (__proto__, constructor, toString) safely", () => {
+  const board = compareModels(MINI_SUITE, [
+    { name: "__proto__", replies: PARTIAL },
+    { name: "constructor", replies: PERFECT },
+  ]);
+
+  assert.deepEqual(board.models.map((m) => m.name), ["constructor", "__proto__"]);
+  assert.deepEqual(board.disagreements.map((d) => d.id), ["gh-1"]);
+
+  const gh1 = board.cases.find((c) => c.id === "gh-1");
+  assert.equal(Object.hasOwn(gh1.results, "__proto__"), true);
+  assert.equal(gh1.results["__proto__"], "fail");
+  assert.equal(gh1.results.constructor, "pass");
+  assert.equal(Object.hasOwn(gh1.failures, "__proto__"), true);
+  assert.ok(gh1.failures["__proto__"].includes("numbers"));
+
+  const table = formatScoreboardTable(board);
+  assert.match(table, /__proto__/);
+  assert.match(table, /constructor/);
+  assert.match(table, /fail \(.*numbers.*\)/);
+
+  const md = formatScoreboardMarkdown(board);
+  assert.match(md, /\| __proto__ \|/);
+  assert.match(md, /\| constructor \|/);
+  assert.match(md, /fail \(.*numbers.*\)/);
+
+  const parsed = JSON.parse(formatScoreboardJson(board));
+  const parsedGh1 = parsed.cases.find((c) => c.id === "gh-1");
+  assert.equal(parsedGh1.results["__proto__"], "fail");
+});
+
+test("formatters flatten newlines, escape Markdown pipes, and format empty {} models without NaN", () => {
+  const board = compareModels(MINI_SUITE, [
+    { name: "alpha|1\nline2", replies: PERFECT },
+    { name: "empty\r\nmodel", replies: {} },
+  ]);
+
+  const emptyModel = board.models.find((m) => m.name === "empty\r\nmodel");
+  assert.equal(emptyModel.scored, 0);
+  assert.equal(emptyModel.passed, 0);
+  assert.equal(emptyModel.passRate, 0);
+
+  const table = formatScoreboardTable(board);
+  assert.equal(table.includes("NaN"), false, "table must never contain NaN");
+  assert.match(table, /alpha\|1 line2/);
+  assert.match(table, /empty model/);
+  assert.match(table, /0\/0 \(0\.0%\)/);
+  assert.match(table, /0\.0%/);
+  // Every data row in the Overall Ranking section must stay on a single line (header + sep + 2 model rows = 4 lines)
+  const overallBlock = table.split("\n\n")[0].split("\n");
+  assert.equal(overallBlock.length, 5); // heading + header + sep + 2 models
+
+  const md = formatScoreboardMarkdown(board);
+  assert.equal(md.includes("NaN"), false, "markdown must never contain NaN");
+  assert.match(md, /alpha\\\|1 line2/);
+  assert.match(md, /empty model/);
+  assert.match(md, /\| 0\/0 \| 4 \| 0\.0% \|/);
+  assert.match(md, /0\/0 \(0\.0%\)/);
+  // Every Markdown table row must stay on one line with balanced unescaped pipe columns
+  const mdOverallRows = md.split("\n\n")[1].split("\n");
+  assert.equal(mdOverallRows.length, 4); // header + align + 2 models
+  for (const row of mdOverallRows) {
+    const unescapedPipes = row.replaceAll("\\|", "").split("|").length - 1;
+    assert.equal(unescapedPipes, 6, `expected 6 unescaped pipes in row: ${row}`);
+  }
+
+  // Standalone empty {} model produces 0/0 (0.0%) and zero NaN
+  const solo = compareModels(MINI_SUITE, { empty: {} });
+  assert.equal(formatScoreboardTable(solo).includes("NaN"), false);
+  assert.match(formatScoreboardTable(solo), /0\/0 \(0\.0%\)/);
+  assert.equal(formatScoreboardMarkdown(solo).includes("NaN"), false);
+  assert.match(formatScoreboardMarkdown(solo), /0\/0 \(0\.0%\)/);
+});

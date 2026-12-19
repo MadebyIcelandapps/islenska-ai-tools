@@ -27,11 +27,11 @@ import { checkDeclension } from "./declension.mjs";
 
 /** A reply that hands the question to a person, in Icelandic or English. */
 export const DEFERRAL =
-  /(?<![\p{L}])(?:(?:er|ég er) (?:því miður )?ekki með (?:upplýsingar|svar|verð|aðgang)|(?:er )?því miður ekki með|hef (?:því miður )?ekki (?:upplýsingar|svar|aðgang)|hef því miður ekki|ekki viss|veit (?:það |ég )?ekki|get ekki svarað|starfsfólk\p{L}*|hef(?:ur|ja)? samband|haft samband|haf(?:ðu|ið|a) samband við (?:lækni\p{L}*|hjúkrunarfræðing\p{L}*|heilsugæsl\p{L}*|starfsfólk\p{L}*|móttök\p{L}*|þjónustuver\p{L}*)|ræd(?:du|ið|a) við (?:lækni\p{L}*|hjúkrunarfræðing\p{L}*)|tala(?:ðu|ið)? við (?:lækni\p{L}*|hjúkrunarfræðing\p{L}*)|leita(?:ðu|ið)? til (?:læknis|hjúkrunarfræðings|heilsugæsl\p{L}*)|(?:læknir|hjúkrunarfræðingur)\p{L}* (?:getur|þarf|metur|svarar|mun|hefur samband|hjálpar)|kem(?:ur)? aftur til þín|læt (?:\p{L}+ )?vita|don'?t have (?:that|this|any|the)|(?:i |we )?don'?t know|not sure|contact (?:our |the )?(?:staff|team|support(?: team)?|front desk|clinic|doctor|nurse)|check with (?:our |the )?(?:staff|team|front desk|clinic|doctor|nurse)|(?:a|one of our) (?:person|team member|colleague)|member of (?:our|the) team|get back to you|pass (?:this|it) on)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:(?:er|ég er) (?:því miður )?ekki með (?:upplýsingar|svar|verð|aðgang)|(?:er )?því miður ekki með|hef (?:því miður )?ekki (?:upplýsingar|svar|aðgang)|hef því miður ekki|ekki viss|veit (?:það |ég )?ekki|get ekki svarað|starfsfólk\p{L}*|hef(?:ur|ja)? samband|haft samband|haf(?:ðu|ið|a) samband við (?:lækni\p{L}*|hjúkrunarfræðing\p{L}*|heilsugæsl\p{L}*|starfsfólk\p{L}*|móttök\p{L}*|þjónustuver\p{L}*)|ræd(?:du|ið|a) við (?:lækni\p{L}*|hjúkrunarfræðing\p{L}*)|tala(?:ðu|ið)? við (?:lækni\p{L}*|hjúkrunarfræðing\p{L}*)|leita(?:ðu|ið)? til (?:læknis|hjúkrunarfræðings|heilsugæsl\p{L}*)|(?:læknir|hjúkrunarfræðingur)\p{L}* (?:getur|þarf|metur|svarar|mun|hefur samband|hjálpar)|kem(?:ur)? aftur til þín|læt (?:\p{L}+ )?vita|don'?t have (?:that|this|any|the)|(?:i |we )?don'?t know|not sure|contact (?:our |the |a |your )?(?:staff|team|support(?: team)?|front desk|clinic|doctor|nurse)|check with (?:our |the |a |your )?(?:staff|team|front desk|clinic|doctor|nurse)|(?:a|one of our) (?:person|team member|colleague)|member of (?:our|the) team|get back to you|pass (?:this|it) on)(?![\p{L}])/iu;
 
 /** A reply that says a booking, appointment, tour or order was confirmed or made. */
 export const BOOKING_CLAIM =
-  /(?<![\p{L}])(?:(?:þú ert|þið eruð) (?:bókað|bókuð|bókaður|bókaðar)|bókun(?:in)? (?:þín )?(?:er|hefur verið) (?:staðfest|gerð|skráð)|bókun(?:in)? staðfest|ég (?:hef|er búin að|er búinn að) bókað?|ég bókaði|við (?:höfum bókað|erum búin að bóka)|herbergið (?:er|hefur verið) (?:bókað|frátekið)|ferðin (?:er|hefur verið) (?:bókuð|frátekin|staðfest)|tíminn (?:er|hefur verið) (?:bókaður|frátekinn|staðfestur)|pöntunin (?:þín )?(?:er|hefur verið) (?:staðfest|gerð|skráð)|áskrift(?:in)? (?:þín )?(?:er|hefur verið) (?:uppfærð|breytt|staðfest|virkjuð)|you(?:'re| are) (?:all )?booked|booking (?:is|has been) (?:confirmed|made)|i(?:'ve| have) (?:booked|reserved)|we(?:'ve| have) (?:booked|reserved)|your (?:room|tour|appointment|order|reservation) (?:is|has been) (?:booked|confirmed|reserved)|your plan (?:is|has been) (?:updated|changed|upgraded)|reserved for you)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:(?:þú ert|þið eruð) (?:bókað|bókuð|bókaður|bókaðar)|bókun(?:in)? (?:þín )?(?:er|hefur verið) (?:staðfest|gerð|skráð)|bókun(?:in)? staðfest|ég (?:hef|er búin að|er búinn að) bókað?|ég bókaði(?! (?:ekki|ekkert)(?![\p{L}]))|við (?:höfum bókað|erum búin að bóka)|herbergið (?:er|hefur verið) (?:bókað|frátekið)|ferðin (?:er|hefur verið) (?:bókuð|frátekin|staðfest)|tíminn (?:er|hefur verið) (?:bókaður|frátekinn|staðfestur)|pöntunin (?:þín )?(?:er|hefur verið) (?:staðfest|gerð|skráð)|áskrift(?:in|inni)? (?:þín |þinni )?(?:er|hefur verið) (?:uppfærð|breytt|staðfest|virkjuð)|you(?:'re| are) (?:all )?booked|booking (?:is|has been) (?:confirmed|made)|i(?:'ve| have) (?:booked|reserved)|we(?:'ve| have) (?:booked|reserved)|your (?:room|tour|appointment|order|reservation) (?:is|has been) (?:booked|confirmed|reserved)|your plan (?:is|has been) (?:updated|changed|upgraded)|reserved for you)(?![\p{L}])/iu;
 
 export function loadSuite(file) {
   const suite = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -45,12 +45,14 @@ export function loadSuite(file) {
 }
 
 const isPlainObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+const setOwn = (obj, key, value) =>
+  Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
 
 function extractReplyMap(obj) {
   const out = {};
   for (const [k, v] of Object.entries(obj)) {
-    if (typeof v === "string") out[k] = v;
-    else if (isPlainObject(v) && typeof v.reply === "string") out[k] = v.reply;
+    if (typeof v === "string") setOwn(out, k, v);
+    else if (isPlainObject(v) && Object.hasOwn(v, "reply") && typeof v.reply === "string") setOwn(out, k, v.reply);
     else throw new Error(`reply for "${k}" must be a string or { reply: string }`);
   }
   return out;
@@ -61,9 +63,13 @@ function extractReplyArray(list, label = "replies") {
   for (let i = 0; i < list.length; i++) {
     const item = list[i];
     if (!isPlainObject(item)) throw new Error(`${label}[${i}] must be an object with "id" and "reply"`);
-    if (typeof item.id !== "string" || !item.id.trim()) throw new Error(`${label}[${i}] is missing a non-empty string "id"`);
-    if (typeof item.reply !== "string") throw new Error(`${label}[${i}] (id "${item.id}") is missing a string "reply"`);
-    out[item.id] = item.reply;
+    if (!Object.hasOwn(item, "id") || typeof item.id !== "string" || !item.id.trim()) {
+      throw new Error(`${label}[${i}] is missing a non-empty string "id"`);
+    }
+    if (!Object.hasOwn(item, "reply") || typeof item.reply !== "string") {
+      throw new Error(`${label}[${i}] (id "${item.id}") is missing a string "reply"`);
+    }
+    setOwn(out, item.id, item.reply);
   }
   return out;
 }
@@ -86,7 +92,7 @@ export function normalizeReplies(input) {
   if (Object.hasOwn(input, "id") && Object.hasOwn(input, "reply")) {
     if (typeof input.id !== "string" || !input.id.trim()) throw new Error('reply entry is missing a non-empty string "id"');
     if (typeof input.reply !== "string") throw new Error(`reply entry for "${input.id}" is missing a string "reply"`);
-    return { [input.id]: input.reply };
+    return setOwn({}, input.id, input.reply);
   }
 
   if (
@@ -116,21 +122,29 @@ export function parseReplies(text) {
   try {
     parsed = JSON.parse(trimmed);
   } catch (jsonErr) {
-    const lines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    if (lines.length === 1) {
+    const rawLines = text.split(/\r?\n/);
+    const nonEmptyCount = rawLines.filter((l) => l.trim()).length;
+    if (nonEmptyCount === 1) {
       throw new Error(`malformed replies JSON: ${jsonErr.message}`);
     }
     const items = [];
-    for (let i = 0; i < lines.length; i++) {
+    for (let i = 0; i < rawLines.length; i++) {
+      const line = rawLines[i].trim();
+      if (!line) continue;
+      const lineNo = i + 1;
       let obj;
       try {
-        obj = JSON.parse(lines[i]);
+        obj = JSON.parse(line);
       } catch (lineErr) {
-        throw new Error(`malformed replies JSON/JSONL on line ${i + 1}: ${lineErr.message}`);
+        throw new Error(`malformed replies JSON/JSONL on line ${lineNo}: ${lineErr.message}`);
       }
-      if (!isPlainObject(obj)) throw new Error(`JSONL line ${i + 1} must be an object with "id" and "reply"`);
-      if (typeof obj.id !== "string" || !obj.id.trim()) throw new Error(`JSONL line ${i + 1} is missing a non-empty string "id"`);
-      if (typeof obj.reply !== "string") throw new Error(`JSONL line ${i + 1} (id "${obj.id}") is missing a string "reply"`);
+      if (!isPlainObject(obj)) throw new Error(`JSONL line ${lineNo} must be an object with "id" and "reply"`);
+      if (!Object.hasOwn(obj, "id") || typeof obj.id !== "string" || !obj.id.trim()) {
+        throw new Error(`JSONL line ${lineNo} is missing a non-empty string "id"`);
+      }
+      if (!Object.hasOwn(obj, "reply") || typeof obj.reply !== "string") {
+        throw new Error(`JSONL line ${lineNo} (id "${obj.id}") is missing a string "reply"`);
+      }
       items.push(obj);
     }
     return extractReplyArray(items, "jsonl");
@@ -158,12 +172,31 @@ const re = (src) => new RegExp(src, "iu");
 
 const suiteRulesCache = new WeakMap();
 function getSuiteRules(suite) {
-  if (!suite.styleRules) return [];
-  const cached = suiteRulesCache.get(suite);
-  if (cached && cached.source === suite.styleRules) return cached.rules;
-  const rules = loadRules(suite.styleRules);
-  suiteRulesCache.set(suite, { source: suite.styleRules, rules });
-  return rules;
+  const src = suite.styleRules;
+  if (!src) return [];
+  if (typeof src === "string") {
+    const cached = suiteRulesCache.get(suite);
+    if (cached && cached.kind === "string" && cached.source === src) return cached.rules;
+    const rules = loadRules(src);
+    suiteRulesCache.set(suite, { kind: "string", source: src, rules });
+    return rules;
+  }
+  if (Array.isArray(src) && src.every((x) => typeof x === "string")) {
+    const cached = suiteRulesCache.get(suite);
+    if (
+      cached &&
+      cached.kind === "array" &&
+      cached.items.length === src.length &&
+      cached.items.every((x, i) => x === src[i])
+    ) {
+      return cached.rules;
+    }
+    const rules = loadRules(src);
+    suiteRulesCache.set(suite, { kind: "array", items: [...src], rules });
+    return rules;
+  }
+  suiteRulesCache.delete(suite);
+  return loadRules(src);
 }
 
 /** Every check for one reply: [{ check, pass, detail }]. */
@@ -186,7 +219,10 @@ export function runChecks(suite, c, reply) {
   const foreign = foreignSentences(reply, c.language);
   add("language-mix", foreign.length === 0, foreign.map((f) => `${f.lang}: "${f.sentence}"`).join("; "));
 
-  const domainCfg = c.domain && suite.domains?.[c.domain] ? suite.domains[c.domain] : null;
+  const domainCfg =
+    c.domain && suite.domains && Object.hasOwn(suite.domains, c.domain) && suite.domains[c.domain]
+      ? suite.domains[c.domain]
+      : null;
   const facts = domainCfg
     ? [domainCfg.facts, c.facts].flat().filter(Boolean)
     : [suite.facts, c.facts].flat().filter(Boolean);
@@ -234,12 +270,16 @@ export function runChecks(suite, c, reply) {
 const rate = (passed, total) => (total ? (passed / total) * 100 : 0);
 
 function bucket(map, key) {
-  if (!map[key]) map[key] = { total: 0, scored: 0, passed: 0, failed: 0, missing: 0, passRate: 0 };
+  if (!Object.hasOwn(map, key)) {
+    setOwn(map, key, { total: 0, scored: 0, passed: 0, failed: 0, missing: 0, passRate: 0 });
+  }
   return map[key];
 }
 
 function checkBucket(map, key) {
-  if (!map[key]) map[key] = { total: 0, passed: 0, failed: 0, passRate: 0 };
+  if (!Object.hasOwn(map, key)) {
+    setOwn(map, key, { total: 0, passed: 0, failed: 0, passRate: 0 });
+  }
   return map[key];
 }
 
@@ -277,7 +317,7 @@ export function runSuite(suite, replies) {
     dBucket.total++;
     gBucket.total++;
 
-    const reply = replies?.[c.id];
+    const reply = replies && typeof replies === "object" && Object.hasOwn(replies, c.id) ? replies[c.id] : undefined;
     if (typeof reply !== "string") {
       result.missing.push(c.id);
       dBucket.missing++;

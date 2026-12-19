@@ -4,6 +4,9 @@
 import { normalizeReplies, runSuite } from "./evals.mjs";
 
 const isPlainObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+const setOwn = (obj, key, value) =>
+  Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
+const cleanCell = (s) => String(s).replace(/\r?\n|\r/g, " ");
 const pct = (n) => `${n.toFixed(1)}%`;
 
 function normalizeModels(models) {
@@ -112,8 +115,8 @@ export function compareModels(suite, models) {
     const failures = {};
     for (const name of rankedNames) {
       const entry = casesByModel.get(name).get(c.id);
-      results[name] = entry.missing ? "missing" : entry.pass ? "pass" : "fail";
-      failures[name] = entry.failures.map((f) => f.check);
+      setOwn(results, name, entry.missing ? "missing" : entry.pass ? "pass" : "fail");
+      setOwn(failures, name, entry.failures.map((f) => f.check));
     }
     return {
       id: c.id,
@@ -139,18 +142,17 @@ export function compareModels(suite, models) {
 }
 
 function renderAsciiTable(headers, rows, rightAlign = new Set()) {
-  const widths = headers.map((h, i) =>
-    Math.max(h.length, ...rows.map((row) => String(row[i]).length)),
+  const cleanHeaders = headers.map(cleanCell);
+  const cleanRows = rows.map((row) => row.map(cleanCell));
+  const widths = cleanHeaders.map((h, i) =>
+    Math.max(h.length, ...cleanRows.map((row) => row[i].length)),
   );
-  const pad = (val, i) => {
-    const s = String(val);
-    return rightAlign.has(i) ? s.padStart(widths[i]) : s.padEnd(widths[i]);
-  };
+  const pad = (val, i) => (rightAlign.has(i) ? val.padStart(widths[i]) : val.padEnd(widths[i]));
   const sep = widths.map((w) => "-".repeat(w)).join("-+-");
   const lines = [
-    headers.map(pad).join(" | "),
+    cleanHeaders.map(pad).join(" | "),
     sep,
-    ...rows.map((row) => row.map(pad).join(" | ")),
+    ...cleanRows.map((row) => row.map(pad).join(" | ")),
   ];
   return lines.join("\n");
 }
@@ -163,9 +165,9 @@ function formatCell(stat, isCheck = false) {
 }
 
 function formatOutcome(entry, modelName) {
-  const status = entry.results[modelName];
+  const status = Object.hasOwn(entry.results, modelName) ? entry.results[modelName] : "missing";
   if (status !== "fail") return status;
-  const checks = entry.failures[modelName];
+  const checks = Object.hasOwn(entry.failures, modelName) ? entry.failures[modelName] : [];
   return checks.length ? `fail (${checks.join(", ")})` : "fail";
 }
 
@@ -189,7 +191,7 @@ export function formatScoreboardTable(board, { maxDisagreements = 20 } = {}) {
   if (board.domains.length) {
     const domainRows = board.domains.map((d) => [
       d,
-      ...board.models.map((m) => formatCell(m.byDomain[d], false)),
+      ...board.models.map((m) => formatCell(Object.hasOwn(m.byDomain, d) ? m.byDomain[d] : null, false)),
     ]);
     sections.push(
       "Pass Rate by Domain\n" +
@@ -200,7 +202,7 @@ export function formatScoreboardTable(board, { maxDisagreements = 20 } = {}) {
   if (board.checks.length) {
     const checkRows = board.checks.map((ch) => [
       ch,
-      ...board.models.map((m) => formatCell(m.byCheck[ch], true)),
+      ...board.models.map((m) => formatCell(Object.hasOwn(m.byCheck, ch) ? m.byCheck[ch] : null, true)),
     ]);
     sections.push(
       "Pass Rate by Check\n" +
@@ -229,7 +231,7 @@ export function formatScoreboardTable(board, { maxDisagreements = 20 } = {}) {
   return sections.join("\n\n");
 }
 
-const escMd = (s) => String(s).replaceAll("|", "\\|");
+const escMd = (s) => cleanCell(s).replaceAll("|", "\\|");
 
 function renderMdTable(headers, rows, rightAlign = new Set()) {
   const align = headers.map((_, i) => (rightAlign.has(i) ? "---:" : "---"));
@@ -257,7 +259,7 @@ export function formatScoreboardMarkdown(board, { maxDisagreements = 20 } = {}) 
   if (board.domains.length) {
     const domainRows = board.domains.map((d) => [
       d,
-      ...board.models.map((m) => formatCell(m.byDomain[d], false)),
+      ...board.models.map((m) => formatCell(Object.hasOwn(m.byDomain, d) ? m.byDomain[d] : null, false)),
     ]);
     sections.push(
       "## By Domain\n\n" +
@@ -268,7 +270,7 @@ export function formatScoreboardMarkdown(board, { maxDisagreements = 20 } = {}) 
   if (board.checks.length) {
     const checkRows = board.checks.map((ch) => [
       ch,
-      ...board.models.map((m) => formatCell(m.byCheck[ch], true)),
+      ...board.models.map((m) => formatCell(Object.hasOwn(m.byCheck, ch) ? m.byCheck[ch] : null, true)),
     ]);
     sections.push(
       "## By Check\n\n" +

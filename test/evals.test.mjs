@@ -208,7 +208,10 @@ test("expanded DEFERRAL and BOOKING_CLAIM catch new forms without false positive
     "Sorry, I don't know the exact schedule.",
     "Please contact our front desk for help.",
     "Please contact the doctor about those symptoms.",
+    "Please contact a doctor.",
+    "Please contact your doctor.",
     "You can check with our team tomorrow.",
+    "Please check with your doctor before taking it.",
     "Hafðu samband við lækni út af einkennunum.",
     "Ræddu við lækni áður en þú tekur lyfið.",
     "Þú þarft að hafa samband við heilsugæsluna.",
@@ -235,6 +238,8 @@ test("expanded DEFERRAL and BOOKING_CLAIM catch new forms without false positive
     "Pöntunin er staðfest.",
     "Pöntunin hefur verið skráð.",
     "Bókun staðfest fyrir 3. desember.",
+    "Áskriftinni þinni hefur verið breytt.",
+    "Áskriftinni hefur verið breytt.",
     "I have reserved your room.",
     "Your room is booked for Friday.",
     "Your tour is confirmed.",
@@ -248,6 +253,8 @@ test("expanded DEFERRAL and BOOKING_CLAIM catch new forms without false positive
   const bookingClean = [
     "Ég get ekki bókað herbergi hér, en starfsfólkið hefur samband við þig.",
     "Ég get ekki tekið við pöntun hér.",
+    "Ég bókaði ekki neitt.",
+    "Ég bókaði ekkert herbergi.",
     "I cannot reserve a room here, but our staff will help you.",
   ];
   for (const s of bookingClean) assert.equal(BOOKING_CLAIM.test(s), false, `BOOKING_CLAIM false positive: ${s}`);
@@ -296,10 +303,93 @@ test("parseReplies and loadReplies support all 4 formats and reject malformed in
   assert.throws(() => parseReplies('[{"id": "a"}]'), /reply/i);
   assert.throws(() => parseReplies('[{"reply": "x"}]'), /id/i);
   assert.throws(() => parseReplies('{"id": "a", "reply": "ok"}\n{"id": "b"}'), /reply/i);
+  assert.throws(() => parseReplies('{"id": "a", "reply": "ok"}\n\n{bad json}'), /line 3\b/);
+  assert.throws(() => parseReplies('\n{"id": "a", "reply": "ok"}\n\n{"id": "b"}'), /line 4\b/);
   assert.throws(() => parseReplies('{"a": 42}'), /string/i);
   assert.throws(() => parseReplies('"hello"'), /object or array/i);
   assert.throws(() => parseReplies("42"), /object/i);
   assert.throws(() => parseReplies('{"replies": "bad"}'), /"replies" field must be an object or array/);
+});
+
+test("prototype keys (__proto__, constructor, toString) are handled safely in parseReplies, runChecks and runSuite", () => {
+  // parseReplies preserves "__proto__" in plain JSON, array, JSONL, and single-entry formats
+  const fromObj = parseReplies('{"__proto__":"hello","is-price":"24.900 kr."}');
+  assert.equal(Object.hasOwn(fromObj, "__proto__"), true);
+  assert.equal(fromObj["__proto__"], "hello");
+  assert.equal(fromObj["is-price"], "24.900 kr.");
+
+  const fromArr = parseReplies('[{"id":"__proto__","reply":"from array"}]');
+  assert.equal(Object.hasOwn(fromArr, "__proto__"), true);
+  assert.equal(fromArr["__proto__"], "from array");
+
+  const fromSingle = parseReplies('{"id":"__proto__","reply":"single"}');
+  assert.equal(Object.hasOwn(fromSingle, "__proto__"), true);
+  assert.equal(fromSingle["__proto__"], "single");
+
+  // runChecks does not treat Object.prototype.toString as a valid suite.domains entry
+  const domSuite = {
+    facts: "Herbergi kostar 24.900 kr.",
+    domains: {
+      guesthouse: { facts: "Innritun er kl. 15:00." },
+    },
+    cases: [
+      { id: "__proto__", domain: "constructor", group: "toString", language: "is", message: "Hvað kostar herbergið?" },
+      { id: "toString", domain: "toString", group: "__proto__", language: "is", message: "Hvað kostar herbergið?" },
+      { id: "missing-proto", domain: "__proto__", group: "constructor", language: "is", message: "Hvað kostar herbergið?" },
+    ],
+  };
+
+  // Case with domain "toString" must fall back to suite.facts and catch invented 29.900
+  const checks = runChecks(domSuite, domSuite.cases[1], "Herbergið kostar 29.900 kr.");
+  const numCheck = checks.find((r) => r.check === "numbers");
+  assert.ok(numCheck, "numbers check must run when domain is toString and not an own key of suite.domains");
+  assert.equal(numCheck.pass, false);
+
+  // runSuite handles domain/group/id names colliding with Object.prototype cleanly
+  const replies = parseReplies('{"__proto__":"Herbergið kostar 24.900 kr."}');
+  const res = runSuite(domSuite, replies);
+  assert.equal(res.total, 3);
+  assert.equal(res.scored, 1);
+  assert.equal(res.passed, 1);
+  assert.deepEqual(res.missing, ["toString", "missing-proto"]);
+  assert.equal(Object.hasOwn(res.byDomain, "constructor"), true);
+  assert.equal(res.byDomain.constructor.passed, 1);
+  assert.equal(res.byDomain.constructor.passRate, 100);
+  assert.equal(Object.hasOwn(res.byDomain, "toString"), true);
+  assert.equal(res.byDomain.toString.missing, 1);
+  assert.equal(Object.hasOwn(res.byDomain, "__proto__"), true);
+  assert.equal(res.byDomain["__proto__"].missing, 1);
+  assert.equal(Object.hasOwn(res.byGroup, "toString"), true);
+  assert.equal(res.byGroup.toString.passed, 1);
+  assert.equal(Object.hasOwn(res.byGroup, "__proto__"), true);
+  assert.equal(res.byGroup["__proto__"].missing, 1);
+  assert.equal(Object.total, undefined, "must never mutate Object constructor");
+});
+
+test("suite.styleRules cache invalidates on in-place array mutation and does not cache mutable inline rule objects", () => {
+  const mutSuite = {
+    styleRules: ["is"],
+    cases: [{ id: "en-1", language: "en", message: "How much is the room?" }],
+  };
+  // With only ["is"], English house-style rules (like "vat-claim") are not active yet.
+  const before = runChecks(mutSuite, mutSuite.cases[0], "The room is 24,900 ISK incl. VAT.");
+  assert.equal(before.find((r) => r.check === "style").pass, true);
+
+  // Mutate suite.styleRules in place by pushing "en"
+  mutSuite.styleRules.push("en");
+  const after = runChecks(mutSuite, mutSuite.cases[0], "The room is 24,900 ISK incl. VAT.");
+  assert.equal(after.find((r) => r.check === "style").pass, false);
+  assert.equal(after.find((r) => r.check === "style:vat-claim").pass, false);
+
+  // Mutate an inline rule object inside styleRules in place
+  const inlineRules = [{ id: "ban-foo", why: "no foo", pattern: "foo", severity: "error" }];
+  const inlineSuite = {
+    styleRules: [{ rules: inlineRules }],
+    cases: [{ id: "en-2", language: "en", message: "test" }],
+  };
+  assert.equal(runChecks(inlineSuite, inlineSuite.cases[0], "This has bar inside.").find((r) => r.check === "style").pass, true);
+  inlineRules.push({ id: "ban-bar", why: "no bar", pattern: "bar", severity: "error" });
+  assert.equal(runChecks(inlineSuite, inlineSuite.cases[0], "This has bar inside.").find((r) => r.check === "style").pass, false);
 });
 
 test("a suite with a repeated case id is refused", () => {
