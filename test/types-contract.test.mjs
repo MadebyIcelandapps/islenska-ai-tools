@@ -122,6 +122,12 @@ test("runtime shapes of every Engine v2 exported API match published TypeScript 
   const binRes = await bin.lookupWord("hestur");
   assert.equal(binRes.ok, false);
   assert.equal(binRes.disabled, true);
+
+  // 9. bench-v2, bench-cost, bench-runner
+  assert.equal(typeof barrel.canonicalJson({ a: 1 }), "string");
+  assert.equal(Array.isArray(barrel.extractTypedSpans("2,900 ISK", { lang: "en" })), true);
+  assert.equal(typeof barrel.countWordsUnicode("Góðan daginn."), "number");
+  assert.equal(typeof barrel.BENCH_ADAPTERS.openai.render, "function");
 });
 
 test("strict TypeScript consumer compiles cleanly against published types/*.d.ts when tsc is available", () => {
@@ -152,6 +158,9 @@ test("strict TypeScript consumer compiles cleanly against published types/*.d.ts
         `  checkSyntax, checkCohesion, scoreReadability,`,
         `  validateLocaleNumbers, validateKennitala, detectAsciiIcelandic, foreignSentences,`,
         `  createBinApiAdapter, lookupBinWord, createGlossaryAdapter,`,
+        `  canonicalJson, extractTypedSpans, extractPlaceholders, gradeCaseV2, verifyDatasetLock,`,
+        `  countWordsUnicode, computeTokenMetrics, estimateRunCost,`,
+        `  BENCH_ADAPTERS, TOKEN_PROBE_INSTRUCTION, dryRunBenchV2, runBenchV2,`,
         `} from "${relTypes}/index.js";`,
         ``,
         `const doc = tokenize("Mig finnst þetta gott.", { format: "plain", maskEmailQuotes: true });`,
@@ -182,6 +191,13 @@ test("strict TypeScript consumer compiles cleanly against published types/*.d.ts
         `const bin: BinApiAdapter = createBinApiAdapter({ allowExternalData: false, maxLookupsPerDoc: 8, maxCacheEntries: 50, cacheTtlMs: 1000, knownLookup: known });`,
         `const gloss = createGlossaryAdapter({ preferredTerms: [{ wrong: "a", right: "b" }] });`,
         `const res: AnalysisResult = analyze("Góðan daginn.", { profile: "objective", presets: ["plain"] });`,
+        `const benchSpans = extractTypedSpans("2,900 ISK", { lang: "en" });`,
+        `const benchPh = extractPlaceholders("Hello {name}");`,
+        `const benchWc = countWordsUnicode("Góðan daginn");`,
+        `const benchPlan = dryRunBenchV2([], [], { budgetCapUSD: 20, fxSource: "cb.is", retryBuffer: 1.15, models: [{ id: "m", provider: "openrouter", route: "openai", inputPerMillionUsd: 1, outputPerMillionUsd: 2 }] });`,
+        `const benchProbeReq = BENCH_ADAPTERS.openai.renderTokenProbe("x", { model: "m" });`,
+        `const benchRunPromise = runBenchV2([], [], { dryRun: true, fxSource: "cb.is", retryBuffer: 1.15, pricingDate: "2026-12-20", models: [{ id: "m", provider: "openai", inputPerMillionUsd: 1, outputPerMillionUsd: 2 }] });`,
+        `void [canonicalJson, gradeCaseV2, verifyDatasetLock, computeTokenMetrics, estimateRunCost, BENCH_ADAPTERS, TOKEN_PROBE_INSTRUCTION, benchSpans, benchPh, benchWc, benchPlan, benchProbeReq, benchRunPromise];`,
         `async function runCheck() {`,
         `  const ac = new AbortController();`,
         `  const r1 = await bin.lookupWord("hestur", ac.signal);`,

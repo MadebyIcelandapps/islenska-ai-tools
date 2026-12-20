@@ -96,7 +96,7 @@ const PERSONAL = [
 ];
 // Web addresses must point to a known public source or our own public site. Anything else could be a client system.
 // The commit attribution address noreply@anthropic.com is a public no-reply address and is allowed.
-const OK_HOSTS = /^(?:vaki\.chat|(?:[a-z0-9-]+\.)*example(?:\.(?:com|org|net))?|github\.com|raw\.githubusercontent\.com|huggingface\.co|bin\.arnastofnun\.is|igc\.arnastofnun\.is|malheildir\.arnastofnun\.is(?::1234)?|malfar\.arnastofnun\.is|almannaromur\.is|stadagervigreindar\.is|repository\.clarin\.is|clarin\.is|creativecommons\.org|opensource\.org|mideind\.is|greynir\.is|api\.malstadur\.is|island\.is|spdx\.org)$/i;
+const OK_HOSTS = /^(?:vaki\.chat|(?:[a-z0-9-]+\.)*example(?:\.(?:com|org|net))?|github\.com|raw\.githubusercontent\.com|huggingface\.co|bin\.arnastofnun\.is|igc\.arnastofnun\.is|malheildir\.arnastofnun\.is(?::1234)?|malfar\.arnastofnun\.is|almannaromur\.is|stadagervigreindar\.is|repository\.clarin\.is|clarin\.is|creativecommons\.org|opensource\.org|mideind\.is|greynir\.is|api\.malstadur\.is|island\.is|spdx\.org|openai\.com|platform\.claude\.com|ai\.google\.dev)$/i;
 
 const EXTRA = extraText !== null
   ? extraText
@@ -127,12 +127,21 @@ const HOLDER_LINE = /^\s*(?:Copyright \(c\)|©) 2026 /;
 const COUNT_FILE = /^(?:[0-9a-f]{8}|staged|unstaged|untracked):rules\/(?:evidence|dropped)\.json$/;
 const COUNT_LINE = /^\s*"(?:recent|all)":\s*\d+,?\s*$/;
 
+// evals/v2/dataset.lock.json holds 64-character lowercase SHA-256 hex digests whose digit
+// substrings can coincidentally match phone/kennitala patterns. Only lines consisting purely
+// of a 64-char SHA-256 hex string skip those numeric personal-data patterns.
+const HASH_LOCK_FILE = /^(?:[0-9a-f]{8}|staged|unstaged|untracked):evals\/v2\/dataset\.lock\.json$/;
+const HASH_LOCK_LINE = /^\s*(?:"(?:systemTemplateHash|tokenPairsHash)":\s*)?"[0-9a-f]{64}",?\s*$/;
+const HASH_SKIP_NAMES = new Set(["phone number with country code", "icelandic phone number", "kennitala"]);
+
 function scanText(where, text, hits) {
   text.split("\n").forEach((line, i) => {
     const holder = HOLDER_FILES.test(where) && HOLDER_LINE.test(line);
     const count = COUNT_FILE.test(where) && COUNT_LINE.test(line);
+    const hashLine = HASH_LOCK_FILE.test(where) && HASH_LOCK_LINE.test(line);
     for (const [name, re] of [...SECRETS, ...PERSONAL, ...(holder ? [] : EXTRA)]) {
       if (count && name === "icelandic phone number") continue;
+      if (hashLine && HASH_SKIP_NAMES.has(name)) continue;
       for (const m of line.matchAll(re)) {
         hits.push(`${where}:${i + 1} [${name}] ${name.startsWith("listed") ? "(term hidden)" : m[0].slice(0, 40)}`);
       }
@@ -159,7 +168,7 @@ for (const line of git("-C", root, "rev-list", "--all", "--objects").split("\n")
   const [sha, ...rest] = line.split(" ");
   if (!sha || !rest.length) continue;
   const where = `${sha.slice(0, 8)}:${rest.join(" ")}`;
-  const exemptKey = `${sha}:${HOLDER_FILES.test(where) ? "h" : ""}${COUNT_FILE.test(where) ? "c" : ""}`;
+  const exemptKey = `${sha}:${HOLDER_FILES.test(where) ? "h" : ""}${COUNT_FILE.test(where) ? "c" : ""}${HASH_LOCK_FILE.test(where) ? "l" : ""}`;
   if (seen.has(exemptKey)) continue;
   if (git("-C", root, "cat-file", "-t", sha).trim() !== "blob") continue;
   seen.add(exemptKey);

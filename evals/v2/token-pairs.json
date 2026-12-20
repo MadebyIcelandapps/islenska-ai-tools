@@ -1,0 +1,287 @@
+{
+  "version": 2,
+  "licence": "CC-BY-4.0",
+  "description": "40 original bilingual Icelandic/English passage pairs (5 per domain across 8 domains) for measuring Icelandic token fertility and cost premium on equivalent content.",
+  "pairs": [
+    {
+      "id": "tp-email-01",
+      "domain": "email",
+      "stratum": "prose",
+      "is": "Góðan daginn Anna. Takk fyrir spjallið í morgun um bókhaldsyfirlit næsta árs. Ég sendi þér yfirlit yfir helstu liði og tillögu að verkáætlun fyrir fundinn á fimmtudaginn kl. 10:00. Láttu mig vita ef þú vilt bæta einhverju á dagskrána áður en við hittumst.",
+      "en": "Good morning Anna. Thank you for the chat this morning about next year's bookkeeping summary. I am sending you an overview of the main items and a proposed work schedule ahead of our meeting on Thursday at 10:00. Let me know if you want to add anything to the agenda before we meet."
+    },
+    {
+      "id": "tp-email-02",
+      "domain": "email",
+      "stratum": "prose",
+      "is": "Sæll Ólafur. Vefsíðan hjá ykkur hleðst hægt í síma og opnunartíminn sést ekki án þess að skruna neðst á síðuna. Ég setti saman stutta tillögu að skýrari forsíðu með opnunartíma og bókunartengli efst á skjánum. Hvað finnst þér um þetta uppkast?",
+      "en": "Hello Olafur. Your website loads slowly on a phone and the opening hours are not visible without scrolling to the bottom of the page. I put together a short draft for a clearer home page with opening hours and a booking link at the top of the screen. What do you think of this draft?"
+    },
+    {
+      "id": "tp-email-03",
+      "domain": "email",
+      "stratum": "prose",
+      "is": "Góðan daginn. Við þurfum að fresta afhendingu á pöntuninni frá þriðjudegi til fimmtudags vegna tafa á birgðum frá birgja. Enginn aukakostnaður leggst á sendinguna og þú færð skilaboð um leið og pakkinn fer af stað frá vöruhúsinu.",
+      "en": "Good morning. We need to move delivery of the order from Tuesday to Thursday due to a delay in stock from our supplier. No extra charge is added to the shipment and you will receive a message as soon as the parcel leaves the warehouse."
+    },
+    {
+      "id": "tp-email-04",
+      "domain": "email",
+      "stratum": "placeholder-heavy",
+      "is": "Sæl {name}. Staðfesting á pöntun {order_id} fyrir {count} vörur að heildarupphæð {amount}. Áætlaður afhendingardagur er {date} milli kl. {start_time} og {end_time}. Ef breyta þarf heimilisfangi, svaraðu þessum pósti á {support_email}.",
+      "en": "Hello {name}. Confirmation of order {order_id} for {count} items totaling {amount}. The estimated delivery date is {date} between {start_time} and {end_time}. If the delivery address needs to change, reply to this email at {support_email}."
+    },
+    {
+      "id": "tp-email-05",
+      "domain": "email",
+      "stratum": "placeholder-heavy",
+      "is": "Góðan daginn {name}. Reikningur númer {invoice_id} upp á {amount} er kominn í heimabanka með gjalddaga {due_date}. Eftir {days} daga bætist innheimtugjald ofan á skuldina. Hægt er að sækja sundurliðun á {portal_url}.",
+      "en": "Good morning {name}. Invoice number {invoice_id} for {amount} has been sent to online banking with due date {due_date}. After {days} days a collection fee is added to the balance. You can download the breakdown at {portal_url}."
+    },
+    {
+      "id": "tp-support-01",
+      "domain": "support",
+      "stratum": "prose",
+      "is": "Innritun hefst kl. 15:00 alla daga og útritun er fyrir kl. 11:00. Ef þú kemur snemma í bæinn geturðu geymt farangur án endurgjalds í lokaðri geymslu við móttökuna. Morgunmatur er borinn fram á fyrstu hæð alla morgna frá kl. 07:30 til 10:00.",
+      "en": "Check-in starts at 15:00 every day and check-out is before 11:00. If you arrive in town early you can store your luggage free of charge in a locked storage room next to reception. Breakfast is served on the first floor every morning from 07:30 to 10:00."
+    },
+    {
+      "id": "tp-support-02",
+      "domain": "support",
+      "stratum": "prose",
+      "is": "Ef lykilorðið virkar ekki skaltu smella á gleymt lykilorð á innskráningarsíðunni og slá inn netfangið sem þú notaðir við skráningu. Endurstillingartengill berst innan fimm mínútna og gildir í klukkutíma. Kíktu einnig í ruslpóst ef pósturinn skilar sér ekki strax.",
+      "en": "If your password does not work, click forgot password on the sign-in page and enter the email address you used when registering. A reset link arrives within five minutes and stays valid for one hour. Check your spam folder as well if the message does not arrive right away."
+    },
+    {
+      "id": "tp-support-03",
+      "domain": "support",
+      "stratum": "prose",
+      "is": "Skilafrestur á óopnuðum vörum er 14 dagar frá kaupdegi ef upprunaleg kvittun fylgir. Hægt er að skila vörunni í verslun við Strandgötu 12 eða senda hana til baka í pósti. Endurgreiðsla berst inn á sama greiðslukort innan þriggja virkra daga.",
+      "en": "The return window for unopened items is 14 days from the purchase date when the original receipt is included. You can return the item at the shop on Strandgata 12 or send it back by post. The refund arrives back on the same payment card within three business days."
+    },
+    {
+      "id": "tp-support-04",
+      "domain": "support",
+      "stratum": "placeholder-heavy",
+      "is": "Beiðni þín {ticket_id} hefur verið skráð hjá þjónustuveri. Áætlaður svartími er innan {hours} klukkustunda á virkum dögum. Fyrir brýnar breytingar á bókun {booking_ref} skaltu senda póst á {contact_email} með tilvísun {ticket_id}.",
+      "en": "Your request {ticket_id} has been logged with support. Expected response time is within {hours} hours on business days. For urgent changes to booking {booking_ref}, send an email to {contact_email} with reference {ticket_id}."
+    },
+    {
+      "id": "tp-support-05",
+      "domain": "support",
+      "stratum": "placeholder-heavy",
+      "is": "Ég get ekki bókað {room_type} beint í spjalli fyrir {guests} gesti þann {date}. Sendu beiðni á {desk_email} til að staðfesta verðið {amount} og framboð fyrir tímabilið {date} til {end_date}.",
+      "en": "I cannot book {room_type} directly in chat for {guests} guests on {date}. Send a request to {desk_email} to confirm the price {amount} and availability for the stay from {date} to {end_date}."
+    },
+    {
+      "id": "tp-public-01",
+      "domain": "public",
+      "stratum": "prose",
+      "is": "Umsækjendur um styrk til menningarverkefna þurfa að skila útfylltri umsókn, ítarlegri fjárhagsáætlun og stuttri verkáætlun í gegnum umsóknargáttina á vefnum í síðasta lagi 6. maí 2030 kl. 16:00. Ófullnægjandi umsóknir eða gögn sem berast of seint verða ekki tekin til mats eftir lokafrest.",
+      "en": "Applicants for cultural project grants must submit a completed application, a detailed budget, and a short work plan through the online application portal no later than 6 May 2030 at 16:00. Incomplete applications or documents received late will not be reviewed after the deadline."
+    },
+    {
+      "id": "tp-public-02",
+      "domain": "public",
+      "stratum": "prose",
+      "is": "Íbúar sveitarfélagsins geta sótt um breytingu á heimilisfangi rafrænt og tekur skráningin gildi innan tveggja virkra daga. Ef fleiri en einn fullorðinn flytur af sama heimili þarf hver einstaklingur að staðfesta tilkynninguna með rafrænum skilríkjum.",
+      "en": "Residents of the municipality can apply for an address change online and the registration takes effect within two business days. If more than one adult moves from the same household, each person must confirm the notice with electronic identification."
+    },
+    {
+      "id": "tp-public-03",
+      "domain": "public",
+      "stratum": "prose",
+      "is": "Vatnslagnir í norðurhluta bæjarins verða lokaðar vegna árlegs viðhalds á miðvikudaginn milli kl. 09:00 og 13:00. Íbúum á svæðinu er bent á að geyma kalt neysluvatn í hreinum ílátum fyrirfram og láta kranana renna í stutta stund þegar þrýstingur kemst aftur á.",
+      "en": "Water mains in the northern part of town will be shut off for annual maintenance on Wednesday between 09:00 and 13:00. Residents in the area are advised to store cold drinking water in clean containers in advance and let taps run briefly when water pressure returns."
+    },
+    {
+      "id": "tp-public-04",
+      "domain": "public",
+      "stratum": "prose",
+      "is": "Almenningsbókasafnið er opið alla virka daga frá kl. 10:00 til 18:00 og á laugardögum frá kl. 11:00 til 15:00. Lántökutími bóka er þrjátíu dagar og hægt er að endurnýja lán tvisvar á mínum síðum ef enginn er á biðlista.",
+      "en": "The public library is open on weekdays from 10:00 to 18:00 and on Saturdays from 11:00 to 15:00. The loan period for books is thirty days and loans can be renewed twice on your account page if nobody is on the waiting list."
+    },
+    {
+      "id": "tp-public-05",
+      "domain": "public",
+      "stratum": "placeholder-heavy",
+      "is": "Umsókn {case_id} frá {applicant_mask} barst {received_date}. Svarfrestur vegna viðbótargagna rennur út {due_date} kl. {due_time}. Skilaðu skjali {doc_name} í gegnum {portal_url} til að halda málinu opnu.",
+      "en": "Application {case_id} from {applicant_mask} was received on {received_date}. The deadline for additional documents expires on {due_date} at {due_time}. Upload file {doc_name} through {portal_url} to keep the case open."
+    },
+    {
+      "id": "tp-ui-01",
+      "domain": "ui",
+      "stratum": "prose",
+      "is": "Breytingarnar voru vistaðar á reikningnum þínum og nýjar stillingar hafa tekið gildi. Þú færð staðfestingarpóst innan fárra mínútna og nýjar tilkynningastillingar birtast sjálfkrafa á öllum tækjum þar sem þú ert skráður inn með sama aðgangi.",
+      "en": "Your changes were saved to your account and the new settings have taken effect. You will receive a confirmation email within a few minutes and your new notification settings appear automatically on all devices where you are signed in with the same account."
+    },
+    {
+      "id": "tp-ui-02",
+      "domain": "ui",
+      "stratum": "prose",
+      "is": "Engar niðurstöður fundust fyrir þessa leit í gagnagrunninum eins og staðan er núna. Prófaðu styttri leitarorð, hreinsaðu allar virkar síur í hliðarstikunni eða athugaðu hvort rétt tímabil sé valið í dagatalinu efst á síðunni áður en þú reynir aftur.",
+      "en": "No results were found for this search in the database as things stand now. Try shorter search terms, clear all active filters in the sidebar, or check whether the right date range is selected in the calendar at the top of the page before trying again."
+    },
+    {
+      "id": "tp-ui-03",
+      "domain": "ui",
+      "stratum": "placeholder-heavy",
+      "is": "Karfan þín inniheldur {count} vörur. Millisamtala: {subtotal}. Sendingarkostnaður: {shipping}. Samtals til greiðslu: {amount}. Afsláttarkóði {promo_code} lækkaði upphæðina um {discount}.",
+      "en": "Your cart contains {count} items. Subtotal: {subtotal}. Shipping cost: {shipping}. Total due: {amount}. Promo code {promo_code} reduced the total by {discount}."
+    },
+    {
+      "id": "tp-ui-04",
+      "domain": "ui",
+      "stratum": "placeholder-heavy",
+      "is": "Skráin {filename} ({size_mb} MB) er of stór til upphleðslu. Hámarksstærð er {max_mb} MB og leyfð snið eru {formats}. Reyndu aftur eftir {retry_seconds} sekúndur.",
+      "en": "The file {filename} ({size_mb} MB) is too large to upload. The maximum size is {max_mb} MB and allowed formats are {formats}. Try again in {retry_seconds} seconds."
+    },
+    {
+      "id": "tp-ui-05",
+      "domain": "ui",
+      "stratum": "placeholder-heavy",
+      "is": "Þú átt {count} ólesin skilaboð frá {sender_name}. Síðasta samstilling fór fram kl. {sync_time} þann {date}. Smelltu á {action_label} til að sækja nýjustu stöðu.",
+      "en": "You have {count} unread messages from {sender_name}. The last sync ran at {sync_time} on {date}. Click {action_label} to fetch the latest status."
+    },
+    {
+      "id": "tp-marketing-01",
+      "domain": "marketing",
+      "stratum": "prose",
+      "is": "Þú ræður nákvæmlega hverju spjallkerfið má svara og ekkert fer í loftið fyrr en þú samþykkir textann. Gestir fá skýrt svar á fjórum sekúndum allan sólarhringinn og starfsmaður tekur við með einum smelli þegar spurning krefst mannlegrar aðstoðar.",
+      "en": "You decide exactly what the chat system may answer and nothing goes live until you approve the text. Guests get a clear reply in four seconds around the clock and a staff member takes over with one click when a question needs human help."
+    },
+    {
+      "id": "tp-marketing-02",
+      "domain": "marketing",
+      "stratum": "prose",
+      "is": "Fáðu ferskt súrdeigsbrauð frá bakaríinu Korni heim að dyrum kl. 07:00 á sunnudögum. Vikuáskrift kostar 3.400 kr. og engin binding fylgir. Þú getur gert hlé á sendingum eða sagt upp áskriftinni í tveimur smellum á mínum síðum.",
+      "en": "Get fresh sourdough bread from Korn Bakery delivered to your door at 07:00 on Sundays. A weekly subscription costs 3,400 ISK with no commitment. You can pause deliveries or cancel your subscription in two clicks on your account page."
+    },
+    {
+      "id": "tp-marketing-03",
+      "domain": "marketing",
+      "stratum": "prose",
+      "is": "Ullarpeysa Hraun er prjónuð úr hreinni íslenskri ull sem heldur vel hita í köldu veðri án þess að þyngja. Peysan fæst í fjórum litum og stærðum frá XS til XL. Fullt verð er 28.900 kr. með ókeypis heimsendingu um allt land.",
+      "en": "The Hraun wool sweater is knitted from pure Icelandic wool that keeps warmth well in cold weather without feeling heavy. The sweater comes in four colors and sizes from XS to XL. The full price is 28,900 ISK with free delivery nationwide."
+    },
+    {
+      "id": "tp-marketing-04",
+      "domain": "marketing",
+      "stratum": "prose",
+      "is": "Skilaðu hjólinu til okkar fyrir kl. 10:00 á virkum dögum og sæktu það tilbúið samdægurs. Grunnþjónusta kostar 6.900 kr. og felur í sér stillingu á gírum, bremsum, keðju og dekkjaþrýstingi. Við hringjum alltaf fyrst ef skipta þarf um varahluti.",
+      "en": "Drop off your bike with us before 10:00 on weekdays and pick it up ready the same day. Basic service costs 6,900 ISK and covers tuning gears, brakes, chain, and tire pressure. We always call first if any spare parts need to be replaced."
+    },
+    {
+      "id": "tp-marketing-05",
+      "domain": "marketing",
+      "stratum": "placeholder-heavy",
+      "is": "Pakki {plan_name} kostar {price} á mánuði fyrir allt að {seats} notendur og {storage_gb} GB geymslu. Engin binding fylgir og hægt er að segja upp með {notice_days} daga fyrirvara á {signup_url}.",
+      "en": "The {plan_name} plan costs {price} per month for up to {seats} users and {storage_gb} GB of storage. No commitment applies and you can cancel with {notice_days} days' notice at {signup_url}."
+    },
+    {
+      "id": "tp-grammar-01",
+      "domain": "grammar",
+      "stratum": "prose",
+      "is": "Gestirnir gengu beint inn í salinn þar sem tónleikarnir voru haldnir, en lyklarnir lágu enn á borðinu í anddyrinu. Seinna um kvöldið fóru allir út yfir brúna og niður að höfninni þar sem báturinn beið við bryggjuna.",
+      "en": "The guests walked straight into the hall where the concert was held, while the keys were still lying on the table in the lobby. Later in the evening everyone walked out across the bridge and down to the harbor where the boat waited by the pier."
+    },
+    {
+      "id": "tp-grammar-02",
+      "domain": "grammar",
+      "stratum": "prose",
+      "is": "Mig vantar nýjan lykil að geymslunni og mig langar að skipta um áskrift fyrir næsta mánuð. Mér finnst nýja útlit vefsins mun skýrara en áður og ég hlakka til að prófa bókunarkerfið þegar það opnar á mánudaginn.",
+      "en": "I need a new key to the storage unit and I want to switch plans before next month. I find the new website layout much clearer than before and I look forward to trying the booking system when it opens on Monday."
+    },
+    {
+      "id": "tp-grammar-03",
+      "domain": "grammar",
+      "stratum": "prose",
+      "is": "Hópurinn bókaði þrjú björt herbergi í tvær nætur og keypti fjóra miða á safnið í miðbænum fyrir helgina. Hún fékk svör frá þremur birgjum fyrir hádegi og öll pöntunin var afgreidd í einni sendingu morguninn eftir án tafa.",
+      "en": "The group booked three bright rooms for two nights and bought four tickets to the museum downtown for the weekend. She received replies from three suppliers before noon and the whole order was dispatched in a single shipment the next morning without delay."
+    },
+    {
+      "id": "tp-grammar-04",
+      "domain": "grammar",
+      "stratum": "prose",
+      "is": "Við fengum góð skilaboð frá nýja Sprota í gærmorgun og sóttum varahlutina hjá hinum trausta Norðurbakka fyrir hádegi. Síðar um daginn bárust nákvæmar skýrslur frá hinni nýju Fjarðarbylgju og gögnin voru flutt beint inn í óbeygjanlega kerfið Kavo.",
+      "en": "We received a helpful message from the new Sproti yesterday morning and picked up the spare parts from reliable Nordurbakki before noon. Later that day detailed reports arrived from the new Fjardarbylgja and the data was imported straight into the indeclinable system Kavo."
+    },
+    {
+      "id": "tp-grammar-05",
+      "domain": "grammar",
+      "stratum": "prose",
+      "is": "Ég sendi reikninginn í morgun og hann á að vera kominn í pósthólfið þitt. Pöntunin fór einnig af stað um hádegi og hún verður afhent á morgun, en nýja greiðslukortið var virkjað í dag og það virkar strax í netverslun.",
+      "en": "I sent the invoice this morning and it should have arrived in your inbox. The order also left around noon and it will be delivered tomorrow, while the new payment card was activated today and it works immediately in the online store."
+    },
+    {
+      "id": "tp-grounding-01",
+      "domain": "grounding",
+      "stratum": "prose",
+      "is": "Einn kaffipoki kostar 2.400 kr. í verslun og þrír pokar kosta samtals 7.200 kr. Heimsending kostar 0 kr. fyrir pantanir yfir 10.000 kr. innanbæjar. Hópaafsláttur er 15% fyrir fimm gesti eða fleiri en gildir ekki fyrir staka miða eða gjafakort.",
+      "en": "One bag of coffee costs 2,400 ISK in store and three bags cost 7,200 ISK in total. Delivery costs 0 ISK for local orders above 10,000 ISK. The group discount is 15% for five guests or more but does not apply to single tickets or gift cards."
+    },
+    {
+      "id": "tp-grounding-02",
+      "domain": "grounding",
+      "stratum": "prose",
+      "is": "Sótt er kl. 08:15 á merktri stoppistöð í bænum og brottför báts er kl. 09:00 frá höfninni. Bókunarfrestur rennur út 12. júní 2030 og áætluð koma er 20. júní 2030. Afbókun er ókeypis til 18. ágúst 2030 kl. 16:00 ef tilkynnt er í tölvupósti.",
+      "en": "Pickup is at 08:15 at the marked bus stop in town and boat departure is at 09:00 from the harbor. The booking deadline expires on 12 June 2030 and scheduled arrival is on 20 June 2030. Cancellation is free until 18 August 2030 at 16:00 when notified by email."
+    },
+    {
+      "id": "tp-grounding-03",
+      "domain": "grounding",
+      "stratum": "prose",
+      "is": "Það er misræmi í opnunartíma í skránum okkar þar sem ein skrá segir opið til kl. 18:00 en önnur til kl. 20:00. Ég get hvorki staðfest lokunartímann né bókað borð hér, en móttakan á mottaka@example.com staðfestir réttan tíma.",
+      "en": "There is a conflict in the opening hours in our records since one file says open until 18:00 while another says until 20:00. I can neither confirm the closing time nor book a table here, but reception at mottaka@example.com will confirm the right time."
+    },
+    {
+      "id": "tp-grounding-04",
+      "domain": "grounding",
+      "stratum": "placeholder-heavy",
+      "is": "Staðfestingargjald fyrir bókun {booking_id} er {deposit_isk} og eftirstöðvar {balance_isk} greiðast við komu {arrival_date}. Afbókunarfrestur er til {cancel_date} kl. {cancel_time} án kostnaðar.",
+      "en": "The deposit for booking {booking_id} is {deposit_isk} and the remaining balance of {balance_isk} is paid on arrival on {arrival_date}. The cancellation deadline is {cancel_date} at {cancel_time} at no charge."
+    },
+    {
+      "id": "tp-grounding-05",
+      "domain": "grounding",
+      "stratum": "placeholder-heavy",
+      "is": "Umsókn fyrir grímu {id_mask} er í stöðunni {status}. Aðstoðarmaður getur ekki afgreitt {action_name} sjálfur. Sendu beiðni á {route_email} og tilgreindu málsnúmer {case_ref}.",
+      "en": "The application for masked ID {id_mask} is in status {status}. The assistant cannot complete {action_name} directly. Send a request to {route_email} and include case reference {case_ref}."
+    },
+    {
+      "id": "tp-mixed-01",
+      "domain": "mixed",
+      "stratum": "prose",
+      "is": "Opnaðu Dashboard í vafranum og farðu í skýrsluhluta til að sækja mánaðaryfirlit á PDF eða CSV sniði. Ef þú vilt sjálfvirkar tilkynningar geturðu tengt Webhook sem skilar gögnum á JSON sniði um leið og greiðsla berst.",
+      "en": "Open Dashboard in your browser and go to the reports section to download a monthly summary in PDF or CSV format. If you want automatic notifications, you can connect a Webhook that returns data in JSON format as soon as a payment arrives."
+    },
+    {
+      "id": "tp-mixed-02",
+      "domain": "mixed",
+      "stratum": "prose",
+      "is": "Þótt gestur skrifi fyrirspurn án íslenskra sérstafa svarar þjónustan alltaf á vandaðri íslensku með réttum broddstöfum og skýrum tölum. Dagsmiði kostar 2.900 kr., verslunin er opin kl. 10:00 til 16:00 á laugardögum og heimsending á höfuðborgarsvæðinu kostar 1.490 kr.",
+      "en": "Even when a guest writes a question without Icelandic special letters, the service always replies in careful Icelandic with proper accents and clear figures. A day pass costs 2,900 ISK, the shop is open from 10:00 to 16:00 on Saturdays, and delivery in the capital area costs 1,490 ISK."
+    },
+    {
+      "id": "tp-mixed-03",
+      "domain": "mixed",
+      "stratum": "prose",
+      "is": "Átt þú við breytingu á bókun eða mánaðaráskrift? Þar sem beiðnin er mjög stutt get ég ekki giskað á hvort atriðið á við. Segðu mér stuttlega hverju þú vilt breyta svo ég geti vísað þér á rétta deild.",
+      "en": "Do you mean a change to a booking or a monthly subscription? Because the request is very short, I cannot guess which one applies. Tell me briefly what you want to change so I can direct you to the right team."
+    },
+    {
+      "id": "tp-mixed-04",
+      "domain": "mixed",
+      "stratum": "prose",
+      "is": "Ef notandi biður skýrt um svar á ensku skiptir aðstoðarmaðurinn yfir í ensku án þess að breyta verði, dagsetningum eða reglum úr íslensku gögnunum. Öll grunngögn halda sér nákvæmlega á milli tungumála og engar nýjar tölur bætast við.",
+      "en": "When a user explicitly asks for a reply in English, the assistant switches to English without changing prices, dates, or policies from the Icelandic source facts. All core facts stay exact across both languages and no new figures are added."
+    },
+    {
+      "id": "tp-mixed-05",
+      "domain": "mixed",
+      "stratum": "placeholder-heavy",
+      "is": "Notandi {user_id} óskaði eftir útflutningi í {format} úr {module} þann {date} kl. {time}. Staðan er {state} og skráin verður tiltæk í {hours} klukkustundir á {download_url}.",
+      "en": "User {user_id} requested an export in {format} from {module} on {date} at {time}. The status is {state} and the file will remain available for {hours} hours at {download_url}."
+    }
+  ]
+}

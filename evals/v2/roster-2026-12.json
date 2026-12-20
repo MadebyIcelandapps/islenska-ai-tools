@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "edition": "2026-12-dev-proposal",
+  "pricingDate": "2026-12-20",
+  "budgetCapUSD": 20,
+  "fxIskPerUsd": 127.43,
+  "fxSource": "Sedlabanki Islands official USD/ISK reference fixing (cb.is, verified 2026-12-20)",
+  "maxOutputTokens": 512,
+  "retryBuffer": 1.15,
+  "notes": "Offline dry-run cost roster for 8 frontier models across OpenAI, Anthropic and Google Gemini. All prices verified from official provider docs on 2026-12-20. Zero live calls executed until explicit approval.",
+  "models": [
+    {
+      "id": "gpt-5.4",
+      "provider": "openai",
+      "envVar": "OPENAI_API_KEY",
+      "inputPerMillionUsd": 2.5,
+      "outputPerMillionUsd": 15.0,
+      "pricingDate": "2026-12-20",
+      "pricingSource": "https://openai.com/api/pricing/"
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "provider": "openai",
+      "envVar": "OPENAI_API_KEY",
+      "inputPerMillionUsd": 0.75,
+      "outputPerMillionUsd": 4.5,
+      "pricingDate": "2026-12-20",
+      "pricingSource": "https://openai.com/api/pricing/"
+    },
+    {
+      "id": "gpt-4.1",
+      "provider": "openai",
+      "envVar": "OPENAI_API_KEY",
+      "inputPerMillionUsd": 2.0,
+      "outputPerMillionUsd": 8.0,
+      "pricingDate": "2026-12-20",
+      "pricingSource": "https://openai.com/api/pricing/"
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "anthropic",
+      "envVar": "ANTHROPIC_API_KEY",
+      "inputPerMillionUsd": 4.0,
+      "outputPerMillionUsd": 20.0,
+      "pricingDate": "2026-12-20",
+      "pricingSource": "https://platform.claude.com/docs/pricing"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "envVar": "ANTHROPIC_API_KEY",
+      "inputPerMillionUsd": 2.0,
+      "outputPerMillionUsd": 10.0,
+      "pricingDate": "2026-12-20",
+      "pricingSource": "https://platform.claude.com/docs/pricing"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "envVar": "ANTHROPIC_API_KEY",
+      "inputPerMillionUsd": 0.1,
+      "outputPerMillionUsd": 0.5,
+      "pricingDate": "2026-12-20",
+      "pricingSource": "https://platform.claude.com/docs/pricing"
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "provider": "gemini",
+      "envVar": "GEMINI_API_KEY",
+      "inputPerMillionUsd": 1.25,
+      "outputPerMillionUsd": 10.0,
+      "pricingDate": "2026-12-20",
+      "pricingSource": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "provider": "gemini",
+      "envVar": "GEMINI_API_KEY",
+      "inputPerMillionUsd": 0.3,
+      "outputPerMillionUsd": 2.5,
+      "pricingDate": "2026-12-20",
+      "pricingSource": "https://ai.google.dev/gemini-api/docs/pricing"
+    }
+  ]
+}

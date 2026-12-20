@@ -125,3 +125,51 @@ export {
 } from "./bridges/bin-api.mjs";
 
 export { createGlossaryAdapter } from "./bridges/glossary.mjs";
+
+export {
+  BENCH_V2_DOMAINS,
+  BENCH_V2_GRADER_VERSION,
+  BENCH_V2_OPS,
+  BENCH_V2_QUOTAS,
+  BENCH_V2_WEIGHTS,
+  SYSTEM_TEMPLATE_V2,
+  bootstrapDiffV2,
+  buildDatasetLock,
+  buildPublicScorecard,
+  canonicalJson,
+  compareBenchV2,
+  extractPlaceholders,
+  extractTypedSpans,
+  formatBenchScoreboard,
+  gradeCaseV2,
+  hashCaseV2,
+  hashPromptV2,
+  loadBenchReplies,
+  loadBenchV2,
+  lockDigest,
+  normalizeBenchReplies,
+  parseBenchV2Jsonl,
+  parseJsonStrict,
+  renderPromptV2,
+  scoreBenchV2,
+  sha256Hex,
+  validateCaseV2,
+  validateSuiteSelfChecks,
+  verifyDatasetLock,
+} from "./bench-v2.mjs";
+
+export {
+  computeTokenMetrics,
+  countCodePoints,
+  countWordsUnicode,
+  estimateRunCost,
+  estimateTokens,
+  loadTokenPairs,
+} from "./bench-cost.mjs";
+
+export {
+  BENCH_ADAPTERS,
+  TOKEN_PROBE_INSTRUCTION,
+  dryRunBenchV2,
+  runBenchV2,
+} from "./bench-runner.mjs";

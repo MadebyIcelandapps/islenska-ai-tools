@@ -14,6 +14,9 @@ export * from "./profiles.js";
 export * from "./pipeline.js";
 export * from "./bin-api.js";
 export * from "./glossary.js";
+export * from "./bench-v2.js";
+export * from "./bench-cost.js";
+export * from "./bench-runner.js";
 
 export interface LineCol {
   line: number;

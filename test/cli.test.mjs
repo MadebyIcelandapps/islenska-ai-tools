@@ -460,6 +460,9 @@ test("root barrel src/index.mjs and types/*.d.ts match all runtime module export
     pipeline: await import("../src/pipeline.mjs"),
     "bin-api": await import("../src/bridges/bin-api.mjs"),
     glossary: await import("../src/bridges/glossary.mjs"),
+    "bench-v2": await import("../src/bench-v2.mjs"),
+    "bench-cost": await import("../src/bench-cost.mjs"),
+    "bench-runner": await import("../src/bench-runner.mjs"),
   };
 
   // Canonical owners for symbols intentionally re-exported by subpaths.
@@ -521,6 +524,9 @@ test("root barrel src/index.mjs and types/*.d.ts match all runtime module export
     "pipeline",
     "bin-api",
     "glossary",
+    "bench-v2",
+    "bench-cost",
+    "bench-runner",
   ];
   const allDtsSymbols = new Set();
   for (const modName of subpathModules) {

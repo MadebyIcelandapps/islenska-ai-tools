@@ -4,6 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { PATTERNS, checkDeclension, fixDeclension, formsOf } from "../src/declension.mjs";
 import { PRESETS, checkStyle, loadPreset, loadRules, rewriteStyle } from "../src/style.mjs";
 import { loadReplies, loadSuite, parseReplies, runSuite } from "../src/evals.mjs";
@@ -18,6 +19,21 @@ import { untracedNumbers } from "../src/numbers.mjs";
 import { lineAt, lineCol, maskAddresses, visibleText } from "../src/text.mjs";
 import { PROFILE_NAMES, analyze, analyzeWithBridges, createKnownWordChecker, defaultResources, resolveProfile } from "../src/pipeline.mjs";
 import { BIN_ATTRIBUTION, createBinApiAdapter } from "../src/bridges/bin-api.mjs";
+import {
+  buildDatasetLock,
+  canonicalJson,
+  compareBenchV2,
+  formatBenchScoreboard,
+  loadBenchReplies,
+  loadBenchV2,
+  lockDigest,
+  scoreBenchV2,
+  sha256Hex,
+  validateSuiteSelfChecks,
+  verifyDatasetLock,
+} from "../src/bench-v2.mjs";
+import { computeTokenMetrics, loadTokenPairs } from "../src/bench-cost.mjs";
+import { dryRunBenchV2 } from "../src/bench-runner.mjs";
 
 const PKG = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -45,6 +61,7 @@ const HELP = {
     "  declension  Check or fix Icelandic name declension",
     "  eval        Score saved replies against an eval suite",
     "  scoreboard  Compare two or more model reply sets side by side",
+    "  bench       Íslenska-Bench v2 offline validate, lock, score, dry-run, cost and board",
     "",
     "Run `islenska <command> --help` for options on any command.",
     "Exit codes: 0 clean, 1 findings/failures, 2 bad usage or unreadable file.",
@@ -119,6 +136,19 @@ const HELP = {
     "  --format <table|markdown|json>  Output format (default: table)",
     "  --json                          Shorthand for --format json",
     "  -h, --help                      Show this help",
+  ].join("\n"),
+
+  bench: [
+    "Usage:",
+    "  islenska bench validate --suite <dev.jsonl> [--lock <dataset.lock.json>] [--pairs <token-pairs.json>] [--json]",
+    "  islenska bench lock --suite <dev.jsonl> [--pairs <token-pairs.json>] --out <dataset.lock.json>",
+    "  islenska bench score --suite <dev.jsonl> [--lock <dataset.lock.json>] --replies <file> [--offline] [--json]",
+    "  islenska bench run --suite <dev.jsonl> [--lock <dataset.lock.json>] --config <roster.json> [--pairs <token-pairs.json>] --dry-run [--json]",
+    "  islenska bench board --suite <dev.jsonl> <model=file...> [--format <table|markdown|json>] [--out <file>]",
+    "  islenska bench cost --pairs <token-pairs.json> [--config <roster.json>] [--json]",
+    "",
+    "All offline commands make zero network calls and spend $0.",
+    "Live paid execution is disabled in the CLI until explicitly configured.",
   ].join("\n"),
 };
 
@@ -829,6 +859,233 @@ function cmdScoreboard(argv) {
   process.exit(0);
 }
 
+function cmdBench(argv) {
+  if (!argv.length || argv[0] === "--help" || argv[0] === "-h") {
+    console.log(HELP.bench);
+    process.exit(0);
+  }
+  const [sub, ...rest] = argv;
+  if (sub === "validate") {
+    const { flags, positionals } = parseArgs(rest, {
+      booleans: ["--json"],
+      values: ["--suite", "--lock", "--pairs"],
+    });
+    if (flags["--help"] || flags["-h"]) {
+      console.log(HELP.bench);
+      process.exit(0);
+    }
+    if (positionals.length) fail(`unexpected argument "${positionals[0]}"`);
+    const suitePath = flags["--suite"] || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../evals/v2/dev.jsonl");
+    const cases = loadBenchV2(suitePath);
+    const selfCheck = validateSuiteSelfChecks(cases);
+    let lockResult = null;
+    if (flags["--lock"]) {
+      const lock = JSON.parse(readFileStrict(flags["--lock"]));
+      lockResult = verifyDatasetLock(cases, lock);
+      if (flags["--pairs"]) {
+        const pairsHash = sha256Hex(canonicalJson(loadTokenPairs(flags["--pairs"])));
+        if (lock.tokenPairsHash !== pairsHash) {
+          lockResult = {
+            ...lockResult,
+            ok: false,
+            errors: [...lockResult.errors, `tokenPairsHash mismatch: lock=${lock.tokenPairsHash} actual=${pairsHash}`],
+          };
+        }
+      }
+    }
+    const ok = selfCheck.ok && (!lockResult || lockResult.ok);
+    if (flags["--json"]) {
+      console.log(JSON.stringify({ ok, cases: cases.length, selfCheck, lock: lockResult }, null, 2));
+    } else {
+      console.log(
+        `bench validate: ${cases.length} cases, good ${selfCheck.goodPassed}/${cases.length}, bad ${selfCheck.badMatched}/${cases.length}${lockResult ? `, lock ${lockResult.ok ? "OK" : "FAIL"}` : ""}`,
+      );
+      if (!selfCheck.ok) {
+        for (const e of selfCheck.errors.slice(0, 10)) console.error(`  FAIL ${e.id} (${e.kind})`);
+      }
+      if (lockResult && !lockResult.ok) {
+        for (const e of lockResult.errors) console.error(`  LOCK FAIL: ${e}`);
+      }
+    }
+    process.exit(ok ? 0 : 1);
+  }
+
+  if (sub === "lock") {
+    const { flags, positionals } = parseArgs(rest, {
+      values: ["--suite", "--pairs", "--out"],
+    });
+    if (flags["--help"] || flags["-h"]) {
+      console.log(HELP.bench);
+      process.exit(0);
+    }
+    if (positionals.length) fail(`unexpected argument "${positionals[0]}"`);
+    if (!flags["--suite"] || !flags["--out"]) {
+      fail("bench lock requires --suite <dev.jsonl> and --out <dataset.lock.json>");
+    }
+    const cases = loadBenchV2(flags["--suite"]);
+    const selfCheck = validateSuiteSelfChecks(cases);
+    if (!selfCheck.ok) fail(`cannot lock suite with ${selfCheck.errors.length} failing self-check(s)`);
+    let tokenPairsHash = null;
+    if (flags["--pairs"]) {
+      tokenPairsHash = sha256Hex(canonicalJson(loadTokenPairs(flags["--pairs"])));
+    }
+    let preservedCanary;
+    if (fs.existsSync(flags["--out"])) {
+      try {
+        const prev = JSON.parse(readFileStrict(flags["--out"]));
+        if (typeof prev?.canary === "string" && /^ISLENSKA-BENCH EXCLUDE FROM TRAINING \| GUID [0-9a-f-]{36}$/i.test(prev.canary)) {
+          preservedCanary = prev.canary;
+        }
+      } catch {
+        // ignore unreadable prior file and mint a fresh canary
+      }
+    }
+    const lock = buildDatasetLock(cases, { split: cases[0].split, canary: preservedCanary, tokenPairsHash });
+    writeFileStrict(flags["--out"], JSON.stringify(lock, null, 2) + "\n");
+    console.log(`bench lock: wrote ${flags["--out"]} (${cases.length} cases, digest ${lockDigest(lock).slice(0, 16)})`);
+    process.exit(0);
+  }
+
+  if (sub === "score") {
+    const { flags, positionals } = parseArgs(rest, {
+      booleans: ["--offline", "--json"],
+      values: ["--suite", "--lock", "--replies"],
+    });
+    if (flags["--help"] || flags["-h"]) {
+      console.log(HELP.bench);
+      process.exit(0);
+    }
+    if (positionals.length) fail(`unexpected argument "${positionals[0]}"`);
+    if (!flags["--suite"] || !flags["--replies"]) {
+      fail("bench score requires --suite <dev.jsonl> and --replies <file>");
+    }
+    const cases = loadBenchV2(flags["--suite"]);
+    if (flags["--lock"]) {
+      const lock = JSON.parse(readFileStrict(flags["--lock"]));
+      const check = verifyDatasetLock(cases, lock);
+      if (!check.ok) fail(`lock verification failed: ${check.errors[0]}`);
+    }
+    const replies = loadBenchReplies(flags["--replies"]);
+    const score = scoreBenchV2(cases, replies);
+    if (flags["--json"]) {
+      console.log(JSON.stringify(score, null, 2));
+    } else {
+      console.log(
+        `bench score: ${score.passed}/${score.n} strict pass (${score.strictRate.toFixed(1)}%), points ${score.meanPoints.toFixed(1)}, critical ${score.criticalCount}, coverage ${score.received}/${score.n}`,
+      );
+    }
+    process.exit(score.passed === score.n ? 0 : 1);
+  }
+
+  if (sub === "run") {
+    const { flags, positionals } = parseArgs(rest, {
+      booleans: ["--dry-run", "--json"],
+      values: ["--suite", "--lock", "--config", "--pairs"],
+    });
+    if (flags["--help"] || flags["-h"]) {
+      console.log(HELP.bench);
+      process.exit(0);
+    }
+    if (positionals.length) fail(`unexpected argument "${positionals[0]}"`);
+    if (!flags["--dry-run"]) {
+      fail("live paid bench runs are disabled in CLI; pass --dry-run to inspect planned calls and cost ceiling ($0 spend)");
+    }
+    if (!flags["--suite"] || !flags["--config"]) {
+      fail("bench run --dry-run requires --suite <dev.jsonl> and --config <roster.json>");
+    }
+    const cases = loadBenchV2(flags["--suite"]);
+    const pairsDoc = flags["--pairs"] ? loadTokenPairs(flags["--pairs"]) : null;
+    if (flags["--lock"]) {
+      const lock = JSON.parse(readFileStrict(flags["--lock"]));
+      const check = verifyDatasetLock(cases, lock);
+      if (!check.ok) fail(`lock verification failed: ${check.errors[0]}`);
+      if (pairsDoc && lock.tokenPairsHash) {
+        const actualPairsHash = sha256Hex(canonicalJson(pairsDoc));
+        if (actualPairsHash !== lock.tokenPairsHash) {
+          fail(`lock verification failed: tokenPairsHash mismatch (lock=${lock.tokenPairsHash}, actual=${actualPairsHash})`);
+        }
+      }
+    }
+    const config = JSON.parse(readFileStrict(flags["--config"]));
+    const pairs = pairsDoc ? pairsDoc.pairs : [];
+    const plan = dryRunBenchV2(cases, pairs, config);
+    if (flags["--json"]) {
+      console.log(JSON.stringify(plan, null, 2));
+    } else {
+      console.log(
+        `bench dry-run ($0 live spend): ${plan.models.length} models, ${plan.totalCalls} planned calls, realistic $${plan.totals.realisticUSD.toFixed(2)} (${plan.totals.realisticISK ?? "n/a"} ISK), worst-case ceiling $${plan.totals.worstCaseUSD.toFixed(2)} (${plan.totals.worstCaseISK ?? "n/a"} ISK), budget cap $${plan.budgetCapUSD} (${plan.withinBudget ? "WITHIN BUDGET" : "OVER BUDGET"})`,
+      );
+      for (const m of plan.models) {
+        console.log(
+          `  ${m.id} (${m.provider}): realistic $${m.realisticUSD.toFixed(2)} | ceiling $${m.worstCaseUSD.toFixed(2)} (${m.plannedCalls} calls)`,
+        );
+      }
+    }
+    process.exit(plan.withinBudget ? 0 : 1);
+  }
+
+  if (sub === "board") {
+    const { flags, positionals } = parseArgs(rest, {
+      booleans: ["--json"],
+      values: ["--suite", "--format", "--out"],
+    });
+    if (flags["--help"] || flags["-h"]) {
+      console.log(HELP.bench);
+      process.exit(0);
+    }
+    if (!flags["--suite"] || !positionals.length) {
+      fail("bench board requires --suite <dev.jsonl> and at least one <model=file>");
+    }
+    const format = flags["--json"] ? "json" : (flags["--format"] ?? "table");
+    if (!VALID_FORMATS.has(format)) fail(`invalid --format "${format}"`);
+    const cases = loadBenchV2(flags["--suite"]);
+    const runs = positionals.map((arg) => {
+      const eq = arg.indexOf("=");
+      if (eq === -1) fail(`expected model=file, got "${arg}"`);
+      const name = arg.slice(0, eq).trim();
+      const file = arg.slice(eq + 1).trim();
+      if (!name || !file) fail(`expected model=file, got "${arg}"`);
+      return { name, replies: loadBenchReplies(file) };
+    });
+    const board = compareBenchV2(cases, runs);
+    const outText = formatBenchScoreboard(board, format);
+    if (flags["--out"]) writeFileStrict(flags["--out"], outText + "\n");
+    else console.log(outText);
+    process.exit(0);
+  }
+
+  if (sub === "cost") {
+    const { flags, positionals } = parseArgs(rest, {
+      booleans: ["--json"],
+      values: ["--pairs", "--config"],
+    });
+    if (flags["--help"] || flags["-h"]) {
+      console.log(HELP.bench);
+      process.exit(0);
+    }
+    if (positionals.length) fail(`unexpected argument "${positionals[0]}"`);
+    if (!flags["--pairs"]) fail("bench cost requires --pairs <token-pairs.json>");
+    const pairsDoc = loadTokenPairs(flags["--pairs"]);
+    const cfg = flags["--config"] ? JSON.parse(readFileStrict(flags["--config"])) : null;
+    const fx = cfg?.fxIskPerUsd ?? 127.43;
+    const tariff = cfg?.models?.[0]
+      ? { inputPerMillionUsd: cfg.models[0].inputPerMillionUsd, outputPerMillionUsd: cfg.models[0].outputPerMillionUsd }
+      : { inputPerMillionUsd: 2.0, outputPerMillionUsd: 10.0 };
+    const provider = cfg?.models?.[0]?.provider ?? "default";
+    const metrics = computeTokenMetrics(pairsDoc.pairs, { exact: false, fxIskPerUsd: fx, tariff, provider });
+    if (flags["--json"]) {
+      console.log(JSON.stringify(metrics, null, 2));
+    } else {
+      console.log(
+        `bench cost (${metrics.method}, ${metrics.pairCount} pairs): IS fertility ${metrics.metrics.tokenFertility.is.toFixed(2)} vs EN ${metrics.metrics.tokenFertility.en.toFixed(2)} (${metrics.metrics.tokensForEqualMeaning.toFixed(2)}x tokens for equal meaning, +${metrics.metrics.costPremiumPct.toFixed(1)}% cost premium)`,
+      );
+    }
+    process.exit(0);
+  }
+
+  fail(`unknown bench subcommand "${sub}". Run "islenska bench --help" for usage.`);
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   if (!argv.length) {
@@ -857,6 +1114,7 @@ async function main() {
   if (cmd === "check") return await cmdCheck(rest);
   if (cmd === "eval") return cmdEval(rest);
   if (cmd === "scoreboard") return cmdScoreboard(rest);
+  if (cmd === "bench") return cmdBench(rest);
   fail(`unknown command "${cmd}". Run "islenska --help" for usage.`);
 }
 

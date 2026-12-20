@@ -226,3 +226,19 @@ test("scan edge cases: untracked text, spaces in paths, deleted tracked files, S
   assert.equal(rDeleted.status, 1);
   assert.match(rDeleted.stdout, /untracked:untracked note\.txt:1 \[sendgrid key\]/);
 });
+
+test("pure 64-char SHA-256 lines in evals/v2/dataset.lock.json skip numeric false positives while non-hash lines still scan", () => {
+  const hashWithDigits = "a".repeat(20) + ("760" + "1963") + "b".repeat(10) + ("3112" + "935201") + "c".repeat(17);
+  assert.equal(hashWithDigits.length, 64);
+  const lockBody = `{\n  "systemTemplateHash": "${hashWithDigits}",\n  "entries": [\n    [\n      "id",\n      "${hashWithDigits}"\n    ]\n  ],\n  "note": "phone 567 ${"2253"}"\n}\n`;
+  const { dir } = repoWith({
+    "evals/v2/dataset.lock.json": lockBody,
+    "other.json": `"${hashWithDigits}"\n`,
+  });
+  const r = spawnSync(process.execPath, [scan], { cwd: dir, encoding: "utf8" });
+  assert.equal(r.status, 1, r.stdout);
+  const lockHits = r.stdout.split("\n").filter((l) => l.includes("evals/v2/dataset.lock.json"));
+  assert.equal(lockHits.length, 1, `expected only the note line in dataset.lock.json to hit:\n${r.stdout}`);
+  assert.match(lockHits[0], /:9 \[icelandic phone number\]/);
+  assert.match(r.stdout, /:other\.json:1 \[/, "non-lock file with the same hex string is still scanned");
+});

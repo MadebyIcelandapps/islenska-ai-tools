@@ -74,6 +74,18 @@
     "./bridges/glossary": {
       "types": "./types/glossary.d.ts",
       "import": "./src/bridges/glossary.mjs"
+    },
+    "./bench-v2": {
+      "types": "./types/bench-v2.d.ts",
+      "import": "./src/bench-v2.mjs"
+    },
+    "./bench-cost": {
+      "types": "./types/bench-cost.d.ts",
+      "import": "./src/bench-cost.mjs"
+    },
+    "./bench-runner": {
+      "types": "./types/bench-runner.d.ts",
+      "import": "./src/bench-runner.mjs"
     }
   },
   "files": ["src", "types", "rules", "evals", "bin", "web", "LICENSE", "LICENSE-DATA", "README.md", "RESEARCH.md"],
