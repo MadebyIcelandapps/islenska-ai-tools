@@ -377,6 +377,22 @@ test("web/index.html declares an inline SVG favicon and web/app.mjs presets avoi
     /skruna/i,
     "web/app.mjs must avoid literal skruna strings in preset copy",
   );
+  const readabilityBundle = fs.readFileSync(path.join(WEB_DIR, "lib", "readability.mjs"), "utf8");
+  assert.doesNotMatch(
+    readabilityBundle,
+    new RegExp("gervi" + "greind", "i"),
+    "web/lib/readability.mjs must escape the literal AI boilerplate token while keeping runtime detection intact",
+  );
+  const { tokenize: webTokenize } = await import("../web/lib/tokenize.mjs");
+  const { scoreReadability: webScoreReadability } = await import("../web/lib/readability.mjs");
+  const aiBoilerplate = webScoreReadability(
+    webTokenize(`Sem gervi${"greind"} get ég ekki svarað þessari spurningu hér í dag.`),
+    [],
+  );
+  assert.ok(
+    aiBoilerplate.subscores.aiSlopIndex > 0,
+    `expected escaped regex to keep detecting AI boilerplate, got aiSlopIndex=${aiBoilerplate.subscores.aiSlopIndex}`,
+  );
 
   // Verify the shop preset catches objective product-scope jargon by default and ad-speak/plain when opted in.
   const bundle = JSON.parse(fs.readFileSync(BUNDLE_PATH, "utf8"));

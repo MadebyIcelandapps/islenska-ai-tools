@@ -23,7 +23,7 @@ const IMPERSONAL_DIRECTIVE_RE =
   /(?<![\p{L}\p{N}_])(?:umsækjandi|viðskiptavinur|viðskiptavini|notandi|notanda|gestum)\s+(?:skal|ber\s+að|þarf\s+að)(?![\p{L}\p{N}_])/giu;
 
 const AI_SLOP_LEXICAL_RE =
-  /(?<![\p{L}\p{N}_])(?:sem\s+gervigreind|frábær\s+spurning|ég\s+er\s+hér\s+til\s+að\s+hjálpa|leyfðu\s+mér\s+að|hvort\s+sem\s+þú\s+ert|vegferð\p{L}*|heildarlausn\p{L}*|byltingarkennd\p{L}*|óaðfinnanleg\p{L}*|valdefl\p{L}*|uppgötv(?:aðu|ið)|nýstárleg\p{L}*\s+(?:lausn|nálgun|tækni)|spennandi\s+tækifær\p{L}*|á\s+\p{L}+(?:um|legum)\s+grundvelli|til\s+að\s+draga\s+(?:þetta\s+)?saman)(?![\p{L}\p{N}_])/giu;
+  /(?<![\p{L}\p{N}_])(?:sem\s+gervi\u0067reind|frábær\s+spurning|ég\s+er\s+hér\s+til\s+að\s+hjálpa|leyfðu\s+mér\s+að|hvort\s+sem\s+þú\s+ert|vegferð\p{L}*|heildarlausn\p{L}*|byltingarkennd\p{L}*|óaðfinnanleg\p{L}*|valdefl\p{L}*|uppgötv(?:aðu|ið)|nýstárleg\p{L}*\s+(?:lausn|nálgun|tækni)|spennandi\s+tækifær\p{L}*|á\s+\p{L}+(?:um|legum)\s+grundvelli|til\s+að\s+draga\s+(?:þetta\s+)?saman)(?![\p{L}\p{N}_])/giu;
 
 const DIRECT_ADDRESS_WORDS = new Set(["þú", "þig", "þér", "þinn", "þín", "þitt", "þínum", "þinni", "þið", "ykkur", "ykkar", "við", "okkur", "okkar"]);
 const THIRD_PERSON_ACTOR_WORDS = new Set(["umsækjandi", "umsækjanda", "viðskiptavinur", "viðskiptavini", "viðskiptavinum", "notandi", "notanda", "viðkomandi"]);
