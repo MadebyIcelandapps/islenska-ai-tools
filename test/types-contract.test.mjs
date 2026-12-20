@@ -128,6 +128,40 @@ test("runtime shapes of every Engine v2 exported API match published TypeScript 
   assert.equal(Array.isArray(barrel.extractTypedSpans("2,900 ISK", { lang: "en" })), true);
   assert.equal(typeof barrel.countWordsUnicode("Góðan daginn."), "number");
   assert.equal(typeof barrel.BENCH_ADAPTERS.openai.render, "function");
+
+  // 10. site-check runtime shape & cross-file .d.ts import symbol check
+  const siteSec = barrel.extractSiteSections('<html lang="is"><head><title>Próf</title></head><body><p>Hreinn texti hér.</p></body></html>');
+  assert.equal(siteSec.isHtml, true);
+  assert.equal(siteSec.htmlLang, "is");
+  const siteAudit = barrel.auditSiteHtml('<html lang="is"><body><p>Vilt þú bóka herbergi?</p></body></html>', { resources: res });
+  assert.equal(typeof siteAudit.score, "number");
+  assert.ok(Array.isArray(siteAudit.sections));
+
+  // Verify every `import type { A, B } from "./x.js"` in types/*.d.ts resolves to an exported symbol in types/x.d.ts
+  const typesDir = path.join(ROOT, "types");
+  const exportedByFile = new Map();
+  for (const f of fs.readdirSync(typesDir).filter((n) => n.endsWith(".d.ts"))) {
+    const body = fs.readFileSync(path.join(typesDir, f), "utf8");
+    const syms = new Set();
+    for (const m of body.matchAll(/^export\s+(?:declare\s+)?(?:type|interface|const|let|var|function|class|enum)\s+([A-Za-z0-9_$]+)/gm)) {
+      syms.add(m[1]);
+    }
+    exportedByFile.set(f, syms);
+  }
+  for (const f of fs.readdirSync(typesDir).filter((n) => n.endsWith(".d.ts"))) {
+    const body = fs.readFileSync(path.join(typesDir, f), "utf8");
+    for (const m of body.matchAll(/^import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+["']\.\/([^"']+)\.js["'];?/gm)) {
+      const targetFile = `${m[2]}.d.ts`;
+      const targetSyms = exportedByFile.get(targetFile);
+      assert.ok(targetSyms, `types/${f} imports from missing ${targetFile}`);
+      for (const rawSym of m[1].split(",")) {
+        const sym = rawSym.trim().replace(/\s+as\s+.+$/, "").trim();
+        if (sym) {
+          assert.ok(targetSyms.has(sym), `types/${f} imports missing symbol "${sym}" from types/${targetFile}`);
+        }
+      }
+    }
+  }
 });
 
 test("strict TypeScript consumer compiles cleanly against published types/*.d.ts when tsc is available", () => {
@@ -161,6 +195,7 @@ test("strict TypeScript consumer compiles cleanly against published types/*.d.ts
         `  canonicalJson, extractTypedSpans, extractPlaceholders, gradeCaseV2, verifyDatasetLock,`,
         `  countWordsUnicode, computeTokenMetrics, estimateRunCost,`,
         `  BENCH_ADAPTERS, TOKEN_PROBE_INSTRUCTION, dryRunBenchV2, runBenchV2,`,
+        `  auditSiteHtml, decodeHtmlEntities, extractSiteSections, fetchSiteHtml, validatePublicSiteUrl,`,
         `} from "${relTypes}/index.js";`,
         ``,
         `const doc = tokenize("Mig finnst þetta gott.", { format: "plain", maskEmailQuotes: true });`,
@@ -198,6 +233,11 @@ test("strict TypeScript consumer compiles cleanly against published types/*.d.ts
         `const benchProbeReq = BENCH_ADAPTERS.openai.renderTokenProbe("x", { model: "m" });`,
         `const benchRunPromise = runBenchV2([], [], { dryRun: true, fxSource: "cb.is", retryBuffer: 1.15, pricingDate: "2026-12-20", models: [{ id: "m", provider: "openai", inputPerMillionUsd: 1, outputPerMillionUsd: 2 }] });`,
         `void [canonicalJson, gradeCaseV2, verifyDatasetLock, computeTokenMetrics, estimateRunCost, BENCH_ADAPTERS, TOKEN_PROBE_INSTRUCTION, benchSpans, benchPh, benchWc, benchPlan, benchProbeReq, benchRunPromise];`,
+        `const siteSec = extractSiteSections("<html lang=\\"is\\"><body><p>Halló.</p></body></html>");`,
+        `const siteDec: string = decodeHtmlEntities("A&amp;B");`,
+        `const siteUrl = validatePublicSiteUrl("https://example.com/");`,
+        `const siteRep = auditSiteHtml("<html lang=\\"is\\"><body><p>Halló.</p></body></html>", { resources: defaultResources() });`,
+        `void [siteSec, siteDec, siteUrl, siteRep, fetchSiteHtml];`,
         `async function runCheck() {`,
         `  const ac = new AbortController();`,
         `  const r1 = await bin.lookupWord("hestur", ac.signal);`,

@@ -34,6 +34,7 @@ import {
 } from "../src/bench-v2.mjs";
 import { computeTokenMetrics, loadTokenPairs } from "../src/bench-cost.mjs";
 import { dryRunBenchV2 } from "../src/bench-runner.mjs";
+import { auditSiteHtml, fetchSiteHtml } from "../src/site-check.mjs";
 
 const PKG = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -62,6 +63,7 @@ const HELP = {
     "  eval        Score saved replies against an eval suite",
     "  scoreboard  Compare two or more model reply sets side by side",
     "  bench       Íslenska-Bench v2 offline validate, lock, score, dry-run, cost and board",
+    "  site-check  Audit Icelandic grammar, UI leftovers and readability on an HTML page or .is URL",
     "",
     "Run `islenska <command> --help` for options on any command.",
     "Exit codes: 0 clean, 1 findings/failures, 2 bad usage or unreadable file.",
@@ -149,6 +151,17 @@ const HELP = {
     "",
     "All offline commands make zero network calls and spend $0.",
     "Live paid execution is disabled in the CLI until explicitly configured.",
+  ].join("\n"),
+
+  "site-check": [
+    "Usage:",
+    "  islenska site-check <url|file.html|-> [options]",
+    "",
+    "Options:",
+    "  --name <spec>                    Brand name declension spec: Name:pattern or Name:nf,þf,þgf,ef (repeatable)",
+    "  --preset <plain|casual|no-hype>  Opt-in tone preset, warning-only (repeatable; OFF by default)",
+    "  --json                           Machine-readable JSON audit report",
+    "  -h, --help                       Show this help",
   ].join("\n"),
 };
 
@@ -1086,6 +1099,76 @@ function cmdBench(argv) {
   fail(`unknown bench subcommand "${sub}". Run "islenska bench --help" for usage.`);
 }
 
+async function cmdSiteCheck(argv) {
+  const { flags, positionals } = parseArgs(argv, {
+    booleans: ["--json"],
+    multiValues: ["--name", "--preset"],
+  });
+  if (flags["--help"] || flags["-h"]) {
+    console.log(HELP["site-check"]);
+    process.exit(0);
+  }
+  if (positionals.length !== 1) {
+    fail("site-check requires one <url|file.html|-> argument");
+  }
+  const target = positionals[0];
+  const presets = flags["--preset"] || [];
+  for (const p of presets) {
+    if (!PRESETS.includes(p)) fail(`unknown preset "${p}": expected ${PRESETS.join(", ")}`);
+  }
+  const brandNames = (flags["--name"] || []).map(parseNameSpec);
+
+  let html;
+  let urlLabel = target;
+  const looksLikeLocalPath =
+    target.startsWith(".") ||
+    target.startsWith("/") ||
+    target.includes("\\") ||
+    /\.(?:html?|xhtml|txt|md|xml|json)$/i.test(target.split("/")[0]);
+  const looksLikeRemoteUrl =
+    /^https?:\/\//i.test(target) ||
+    (!fs.existsSync(target) &&
+      !looksLikeLocalPath &&
+      /^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?(?:\/|$)/i.test(target));
+
+  if (target === "-") {
+    html = readStdin();
+    urlLabel = "stdin";
+  } else if (looksLikeRemoteUrl) {
+    const res = await fetchSiteHtml(target);
+    html = res.html;
+    urlLabel = res.hostname;
+  } else {
+    html = readFileStrict(target);
+  }
+
+  const report = auditSiteHtml(html, {
+    url: urlLabel,
+    resources: defaultResources(),
+    brandNames,
+    presets,
+    profile: "web-copy",
+  });
+
+  if (flags["--json"]) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(
+      `${report.url || "site"}: ${report.score}/100 (${report.verdict.is}) | errors ${report.stats.errors}, warnings ${report.stats.warnings}, words ${report.stats.words}`,
+    );
+    for (const ui of report.uiLeftovers) {
+      console.log(`  [ui] "${ui.match}" -> "${ui.replacement}" (${ui.where})`);
+    }
+    for (const sec of report.sections) {
+      for (const d of sec.diagnostics) {
+        const rep = d.replacement ? ` -> "${d.replacement}"` : "";
+        console.log(`  [${sec.id}] ${d.severity} ${d.ruleId}: "${d.match}"${rep}`);
+      }
+    }
+  }
+  process.exit(report.stats.errors > 0 ? 1 : 0);
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   if (!argv.length) {
@@ -1115,6 +1198,7 @@ async function main() {
   if (cmd === "eval") return cmdEval(rest);
   if (cmd === "scoreboard") return cmdScoreboard(rest);
   if (cmd === "bench") return cmdBench(rest);
+  if (cmd === "site-check") return await cmdSiteCheck(rest);
   fail(`unknown command "${cmd}". Run "islenska --help" for usage.`);
 }
 

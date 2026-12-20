@@ -32,6 +32,7 @@ export const CORE_MODULES = [
 export const BRIDGE_MODULES = [
   "bridges/bin-api.mjs",
   "bridges/glossary.mjs",
+  "site-check.mjs",
 ];
 
 export const ALL_WEB_MODULES = [...CORE_MODULES, ...BRIDGE_MODULES];

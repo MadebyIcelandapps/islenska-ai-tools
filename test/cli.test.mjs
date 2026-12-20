@@ -32,7 +32,7 @@ test("--help / -h and --version / -v work globally and per subcommand", () => {
   for (const flag of ["--help", "-h"]) {
     const r = run(flag);
     assert.equal(r.status, 0, r.stderr);
-    for (const cmd of ["check", "style", "declension", "eval", "scoreboard"]) {
+    for (const cmd of ["check", "style", "declension", "eval", "scoreboard", "bench", "site-check"]) {
       assert.match(r.stdout, new RegExp(`\\b${cmd}\\b`));
     }
   }
@@ -41,7 +41,7 @@ test("--help / -h and --version / -v work globally and per subcommand", () => {
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, new RegExp(pkg.version.replaceAll(".", "\\.")));
   }
-  for (const cmd of ["style", "declension", "check", "eval", "scoreboard"]) {
+  for (const cmd of ["style", "declension", "check", "eval", "scoreboard", "bench", "site-check"]) {
     for (const flag of ["--help", "-h"]) {
       const r = run(cmd, flag);
       assert.equal(r.status, 0, `${cmd} ${flag}: ${r.stderr}`);
@@ -463,6 +463,7 @@ test("root barrel src/index.mjs and types/*.d.ts match all runtime module export
     "bench-v2": await import("../src/bench-v2.mjs"),
     "bench-cost": await import("../src/bench-cost.mjs"),
     "bench-runner": await import("../src/bench-runner.mjs"),
+    "site-check": await import("../src/site-check.mjs"),
   };
 
   // Canonical owners for symbols intentionally re-exported by subpaths.
@@ -527,6 +528,7 @@ test("root barrel src/index.mjs and types/*.d.ts match all runtime module export
     "bench-v2",
     "bench-cost",
     "bench-runner",
+    "site-check",
   ];
   const allDtsSymbols = new Set();
   for (const modName of subpathModules) {

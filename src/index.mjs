@@ -173,3 +173,11 @@ export {
   dryRunBenchV2,
   runBenchV2,
 } from "./bench-runner.mjs";
+
+export {
+  auditSiteHtml,
+  decodeHtmlEntities,
+  extractSiteSections,
+  fetchSiteHtml,
+  validatePublicSiteUrl,
+} from "./site-check.mjs";

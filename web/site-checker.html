@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="is">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Íslenska Vefskoðari: Skoðaðu íslenskuna á .is vefnum þínum</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzFkNGVkOCIvPjxwYXRoIGQ9Ik0xNiA2LjVsMy41LTIuOE0xNiAxMXYxNE0xMiAxMWg4TTEyIDI1aDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
+  <link rel="stylesheet" href="./site-checker.css?v=1">
+</head>
+<body>
+  <header class="sc-topbar">
+    <div class="sc-wrap sc-topbar-inner">
+      <div class="sc-brand">
+        <span class="sc-mark" aria-hidden="true">Í</span>
+        <div class="sc-brand-copy">
+          <span class="sc-brand-name" id="brandName">Íslenska Vefskoðari</span>
+          <span class="sc-badge-local" id="localBadge">Keyrir í vafra · 0 gögn send út</span>
+        </div>
+      </div>
+
+      <div class="sc-top-actions">
+        <a class="sc-nav-link" id="textToolLink" href="./index.html">Textaskoðari</a>
+        <div class="sc-lang-toggle" id="uiLangToggle" role="group" aria-label="Tungumál viðmóts">
+          <button type="button" class="sc-seg is-active" data-lang="is" aria-pressed="true">IS</button>
+          <button type="button" class="sc-seg" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="sc-wrap sc-main">
+    <section class="sc-intro">
+      <h1 class="sc-h1" id="heroTitle">Skoðaðu íslenskuna á vefsíðunni þinni</h1>
+      <p class="sc-lead" id="heroLead">Finnur málfræðivillur, sundurskrifuð samsett orð, beygingarvillur, óþýdda enska hnappa og lesanleika beint í vafranum þínum.</p>
+    </section>
+
+    <div id="scError" class="sc-alert sc-alert-error is-hidden" role="alert"></div>
+
+    <section class="sc-card sc-input-card" aria-label="Inntak vefskoðara">
+      <div class="sc-mode-tabs" id="modeTabs" role="tablist">
+        <button type="button" class="sc-tab is-active" role="tab" aria-selected="true" data-mode="samples" id="tabSamples">Dæmi af .is síðum</button>
+        <button type="button" class="sc-tab" role="tab" aria-selected="false" data-mode="paste" id="tabPaste">Líma HTML eða texta</button>
+        <button type="button" class="sc-tab" role="tab" aria-selected="false" data-mode="url" id="tabUrl">Skoða .is slóð</button>
+      </div>
+
+      <div class="sc-mode-panel" id="panelSamples">
+        <p class="sc-helper" id="samplesHint">Veldu dæmi til að sjá hvernig skoðarinn metur titil, fyrirsagnir, hnappa og meginmál.</p>
+        <div class="sc-sample-grid" id="sampleGrid" role="group"></div>
+      </div>
+
+      <div class="sc-mode-panel is-hidden" id="panelPaste">
+        <div class="sc-field-row">
+          <div class="sc-field">
+            <label class="sc-label" for="pasteDomainInput" id="pasteDomainLabel">Lén eða heiti síðu (valfrjálst)</label>
+            <input type="text" id="pasteDomainInput" class="sc-input" placeholder="t.d. fyrirtaeki.is">
+          </div>
+          <div class="sc-field">
+            <label class="sc-label" for="pasteBrandInput" id="pasteBrandLabel">Vörumerki til beygingar (valfrjálst)</label>
+            <input type="text" id="pasteBrandInput" class="sc-input" placeholder="t.d. Bláber:sterkt-hk-0">
+          </div>
+        </div>
+        <div class="sc-field">
+          <label class="sc-label" for="pasteHtmlInput" id="pasteHtmlLabel">Frumkóði (HTML) eða texti af vefsíðu</label>
+          <textarea id="pasteHtmlInput" class="sc-textarea" rows="6" spellcheck="false" placeholder="Límdu HTML (View Source) eða afritaðan texta af vefsíðunni hér..."></textarea>
+        </div>
+        <div class="sc-actions-inline">
+          <button type="button" class="sc-btn sc-btn-primary" id="runPasteBtn">Skoða síðu</button>
+          <button type="button" class="sc-btn sc-btn-ghost" id="clearPasteBtn">Hreinsa</button>
+        </div>
+      </div>
+
+      <div class="sc-mode-panel is-hidden" id="panelUrl">
+        <div class="sc-url-bar">
+          <label class="sr-only" for="urlInput" id="urlInputLabel">Vefslóð (.is)</label>
+          <input type="text" id="urlInput" class="sc-input sc-url-input" placeholder="fyrirtaeki.is" autocomplete="off">
+          <button type="button" class="sc-btn sc-btn-primary" id="fetchUrlBtn">Sækja og skoða</button>
+        </div>
+        <p class="sc-helper" id="urlHint">Vafrar leyfa aðeins beinan lestur á síðum sem opna fyrir CORS. Ef vefur lokar fyrir lestur í vafra geturðu keyrt skipunina hér fyrir neðan eða límt HTML beint inn.</p>
+        <div class="sc-cli-box is-hidden" id="cliFallbackBox">
+          <p class="sc-cli-note" id="cliFallbackText"></p>
+          <div class="sc-cli-row">
+            <code class="sc-cli-code" id="cliCommandCode"></code>
+            <button type="button" class="sc-btn sc-btn-secondary sc-btn-sm" id="copyCliBtn">Afrita skipun</button>
+            <button type="button" class="sc-btn sc-btn-ghost sc-btn-sm" id="switchPasteBtn">Líma HTML</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sc-presets-bar">
+        <span class="sc-presets-title" id="presetsTitle">Valkvæðir stílflokkar (slökkt sjálfgefið):</span>
+        <div class="sc-presets-checks">
+          <label class="sc-check">
+            <input type="checkbox" id="scPresetPlain" data-preset="plain">
+            <span id="scPresetPlainLabel">Einfalt mál</span>
+          </label>
+          <label class="sc-check">
+            <input type="checkbox" id="scPresetCasual" data-preset="casual">
+            <span id="scPresetCasualLabel">Styttar spurningar (Viltu)</span>
+          </label>
+          <label class="sc-check">
+            <input type="checkbox" id="scPresetNoHype" data-preset="no-hype">
+            <span id="scPresetNoHypeLabel">Án auglýsingatals</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="sc-results" id="resultsSection" aria-live="polite">
+      <aside class="sc-rail">
+        <div class="sc-card sc-score-card">
+          <div class="sc-score-head">
+            <div>
+              <div class="sc-domain-tag" id="resultDomain">gistihusid-blaber.is</div>
+              <div class="sc-page-title" id="resultTitle"></div>
+            </div>
+          </div>
+
+          <div class="sc-gauge-row">
+            <div class="sc-gauge" aria-hidden="true">
+              <svg viewBox="0 0 120 120" width="112" height="112">
+                <circle class="sc-gauge-track" cx="60" cy="60" r="50"></circle>
+                <circle class="sc-gauge-fill" id="gaugeFill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+              </svg>
+              <div class="sc-gauge-value">
+                <span id="scoreNum">0</span>
+                <small>/ 100</small>
+              </div>
+            </div>
+            <div class="sc-verdict-box">
+              <span class="sc-verdict-pill" id="verdictPill"></span>
+              <p class="sc-verdict-sub" id="verdictSub"></p>
+            </div>
+          </div>
+
+          <div class="sc-stat-grid">
+            <div class="sc-stat">
+              <span class="sc-stat-label" id="statErrorsLabel">Villur</span>
+              <strong class="sc-stat-num is-err" id="statErrors">0</strong>
+            </div>
+            <div class="sc-stat">
+              <span class="sc-stat-label" id="statWarningsLabel">Viðvaranir</span>
+              <strong class="sc-stat-num is-warn" id="statWarnings">0</strong>
+            </div>
+            <div class="sc-stat">
+              <span class="sc-stat-label" id="statWordsLabel">Orð</span>
+              <strong class="sc-stat-num" id="statWords">0</strong>
+            </div>
+            <div class="sc-stat">
+              <span class="sc-stat-label" id="statLixLabel">Ísl. LIX</span>
+              <strong class="sc-stat-num" id="statLix">-</strong>
+            </div>
+          </div>
+
+          <div class="sc-rail-actions">
+            <button type="button" class="sc-btn sc-btn-primary sc-btn-full" id="copyFixedBtn">Afrita lagfærðan texta</button>
+            <button type="button" class="sc-btn sc-btn-secondary sc-btn-full" id="copyJsonBtn">Afrita skýrslu (JSON)</button>
+          </div>
+        </div>
+
+        <div class="sc-card sc-checks-card">
+          <h2 class="sc-card-h2" id="pageChecksHeading">Grunnskoðun síðu</h2>
+          <ul class="sc-check-list" id="pageChecksList"></ul>
+          <div class="sc-cat-grid" id="catChips"></div>
+        </div>
+      </aside>
+
+      <div class="sc-workspace">
+        <div class="sc-card sc-ui-card is-hidden" id="uiLeftoversCard">
+          <div class="sc-card-row">
+            <h2 class="sc-card-h2" id="uiLeftoversHeading">Óþýddir enskir hnappar og tenglar</h2>
+            <span class="sc-count-pill is-err" id="uiLeftoversCount">0</span>
+          </div>
+          <div class="sc-ui-list" id="uiLeftoversList"></div>
+        </div>
+
+        <div class="sc-card sc-findings-card">
+          <div class="sc-findings-bar">
+            <div class="sc-filter-row" id="sectionFilters" role="group" aria-label="Hlutar síðu"></div>
+            <div class="sc-view-toggle" id="viewToggle" role="group" aria-label="Sýn">
+              <button type="button" class="sc-seg is-active" data-view="findings" aria-pressed="true" id="viewFindingsBtn">Athugasemdir</button>
+              <button type="button" class="sc-seg" data-view="compare" aria-pressed="false" id="viewCompareBtn">Fyrir / eftir</button>
+            </div>
+          </div>
+
+          <div id="findingsList" class="sc-findings-list"></div>
+          <div id="compareView" class="sc-compare-view is-hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="sc-footer">
+      <p id="footerNote">Opinn MIT hugbúnaður. Allur lestur á vefsíðutexta fer fram staðbundið í vafranum án þess að texti fari til þriðja aðila.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="./site-checker.mjs?v=1"></script>
+</body>
+</html>

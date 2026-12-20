@@ -17,6 +17,7 @@ export * from "./glossary.js";
 export * from "./bench-v2.js";
 export * from "./bench-cost.js";
 export * from "./bench-runner.js";
+export * from "./site-check.js";
 
 export interface LineCol {
   line: number;

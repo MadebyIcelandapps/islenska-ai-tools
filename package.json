@@ -86,6 +86,10 @@
     "./bench-runner": {
       "types": "./types/bench-runner.d.ts",
       "import": "./src/bench-runner.mjs"
+    },
+    "./site-check": {
+      "types": "./types/site-check.d.ts",
+      "import": "./src/site-check.mjs"
     }
   },
   "files": ["src", "types", "rules", "evals", "bin", "web", "LICENSE", "LICENSE-DATA", "README.md", "RESEARCH.md"],
