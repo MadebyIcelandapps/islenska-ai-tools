@@ -404,3 +404,102 @@ test("ReCheck-Stage3 regressions: brand placeholder validity, runAudit error han
   assert.equal(exactRes.truncated, false, "exact maxBytes stream must have truncated: false");
   assert.equal(Buffer.byteLength(exactRes.html, "utf8"), 100);
 });
+
+test("Web rule-gate polish: EN declension message in site-checker UI, mobile 16px/44px/safe-area/reduced-motion CSS and EN metadata sync", async () => {
+  // 1. Real execution of formatFindingMessage() on auditSiteHtml() outputs in IS and EN modes:
+  //    single-case error, two-case governor, ambiguous/warnCases warning, and declension/wrong-form.
+  const { formatFindingMessage } = await import("../web/site-checker.mjs");
+  assert.equal(typeof formatFindingMessage, "function", "site-checker.mjs must export formatFindingMessage");
+  const resources = defaultResources();
+
+  // 1a. Single-case governed error
+  const singleReport = auditSiteHtml('<html lang="is"><body><h1>Velkomin hjá Bláber</h1></body></html>', {
+    resources,
+    brandNames: [{ name: "Bláber", pattern: "sterkt-hk-0" }],
+  });
+  const singleDiag = singleReport.sections.flatMap((s) => s.diagnostics).find((d) => d.ruleId === "declension/governed-case");
+  assert.ok(singleDiag, "expected single-case declension/governed-case diagnostic");
+  assert.match(formatFindingMessage(singleDiag, "is"), /stýrir þágufall, svo "Bláberi"/);
+  assert.equal(
+    formatFindingMessage(singleDiag, "en"),
+    '"hjá Bláber": "hjá" governs the dative case, so use "Bláberi".',
+  );
+
+  // 1b. Two-case governor (no Icelandic "eða" leaked in EN)
+  const twoCaseReport = auditSiteHtml('<html lang="is"><body><p>Þetta er fyrir Ólafur í dag.</p></body></html>', {
+    resources,
+    brandNames: [{ name: "Ólafur", pattern: "sterkt-kk-ur" }],
+  });
+  const twoCaseDiag = twoCaseReport.sections.flatMap((s) => s.diagnostics).find((d) => d.ruleId === "declension/governed-case");
+  assert.ok(twoCaseDiag, "expected two-case declension/governed-case diagnostic");
+  const twoCaseEn = formatFindingMessage(twoCaseDiag, "en");
+  assert.equal(
+    twoCaseEn,
+    '"fyrir Ólafur": "fyrir" governs the accusative or dative case, so use "Ólaf" or "Ólafi".',
+  );
+  assert.doesNotMatch(twoCaseEn, /\beða\b|athugaðu/i);
+
+  // 1c. Ambiguous warning ("Við Kári") and warnCases warning ("svara Ólafs"): no Icelandic "athugaðu:" leaked in EN
+  const ambigReport = auditSiteHtml('<html lang="is"><body><p>Við Kári förum saman.</p></body></html>', {
+    resources,
+    brandNames: [{ name: "Kári", pattern: "veikt-kk-i" }],
+  });
+  const ambigDiag = ambigReport.sections.flatMap((s) => s.diagnostics).find((d) => d.ruleId === "declension/governed-case");
+  assert.ok(ambigDiag && ambigDiag.severity === "warning", "expected ambiguous declension warning");
+  const ambigEn = formatFindingMessage(ambigDiag, "en");
+  assert.match(ambigEn, /^"Við Kári": "Við" governs the accusative or dative case, so use "Kára" \(note: .+\)\.$/);
+  assert.doesNotMatch(ambigEn, /\beða\b|athugaðu/i);
+
+  const warnCaseReport = auditSiteHtml('<html lang="is"><body><p>Takk fyrir að svara Ólafs í dag.</p></body></html>', {
+    resources,
+    brandNames: [{ name: "Ólafur", pattern: "sterkt-kk-ur" }],
+  });
+  const warnCaseDiag = warnCaseReport.sections.flatMap((s) => s.diagnostics).find((d) => d.ruleId === "declension/governed-case");
+  assert.ok(warnCaseDiag && warnCaseDiag.severity === "warning", "expected warnCases declension warning");
+  const warnCaseEn = formatFindingMessage(warnCaseDiag, "en");
+  assert.match(warnCaseEn, /^"svara Ólafs": "svara" governs the dative case, so use "Ólafi" \(note: .+\)\.$/);
+  assert.doesNotMatch(warnCaseEn, /\beða\b|athugaðu/i);
+
+  // 1d. declension/wrong-form (single expected and multi-expected)
+  const wrongFormReport = auditSiteHtml('<html lang="is"><body><p>Þetta er um Káru í dag.</p></body></html>', {
+    resources,
+    brandNames: [{ name: "Kári", pattern: "veikt-kk-i" }],
+  });
+  const wrongFormDiag = wrongFormReport.sections.flatMap((s) => s.diagnostics).find((d) => d.ruleId === "declension/wrong-form");
+  assert.ok(wrongFormDiag, "expected declension/wrong-form diagnostic");
+  assert.equal(
+    formatFindingMessage(wrongFormDiag, "en"),
+    '"Káru" is not a valid inflected form here. Use "Kára".',
+  );
+  assert.equal(
+    formatFindingMessage(
+      {
+        ruleId: "declension/wrong-form",
+        match: "Ólafu",
+        suggest: "Ólaf / Ólafi / Ólafs",
+        message: '"Ólafu" er ekki gild beyging af Ólafur (Ólafur, Ólaf, Ólafi, Ólafs), svo "Ólaf" eða "Ólafi" eða "Ólafs"',
+      },
+      "en",
+    ),
+    '"Ólafu" is not a valid inflected form here. Use "Ólaf" or "Ólafi" or "Ólafs".',
+  );
+
+  // 2. site-checker.css enforces iOS 16px inputs, 44x44px mobile segmented buttons, >=8px gaps, safe-area footer, reduced-motion
+  const css = fs.readFileSync(path.join(ROOT, "web/site-checker.css"), "utf8");
+  const mobileBlock = css.slice(css.indexOf("@media (max-width: 640px)"));
+  assert.match(mobileBlock, /\.sc-input,\s*[\r\n\s]*\.sc-textarea\s*\{[^}]*font-size:\s*16px;/);
+  assert.match(mobileBlock, /\.sc-seg\s*\{[^}]*min-width:\s*44px;/);
+  assert.match(mobileBlock, /\.sc-filter-row[^{]*\{[^}]*gap:\s*8px;/);
+  assert.match(mobileBlock, /\.sc-footer\s*\{[^}]*env\(safe-area-inset-bottom\)/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+
+  // 3. site-checker.mjs updates documentElement.lang, document.title, inputCard aria-label and placeholders
+  const siteHtml = fs.readFileSync(path.join(ROOT, "web/site-checker.html"), "utf8");
+  assert.ok(siteHtml.includes('id="inputCard"'), "site-checker.html must give section.sc-input-card id=\"inputCard\"");
+  const js = fs.readFileSync(path.join(ROOT, "web/site-checker.mjs"), "utf8");
+  const applyBlock = js.slice(js.indexOf("function applyCopy()"), js.indexOf("function renderSamples()"));
+  assert.ok(applyBlock.includes("document.documentElement.lang"), "applyCopy must sync document.documentElement.lang");
+  assert.ok(applyBlock.includes("document.title"), "applyCopy must sync document.title");
+  assert.ok(applyBlock.includes('$("inputCard").setAttribute("aria-label"'), "applyCopy must localize inputCard aria-label");
+  assert.ok(applyBlock.includes('$("pasteHtmlInput").placeholder'), "applyCopy must localize pasteHtmlInput placeholder");
+});

@@ -1421,6 +1421,47 @@ for (const [label, input, expectedFixed] of [
 }
 setLangMode("auto");
 
+// Verify combined overallScore reflects style/declension/number findings (Gistihús preset with errors must score < 100),
+// opt-in tone presets (plain, no-hype) leave overallScore unchanged, and siteCheckerLink switches IS <-> EN cleanly.
+const siteLink = byId.get("siteCheckerLink");
+assert.ok(html.includes('id="siteCheckerLink"') && html.includes('href="./site-checker.html"'), "web/index.html must link to ./site-checker.html");
+const presetsList = byId.get("presetsList");
+const tonePresetsGroup = byId.get("tonePresetsGroup");
+const toggleTonePreset = (presetName, checked) => {
+  const input = { dataset: { tonePreset: presetName }, checked, closest: () => input };
+  tonePresetsGroup.dispatch("change", { target: input });
+};
+
+for (const presetId of ["guesthouse", "clinic"]) {
+  const presetBtn = presetsList.children.find((c) => c.dataset?.presetId === presetId);
+  assert.ok(presetBtn, "expected preset button: " + presetId);
+  presetBtn.dispatch("click");
+  const scoreBefore = byId.get("readabilityScoreVal").textContent;
+  const scoreMatch = scoreBefore.match(/^(\\d+)\\s*\\/\\s*100$/);
+  assert.ok(scoreMatch, "expected numeric score in readabilityScoreVal for " + presetId + ", got: " + scoreBefore);
+  if (presetId === "guesthouse") {
+    assert.ok(Number(scoreMatch[1]) < 95, "Gistihús preset with 4 errors must not score 100/100, got: " + scoreBefore);
+  }
+  toggleTonePreset("plain", true);
+  toggleTonePreset("no-hype", true);
+  const scoreWithPresets = byId.get("readabilityScoreVal").textContent;
+  assert.equal(
+    scoreWithPresets,
+    scoreBefore,
+    presetId + ": enabling opt-in tone presets (plain, no-hype) must leave readabilityScoreVal unchanged",
+  );
+  toggleTonePreset("plain", false);
+  toggleTonePreset("no-hype", false);
+}
+
+const uiLangToggle = byId.get("uiLangToggle");
+const enBtn = { dataset: { uiLang: "en" }, closest: () => enBtn };
+uiLangToggle.dispatch("click", { target: enBtn });
+assert.equal(siteLink.textContent, "Site checker");
+const isBtn = { dataset: { uiLang: "is" }, closest: () => isBtn };
+uiLangToggle.dispatch("click", { target: isBtn });
+assert.equal(siteLink.textContent, "Vefskoðari");
+
 console.log("WEB_APP_HARNESS_OK");
 `;
   const child = spawnSync(process.execPath, ["--input-type=module", "-e", harness], {

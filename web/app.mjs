@@ -5,6 +5,7 @@ import { CASE_NAMES, PATTERNS, checkDeclension, fixDeclension, formsOf } from ".
 import { buildHeadIndex } from "./lib/declension-v2.mjs";
 import { buildCountableIndex } from "./lib/numerals.mjs";
 import { analyzeCore, analyzeWithBridgesCore, createKnownWordChecker } from "./lib/pipeline-core.mjs";
+import { scoreReadability } from "./lib/readability.mjs";
 import { BIN_ATTRIBUTION, createBinApiAdapter } from "./lib/bridges/bin-api.mjs";
 import { detectLanguage, foreignSentences } from "./lib/language.mjs";
 import { untracedNumbers } from "./lib/numbers.mjs";
@@ -12,6 +13,7 @@ import { untracedNumbers } from "./lib/numbers.mjs";
 const I18N = {
   is: {
     pageTitle: "Íslenska: Málfræði, stíll, nafnabeyging og tölur",
+    siteCheckerLink: "Vefskoðari",
     browserPill: "100% í vafra",
     browserPillBinOn: "Vafri + BÍN (valkvætt)",
     ruleCount: (n) => `${n} reglur`,
@@ -177,6 +179,7 @@ const I18N = {
   },
   en: {
     pageTitle: "Íslenska: Grammar, Style, Declension and Numbers",
+    siteCheckerLink: "Site checker",
     browserPill: "100% in browser",
     browserPillBinOn: "Browser + BÍN (opt-in)",
     ruleCount: (n) => `${n} rules`,
@@ -491,6 +494,7 @@ const state = {
 const dom = {
   browserPillText: document.getElementById("browserPillText"),
   ruleCountPill: document.getElementById("ruleCountPill"),
+  siteCheckerLink: document.getElementById("siteCheckerLink"),
   uiLangToggle: document.getElementById("uiLangToggle"),
   presetsSection: document.getElementById("presetsSection"),
   paneLeft: document.getElementById("paneLeft"),
@@ -895,12 +899,18 @@ function runAnalysis() {
           match: d.match,
           why: state.uiLang === "is" && d.messageIs ? d.messageIs : d.message,
           suggest: d.suggest || "",
+          fromV2: true,
         });
       }
     }
 
     // 1. Style checks (dedup narrow v1 oblique regexes when structural Module 3 already flagged them)
     const styleOpts = activeStyleConfig();
+    const ruleById = new Map(styleOpts.rules.map((r) => [r.id, r]));
+    const presetRuleIds = new Set();
+    for (const preset of state.enabledPresets) {
+      for (const r of state.bundle.presets?.[preset] ?? []) presetRuleIds.add(r.id);
+    }
     const styleHits = checkStyle(text, {
       ...styleOpts,
       fileName,
@@ -912,6 +922,7 @@ function runAnalysis() {
       if (SUPERSEDED_OBLIQUE_IDS.has(h.rule) && obliqueSpans.some(([s, e]) => start < e && end > s)) {
         continue;
       }
+      const ruleGroup = ruleById.get(h.rule)?.group;
       findings.push({
         category: "style",
         severity: h.severity === "warning" || h.severity === "warn" ? "warning" : "error",
@@ -923,6 +934,8 @@ function runAnalysis() {
         match: h.match,
         why: h.why,
         suggest: h.suggest || "",
+        isPresetRule: presetRuleIds.has(h.rule),
+        styleGroup: ruleGroup,
       });
     }
 
@@ -1009,6 +1022,30 @@ function runAnalysis() {
       }
     } else {
       state.untracedCount = null;
+    }
+
+    if (doc) {
+      const mergedDiags = [
+        ...(v2?.diagnostics ?? []),
+        ...findings
+          .filter((f) => !f.fromV2 && !f.isPresetRule)
+          .map((f) => ({
+            severity: f.severity,
+            category:
+              f.category === "declension"
+                ? "declension"
+                : f.category === "style"
+                  ? f.styleGroup
+                    ? `style-${f.styleGroup}`
+                    : "style-grammar"
+                  : f.category === "numbers" || f.category === "language"
+                    ? "style-grammar"
+                    : "style-calque",
+          })),
+      ];
+      state.scores = scoreReadability(doc, mergedDiags, {
+        profile: state.scope === "product" ? "web-copy" : "objective",
+      });
     }
   } else {
     state.untracedCount = facts.trim().length > 0 ? 0 : null;
@@ -1683,6 +1720,7 @@ function applyUiLanguage(lang) {
   syncToggleGroup(dom.uiLangToggle, "uiLang", state.uiLang);
 
   syncPrivacyDisclosure();
+  dom.siteCheckerLink.textContent = t().siteCheckerLink;
   dom.ruleCountPill.textContent = t().ruleCount(activeStyleConfig().rules.length);
   dom.presetsLabel.textContent = t().presetsLabel;
   dom.editorTitle.textContent = t().editorTitle;

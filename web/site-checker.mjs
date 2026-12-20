@@ -90,9 +90,14 @@ const SAMPLES = [
 
 const COPY = {
   is: {
+    pageTitle: "Íslenska Vefskoðari: Skoðaðu íslenskuna á .is vefnum þínum",
     brandName: "Íslenska Vefskoðari",
     localBadge: "Keyrir í vafra · 0 gögn send út",
     textToolLink: "Textaskoðari",
+    ariaLangToggle: "Tungumál viðmóts",
+    ariaInputCard: "Inntak vefskoðara",
+    ariaSectionFilters: "Hlutar síðu",
+    ariaViewToggle: "Sýn",
     heroTitle: "Skoðaðu íslenskuna á vefsíðunni þinni",
     heroLead: "Finnur málfræðivillur, sundurskrifuð samsett orð, beygingarvillur, óþýdda enska hnappa og lesanleika beint í vafranum þínum.",
     tabSamples: "Dæmi af .is síðum",
@@ -100,8 +105,13 @@ const COPY = {
     tabUrl: "Skoða .is slóð",
     samplesHint: "Veldu dæmi til að sjá hvernig skoðarinn metur titil, fyrirsagnir, hnappa og meginmál.",
     pasteDomainLabel: "Lén eða heiti síðu (valfrjálst)",
+    pasteDomainPlaceholder: "t.d. fyrirtaeki.is",
     pasteBrandLabel: "Vörumerki til beygingar (valfrjálst)",
+    pasteBrandPlaceholder: "t.d. Bláber:sterkt-hk-0",
     pasteHtmlLabel: "Frumkóði (HTML) eða texti af vefsíðu",
+    pasteHtmlPlaceholder: "Límdu HTML (View Source) eða afritaðan texta af vefsíðunni hér...",
+    urlPlaceholder: "fyrirtaeki.is",
+    urlInputLabel: "Vefslóð (.is)",
     runPasteBtn: "Skoða síðu",
     clearPasteBtn: "Hreinsa",
     fetchUrlBtn: "Sækja og skoða",
@@ -143,9 +153,14 @@ const COPY = {
         : `${err} villur og ${warn} viðvaranir fundust á síðunni.`,
   },
   en: {
+    pageTitle: "Icelandic Site Checker: Audit Icelandic copy on your .is website",
     brandName: "Icelandic Site Checker",
     localBadge: "100% in browser · 0 data sent",
     textToolLink: "Text checker",
+    ariaLangToggle: "Interface language",
+    ariaInputCard: "Site checker input",
+    ariaSectionFilters: "Page sections",
+    ariaViewToggle: "View mode",
     heroTitle: "Check the Icelandic on your website",
     heroLead: "Finds grammar mistakes, split compounds, declension errors, untranslated English buttons and readability right in your browser.",
     tabSamples: "Sample .is sites",
@@ -153,8 +168,13 @@ const COPY = {
     tabUrl: "Check .is URL",
     samplesHint: "Pick a sample site to see how the checker audits title, headings, buttons and body copy.",
     pasteDomainLabel: "Domain or page name (optional)",
+    pasteDomainPlaceholder: "e.g. company.is",
     pasteBrandLabel: "Brand name to decline (optional)",
+    pasteBrandPlaceholder: "e.g. Bláber:sterkt-hk-0",
     pasteHtmlLabel: "Page HTML (View Source) or copied text",
+    pasteHtmlPlaceholder: "Paste page HTML (View Source) or copied website text here...",
+    urlPlaceholder: "company.is",
+    urlInputLabel: "Website URL (.is)",
     runPasteBtn: "Audit page",
     clearPasteBtn: "Clear",
     fetchUrlBtn: "Fetch & audit",
@@ -223,6 +243,41 @@ function showError(msg) {
   el.classList.remove("is-hidden");
 }
 
+const IS_CASE_TO_EN = {
+  nefnifall: "nominative",
+  þolfall: "accusative",
+  þágufall: "dative",
+  eignarfall: "genitive",
+};
+
+export function formatFindingMessage(diag, uiLang) {
+  if (uiLang === "is") return diag.messageIs || diag.message;
+  if (diag.ruleId && diag.ruleId.startsWith("declension/")) {
+    const m = String(diag.message || "").match(
+      /^"([^"]+)":\s*"([^"]+)"\s+stýrir\s+([^,]+),\s*svo\s+("(?:[^"]+)"(?:\s+eða\s+"(?:[^"]+)")*)(?:\s*\(athugaðu:\s*(.+)\))?$/,
+    );
+    if (m) {
+      const [, phrase, gov, casesIs, expectedRaw, warnNote] = m;
+      const casesEn = casesIs
+        .split(/\s+eða\s+/)
+        .map((c) => IS_CASE_TO_EN[c.trim()] || c.trim())
+        .join(" or ");
+      const expectedEn = expectedRaw.replace(/"\s+eða\s+"/g, '" or "');
+      const note = warnNote ? ` (note: ${warnNote})` : "";
+      return `"${phrase}": "${gov}" governs the ${casesEn} case, so use ${expectedEn}${note}.`;
+    }
+    if (diag.suggest) {
+      const forms = String(diag.suggest)
+        .split(/\s*\/\s*/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const expectedEn = forms.length ? `"${forms.join('" or "')}"` : `"${diag.suggest}"`;
+      return `"${diag.match}" is not a valid inflected form here. Use ${expectedEn}.`;
+    }
+  }
+  return diag.message;
+}
+
 function parseBrandInput(raw) {
   const txt = String(raw || "").trim();
   if (!txt) return [];
@@ -274,9 +329,15 @@ function runAudit() {
 
 function applyCopy() {
   const t = COPY[state.uiLang];
+  document.documentElement.lang = state.uiLang;
+  document.title = t.pageTitle;
   $("brandName").textContent = t.brandName;
   $("localBadge").textContent = t.localBadge;
   $("textToolLink").textContent = t.textToolLink;
+  $("uiLangToggle").setAttribute("aria-label", t.ariaLangToggle);
+  $("inputCard").setAttribute("aria-label", t.ariaInputCard);
+  $("sectionFilters").setAttribute("aria-label", t.ariaSectionFilters);
+  $("viewToggle").setAttribute("aria-label", t.ariaViewToggle);
   $("heroTitle").textContent = t.heroTitle;
   $("heroLead").textContent = t.heroLead;
   $("tabSamples").textContent = t.tabSamples;
@@ -284,8 +345,13 @@ function applyCopy() {
   $("tabUrl").textContent = t.tabUrl;
   $("samplesHint").textContent = t.samplesHint;
   $("pasteDomainLabel").textContent = t.pasteDomainLabel;
+  $("pasteDomainInput").placeholder = t.pasteDomainPlaceholder;
   $("pasteBrandLabel").textContent = t.pasteBrandLabel;
+  $("pasteBrandInput").placeholder = t.pasteBrandPlaceholder;
   $("pasteHtmlLabel").textContent = t.pasteHtmlLabel;
+  $("pasteHtmlInput").placeholder = t.pasteHtmlPlaceholder;
+  $("urlInputLabel").textContent = t.urlInputLabel;
+  $("urlInput").placeholder = t.urlPlaceholder;
   $("runPasteBtn").textContent = t.runPasteBtn;
   $("clearPasteBtn").textContent = t.clearPasteBtn;
   $("fetchUrlBtn").textContent = t.fetchUrlBtn;
@@ -510,7 +576,7 @@ function renderReport() {
 
       const msg = document.createElement("p");
       msg.className = "sc-finding-msg";
-      msg.textContent = state.uiLang === "is" && diag.messageIs ? diag.messageIs : diag.message;
+      msg.textContent = formatFindingMessage(diag, state.uiLang);
 
       card.append(top, diff, msg);
       findingsEl.append(card);
@@ -717,4 +783,6 @@ async function init() {
   }
 }
 
-init();
+if (typeof document !== "undefined") {
+  init();
+}

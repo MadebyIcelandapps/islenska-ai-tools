@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Íslenska: Málfræði, stíll, nafnabeyging og tölur</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzI1NjNlYiIvPjxwYXRoIGQ9Ik0xNiA2LjVsMy41LTIuOE0xNiAxMXYxNE0xMiAxMWg4TTEyIDI1aDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
   <header class="topbar">
@@ -28,9 +28,12 @@
         </div>
       </div>
 
-      <div class="ui-lang-switch" id="uiLangToggle" role="group" aria-label="Tungumál viðmóts">
-        <button type="button" class="seg-btn is-active" data-ui-lang="is" aria-pressed="true">IS</button>
-        <button type="button" class="seg-btn" data-ui-lang="en" aria-pressed="false">EN</button>
+      <div class="topbar-actions">
+        <a class="nav-link" id="siteCheckerLink" href="./site-checker.html">Vefskoðari</a>
+        <div class="ui-lang-switch" id="uiLangToggle" role="group" aria-label="Tungumál viðmóts">
+          <button type="button" class="seg-btn is-active" data-ui-lang="is" aria-pressed="true">IS</button>
+          <button type="button" class="seg-btn" data-ui-lang="en" aria-pressed="false">EN</button>
+        </div>
       </div>
     </div>
   </header>
@@ -258,6 +261,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=2"></script>
 </body>
 </html>

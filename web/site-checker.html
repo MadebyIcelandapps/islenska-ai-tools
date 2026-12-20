@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Íslenska Vefskoðari: Skoðaðu íslenskuna á .is vefnum þínum</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzFkNGVkOCIvPjxwYXRoIGQ9Ik0xNiA2LjVsMy41LTIuOE0xNiAxMXYxNE0xMiAxMWg4TTEyIDI1aDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
-  <link rel="stylesheet" href="./site-checker.css?v=1">
+  <link rel="stylesheet" href="./site-checker.css?v=2">
 </head>
 <body>
   <header class="sc-topbar">
@@ -36,7 +36,7 @@
 
     <div id="scError" class="sc-alert sc-alert-error is-hidden" role="alert"></div>
 
-    <section class="sc-card sc-input-card" aria-label="Inntak vefskoðara">
+    <section class="sc-card sc-input-card" id="inputCard" aria-label="Inntak vefskoðara">
       <div class="sc-mode-tabs" id="modeTabs" role="tablist">
         <button type="button" class="sc-tab is-active" role="tab" aria-selected="true" data-mode="samples" id="tabSamples">Dæmi af .is síðum</button>
         <button type="button" class="sc-tab" role="tab" aria-selected="false" data-mode="paste" id="tabPaste">Líma HTML eða texta</button>
@@ -193,6 +193,6 @@
     </footer>
   </main>
 
-  <script type="module" src="./site-checker.mjs?v=1"></script>
+  <script type="module" src="./site-checker.mjs?v=2"></script>
 </body>
 </html>
