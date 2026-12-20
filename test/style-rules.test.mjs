@@ -1,26 +1,166 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { loadRules, checkStyle } from "../src/style.mjs";
+import { PRESETS, loadPreset, loadRules, checkStyle, rewriteStyle } from "../src/style.mjs";
 
-const rules = loadRules("is");
+const defaultRules = loadRules("is");
+const presetRules = PRESETS.flatMap((p) => loadPreset(p));
+const allRules = [...defaultRules, ...presetRules];
 const evidenceFile = JSON.parse(fs.readFileSync(new URL("../rules/evidence.json", import.meta.url), "utf8"));
 const evidence = evidenceFile.rules;
 const review = evidenceFile.review;
 const dropped = JSON.parse(fs.readFileSync(new URL("../rules/dropped.json", import.meta.url), "utf8")).dropped;
-const GROUPS = ["house", "coinage", "calque", "stiff", "contraction", "grammar", "jargon", "ad-speak"];
+const DEFAULT_GROUPS = ["mistranslation", "calque", "grammar", "jargon"];
+const REVIEW_GROUPS = ["coinage", "calque", "stiff", "grammar", "jargon", "ad-speak", "house", "contraction"];
+const REMOVED_PERSONAL_IDS = [
+  "long-dash",
+  "smid",
+  "skruna",
+  "sjalfa",
+  "gervigreind",
+  "spjallmenni",
+  "litil",
+  "vsk",
+  "honesty-as-selling-point",
+  "easy-steps",
+  "google-claim",
+  "bara-ja",
+  "pilot",
+  "my-own-label",
+  "slash-gender",
+  "how-we-connect",
+  "tol",
+  "both-gender-double",
+  "fragment-triplet",
+  "negation-list",
+];
 
-test("the Icelandic list is extensive: at least 150 rules in the eight groups", () => {
-  assert.ok(rules.length >= 150, `only ${rules.length} rules`);
-  for (const g of GROUPS) assert.ok(rules.some((r) => r.group === g), `no rule in group ${g}`);
-  for (const r of rules) assert.ok(GROUPS.includes(r.group), `${r.id}: unknown group ${r.group}`);
+test("3-layer split: 73 objective default rules ON, 75 opt-in preset rules OFF by default, 0 bundled house rules", () => {
+  assert.equal(defaultRules.length, 73, `expected 73 default objective Icelandic rules, got ${defaultRules.length}`);
+  assert.equal(presetRules.length, 75, `expected 75 opt-in preset rules, got ${presetRules.length}`);
+  assert.equal(loadPreset("casual").length, 10);
+  assert.equal(loadPreset("plain").length, 49);
+  assert.equal(loadPreset("no-hype").length, 16);
+  assert.deepEqual(loadRules("en"), []);
+
+  for (const g of DEFAULT_GROUPS) assert.ok(defaultRules.some((r) => r.group === g), `no default rule in group ${g}`);
+  for (const r of defaultRules) assert.ok(DEFAULT_GROUPS.includes(r.group), `${r.id}: unexpected default group ${r.group}`);
+
+  assert.equal(fs.existsSync(new URL("../rules/is/01-house.json", import.meta.url)), false);
+  assert.equal(fs.existsSync(new URL("../rules/is/04-stiff.json", import.meta.url)), false);
+  assert.equal(fs.existsSync(new URL("../rules/is/05-contraction.json", import.meta.url)), false);
+  assert.equal(fs.existsSync(new URL("../rules/is/08-ad-speak.json", import.meta.url)), false);
+  assert.equal(fs.existsSync(new URL("../rules/en-house-style.json", import.meta.url)), false);
+
+  const defaultIds = new Set(defaultRules.map((r) => r.id));
+  const allIds = new Set(allRules.map((r) => r.id));
+  assert.equal(allIds.size, allRules.length, "duplicate rule id across default and presets");
+
+  // Layer 3: personal/brand house rules are completely absent from default and all presets.
+  for (const id of REMOVED_PERSONAL_IDS) {
+    assert.equal(allIds.has(id), false, `removed personal rule ${id} must not be bundled`);
+  }
+  assert.equal(allRules.some((r) => r.basis === "house"), false, "no bundled public rule should have basis: house");
+
+  // Layer 2: tone presets are strictly OFF in loadRules("is") and strictly warning-only when opted in.
+  for (const r of presetRules) {
+    assert.equal(defaultIds.has(r.id), false, `preset rule ${r.id} must not be in default loadRules("is")`);
+    assert.equal(r.severity, "warning", `opt-in preset rule ${r.id} must be warning-only`);
+  }
+  assert.equal(defaultIds.has("uncontracted-vilt"), false);
+  assert.equal(defaultIds.has("vinsamlegast"), false);
+  assert.equal(defaultIds.has("virdingarfyllst"), false);
+  assert.equal(defaultIds.has("smaforrit"), false);
+  assert.equal(defaultIds.has("rafpostur"), false);
+  assert.equal(defaultIds.has("uppgotvadu"), false);
+  assert.equal(defaultIds.has("exclaim-double"), false);
+  assert.equal(defaultIds.has("talk-to-us"), false);
+  assert.equal(defaultIds.has("how-sounds"), false);
+  assert.equal(defaultIds.has("hvar-get-eg-fundid"), false);
+  assert.equal(defaultIds.has("great-question"), false);
+  assert.equal(defaultIds.has("great-choice"), false);
+  assert.equal(defaultIds.has("paste-limdu"), false);
 });
 
-for (const r of rules) {
+test("ordinary valid Icelandic and personal/tone examples produce zero hits by default and stay unchanged under rewriteStyle", () => {
+  const naturalLines = [
+    "Vilt þú bóka herbergi?",
+    "Ert þú að leita að gistingu?",
+    "Góð spurning! Ferðin tekur tvo tíma.",
+    "Gott val! Ég skrái það.",
+    "Frábær spurning! Ferðin tekur tvo tíma.",
+    "Frábært val! Ég skrái það.",
+    "Við notum band til að draga saman pokann.",
+    "Límdu inn myndina í albúmið.",
+    "Límdu inn textann hér.",
+    "Talaðu við okkur á íslensku.",
+    "Við sökum hann um þjófnað.",
+    "Límið er þornað.",
+    "Límdu myndina á blaðið.",
+    "Domaine de la Romanée-Conti er franskt vín.",
+    "Hvernig hljómar þetta lag?",
+    "Hvar get ég fundið lyklana mína?",
+    "Virðingarfyllst, Anna.",
+    "Ég sótti smáforritið.",
+    "Sendu mér tölvupóstfang og rafpóst.",
+    "Takk!!",
+    "Vinsamlegast sendu mér svar.",
+    "Kannaðu hvort hurðin sé læst.",
+    "Heimilisfangið er rangt.",
+    "Þetta er smíðað á Íslandi.",
+    "Lítil fyrirtæki geta notað gervigreind og spjallmenni.",
+    "Verð — 24.900 kr.",
+    "Þú borgar þegar þú ert sátt(ur) eða búin/n.",
+    "Taktu sjálfu við fossinn.",
+    "Byrjaðu í þremur einföldum skrefum.",
+    "Rautt ljós. Sveitt. Alvöru.",
+    "Ekki verð, ekki aldurstakmark, ekki tíma.",
+  ];
+  for (const line of naturalLines) {
+    assert.deepEqual(checkStyle(line, { rules: defaultRules, scope: "product" }), [], `unexpected default hit on: ${line}`);
+    assert.equal(rewriteStyle(line, { rules: defaultRules, scope: "product" }), line, `default rewrite altered: ${line}`);
+  }
+});
+
+test("unsafe false positives remain protected even when all opt-in presets are enabled, and presets never auto-rewrite", () => {
+  const protectedLines = [
+    "Góð spurning! Ferðin tekur tvo tíma.",
+    "Gott val! Ég skrái það.",
+    "Við notum band til að draga saman pokann.",
+    "Límdu inn myndina í albúmið.",
+    "Talaðu við okkur á íslensku.",
+    "Við sökum hann um þjófnað.",
+    "Límið er þornað.",
+    "Límdu myndina á blaðið.",
+    "Domaine de la Romanée-Conti er franskt vín.",
+    "Hvernig hljómar þetta lag?",
+    "Kannaðu hvort hurðin sé læst.",
+    "Heimilisfangið er rangt.",
+  ];
+  for (const line of protectedLines) {
+    assert.deepEqual(checkStyle(line, { rules: allRules, scope: "product" }), [], `false positive with presets on: ${line}`);
+    assert.equal(rewriteStyle(line, { rules: allRules, scope: "product" }), line, `preset rewrite altered: ${line}`);
+  }
+
+  // Opt-in preset rules are strictly warning-only and NEVER auto-rewrite, even when their replace maps exist.
+  const presetWarningOnlyLines = [
+    "Vilt þú bóka herbergi?",
+    "Sendu okkur rafpóst.",
+    "Talaðu við okkur ef þú vilt vita meira.",
+    "Ferðinni er aflýst sökum veðurs.",
+    "Límdu inn textann hér.",
+  ];
+  for (const line of presetWarningOnlyLines) {
+    assert.ok(checkStyle(line, { rules: allRules, scope: "product" }).length >= 1, `expected warning on: ${line}`);
+    assert.equal(rewriteStyle(line, { rules: allRules, scope: "product" }), line, `warning-only preset altered: ${line}`);
+  }
+});
+
+for (const r of allRules) {
   test(`${r.id}: says why, what to say instead, where it came from and what backs it`, () => {
     assert.ok(r.why.length >= 20, "why is too short");
     assert.ok(r.suggest, "no natural alternative");
-    assert.ok(["native", "house", "grammar"].includes(r.basis), `basis ${r.basis}`);
+    assert.ok(["native", "grammar", "ai"].includes(r.basis), `basis ${r.basis}`);
     assert.ok(["owner", "ours", "ai"].includes(r.origin), `origin ${r.origin}`);
     assert.equal(r.lang, "is");
     assert.equal(r.why.includes("\u2014"), false, `${r.id}: em dash in why`);
@@ -28,7 +168,7 @@ for (const r of rules) {
   });
   for (const bad of r.examples?.bad ?? []) {
     test(`${r.id}: caught under lang auto with trimmed match: ${bad}`, () => {
-      const hits = checkStyle(bad, { rules, scope: "product", lang: "auto" }).filter((h) => h.rule === r.id);
+      const hits = checkStyle(bad, { rules: [r], scope: "product", lang: "auto" }).filter((h) => h.rule === r.id);
       assert.ok(hits.length > 0, `lang: "auto" missed ${r.id} on: ${bad}`);
       for (const h of hits) {
         assert.equal(/^\s|\s$/.test(h.match), false, `${r.id} match has leading or trailing whitespace: ${JSON.stringify(h.match)}`);
@@ -47,52 +187,69 @@ for (const r of rules) {
   }
 }
 
-test("rules/evidence.json#review records all 166 baseline rules accurately", () => {
+test("rules/evidence.json#review records all 166 baseline rules accurately across default, opt-in presets, dropped and removed", () => {
   assert.ok(review && typeof review === "object", "missing review section in rules/evidence.json");
   assert.equal(review.baselineCount, 166);
   const decisions = review.decisions ?? {};
   const entries = Object.entries(decisions);
   assert.equal(entries.length, 166, `expected 166 baseline decisions, got ${entries.length}`);
 
-  const activeIds = new Set(rules.map((r) => r.id));
+  const defaultIds = new Set(defaultRules.map((r) => r.id));
+  const presetIds = new Set(presetRules.map((r) => r.id));
+  const allIds = new Set(allRules.map((r) => r.id));
   const droppedById = new Map(dropped.map((d) => [d.id, d]));
   let keep = 0;
   let fix = 0;
+  let optIn = 0;
   let drop = 0;
+  let remove = 0;
   for (const [id, d] of entries) {
-    assert.ok(["KEEP", "FIX", "DROP"].includes(d.action), `${id}: invalid action ${d.action}`);
-    assert.ok(GROUPS.includes(d.group), `${id}: invalid group ${d.group}`);
+    assert.ok(["KEEP", "FIX", "OPT_IN", "DROP", "REMOVE"].includes(d.action), `${id}: invalid action ${d.action}`);
+    assert.ok(REVIEW_GROUPS.includes(d.group), `${id}: invalid group ${d.group}`);
     assert.ok(typeof d.reason === "string" && d.reason.length >= 10, `${id}: needs a reason`);
     assert.equal(d.reason.includes("\u2014"), false, `${id}: em dash in review reason`);
     if (d.action === "KEEP") {
       keep++;
-      assert.ok(activeIds.has(id), `KEEP rule ${id} is missing from active rules`);
+      assert.ok(defaultIds.has(id), `KEEP rule ${id} is missing from default rules`);
     } else if (d.action === "FIX") {
       fix++;
-      assert.ok(activeIds.has(id), `FIX rule ${id} is missing from active rules`);
-    } else {
+      assert.ok(defaultIds.has(id), `FIX rule ${id} is missing from default rules`);
+    } else if (d.action === "OPT_IN") {
+      optIn++;
+      assert.ok(!defaultIds.has(id), `OPT_IN rule ${id} must not be in default rules`);
+      assert.ok(presetIds.has(id), `OPT_IN rule ${id} is missing from opt-in presets`);
+    } else if (d.action === "DROP") {
       drop++;
-      assert.ok(!activeIds.has(id), `DROP rule ${id} is still active`);
+      assert.ok(!allIds.has(id), `DROP rule ${id} is still active`);
       const entry = droppedById.get(id);
       assert.ok(entry, `DROP rule ${id} missing from rules/dropped.json`);
       assert.ok(entry.reviewed, `DROP rule ${id} missing reviewed date in dropped.json`);
       assert.ok(entry.reviewReason, `DROP rule ${id} missing reviewReason in dropped.json`);
       assert.equal(entry.evidenceRef, "rules/evidence.json", `DROP rule ${id} must reference rules/evidence.json instead of duplicating counts`);
       assert.equal(entry.counts, undefined, `DROP rule ${id} should not duplicate counts already stored in rules/evidence.json`);
+    } else {
+      remove++;
+      assert.ok(!allIds.has(id), `REMOVE rule ${id} is still active`);
+      assert.ok(!droppedById.has(id), `REMOVE personal rule ${id} should not be stored in rules/dropped.json`);
     }
   }
-  const added = [...activeIds].filter((id) => !decisions[id]).length;
+  const added = [...allIds].filter((id) => !decisions[id]).length;
   assert.equal(review.summary.keep, keep);
   assert.equal(review.summary.fix, fix);
+  assert.equal(review.summary.optIn, optIn);
   assert.equal(review.summary.drop, drop);
+  assert.equal(review.summary.remove, remove);
   assert.equal(review.summary.added, added);
-  assert.equal(review.summary.activeTotal, rules.length);
-  assert.equal(keep + fix + drop, 166);
-  assert.equal(keep + fix + added, rules.length);
+  assert.equal(review.summary.defaultTotal, defaultRules.length);
+  assert.equal(review.summary.presetTotal, presetRules.length);
+  assert.equal(review.summary.activeTotal, allRules.length);
+  assert.equal(keep + fix + optIn + drop + remove, 166);
+  assert.equal(keep + fix + added, defaultRules.length);
+  assert.equal(optIn, presetRules.length);
 });
 
-test("new AI-Icelandic grammar rules are present with honest grammar basis", () => {
-  const byId = new Map(rules.map((r) => [r.id, r]));
+test("new AI-Icelandic grammar rules are present in defaults with honest grammar basis", () => {
+  const byId = new Map(defaultRules.map((r) => [r.id, r]));
   const expected = [
     "mer-vantar",
     "mer-dreymdi",
@@ -122,23 +279,20 @@ test("RESEARCH.md has no em dashes and documents the native rule-by-rule review"
   assert.match(research, /Native rule-by-rule review/);
 });
 
-test("no active IS or EN rule produces leading or trailing whitespace in any bad-example match", () => {
-  for (const lang of ["is", "en"]) {
-    const langRules = loadRules(lang);
-    for (const r of langRules) {
-      for (const bad of r.examples?.bad ?? []) {
-        const hits = checkStyle(bad, { rules: langRules, scope: "product" }).filter((h) => h.rule === r.id);
-        assert.ok(hits.length > 0, `${lang}/${r.id} missed bad example: ${bad}`);
-        for (const h of hits) {
-          assert.equal(/^\s|\s$/.test(h.match), false, `${lang}/${r.id} match has leading or trailing whitespace: ${JSON.stringify(h.match)}`);
-        }
+test("no rule in defaults or presets produces leading or trailing whitespace in any bad-example match", () => {
+  for (const r of allRules) {
+    for (const bad of r.examples?.bad ?? []) {
+      const hits = checkStyle(bad, { rules: [r], scope: "product" }).filter((h) => h.rule === r.id);
+      assert.ok(hits.length > 0, `${r.id} missed bad example: ${bad}`);
+      for (const h of hits) {
+        assert.equal(/^\s|\s$/.test(h.match), false, `${r.id} match has leading or trailing whitespace: ${JSON.stringify(h.match)}`);
       }
     }
   }
 });
 
 test("no rule the corpus contradicted is back in the list and dropped counts or evidenceRef entries are numeric", () => {
-  const active = new Set(rules.map((r) => r.id));
+  const active = new Set(allRules.map((r) => r.id));
   assert.ok(dropped.length > 0);
   const assertNumericCounts = (label, obj) => {
     for (const side of ["flagged", "natural"]) {
@@ -164,24 +318,4 @@ test("no rule the corpus contradicted is back in the list and dropped counts or 
       assert.equal(ref.naturalQuery, d.evidence?.natural, `${d.id}: naturalQuery mismatch with rules/evidence.json`);
     }
   }
-});
-
-test("lang auto keeps Icelandic rules off English lines and on Icelandic ones", () => {
-  const text = "Book online now and get support by email.\nBókaðu online og hafðu samband við support.";
-  const hits = checkStyle(text, { rules, scope: "product", lang: "auto" });
-  assert.ok(hits.length >= 2);
-  assert.ok(hits.every((h) => h.line === 2), JSON.stringify(hits.map((h) => [h.line, h.rule])));
-  assert.ok(checkStyle(text, { rules, scope: "product" }).some((h) => h.line === 1), "without lang every rule runs on every line");
-});
-
-test("lang auto still reads a short Icelandic line that has only accented vowels and ignores English, Spanish and Danish", () => {
-  assert.ok(checkStyle("Er sókn innifalin?", { rules, scope: "product", lang: "auto" }).some((h) => h.rule === "sokn-pickup"));
-  assert.deepEqual(checkStyle("Pickup from the hotel is included in the price of the tour.", { rules, scope: "product", lang: "auto" }), []);
-  assert.deepEqual(checkStyle("Ayer hablé con Anna en la oficina y ya me lo confirmó ella.", { rules, scope: "product", lang: "auto" }), []);
-  assert.deepEqual(checkStyle("Hvad koster værelset, og hvornår er indtjekning?", { rules, scope: "product", lang: "auto" }), []);
-});
-
-test("a modern loan Icelanders really use is allowed: email, okei, takk, app", () => {
-  const ok = "Sendu okkur email. Okei, takk! Sæktu appið.";
-  assert.deepEqual(checkStyle(ok, { rules, scope: "product" }).map((h) => h.rule), []);
 });

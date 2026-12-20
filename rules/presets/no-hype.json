@@ -1,5 +1,6 @@
 {
- "_comment": "Sales clichés and hype, mostly copied from English ads. Format: see README. basis: native = recent Icelandic text backs the rule (counts in rules/evidence.json); house = the product owner's decision; grammar = standard spelling and grammar.",
+ "_comment": "Opt-in no-hype marketing preset (OFF by default, warning only). Flags sales clichés, hype adjectives and repeated exclamation marks.",
+ "preset": "no-hype",
  "group": "ad-speak",
  "rules": [
   {
@@ -23,7 +24,8 @@
     "good": [
      "Vertu með."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "heildarlausn",
@@ -46,7 +48,8 @@
     "good": [
      "Svarar gestum og tekur bókanir."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "byltingarkennd",
@@ -69,7 +72,8 @@
     "good": [
      "Móttaka sem svarar á nóttunni."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "oadfinnanleg",
@@ -92,7 +96,8 @@
     "good": [
      "Góð þjónusta."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "leidandi",
@@ -115,7 +120,8 @@
     "good": [
      "Fyrirtæki í ferðaþjónustu."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "nystarleg",
@@ -138,7 +144,8 @@
     "good": [
      "Svarar gestum hótela."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "umbreyta",
@@ -156,12 +163,13 @@
    },
    "examples": {
     "bad": [
-     "Umbreyttu rekstrinum með Vaka."
+     "Umbreyttu rekstrinum með Kára."
     ],
     "good": [
-     "Svaraðu gestum á nóttunni með Vaka."
+     "Svaraðu gestum á nóttunni með Kára."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "valdefla",
@@ -184,7 +192,8 @@
     "good": [
      "Við hjálpum fyrirtækjum."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "uppgotvadu",
@@ -207,13 +216,14 @@
     "good": [
      "Kynntu þér ferðirnar."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "kannadu",
    "group": "ad-speak",
    "why": "'Kannaðu' copies 'Explore'. Say 'Skoðaðu'.",
-   "pattern": "{LB}kann(?:aðu|ið){RB}",
+   "pattern": "{LB}kann(?:aðu|ið)(?!\\s+(?:hvort|hvernig|hvenær|hvar|hvað|af\\s+hverju|ef)(?![\\p{L}\\p{N}_])){RB}",
    "scope": "product",
    "severity": "warning",
    "suggest": "Skoðaðu",
@@ -228,9 +238,11 @@
      "Kannaðu ferðirnar okkar."
     ],
     "good": [
-     "Skoðaðu ferðirnar."
+     "Skoðaðu ferðirnar.",
+     "Kannaðu hvort hurðin sé læst."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "kafadu",
@@ -253,7 +265,8 @@
     "good": [
      "Kynntu þér söguna."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
    "id": "spennandi-taekifaeri",
@@ -276,47 +289,107 @@
     "good": [
      "Laust starf í móttöku."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
-   "id": "fragment-triplet",
+   "id": "whether-you-are",
    "group": "ad-speak",
-   "why": "Three one-word sentences in a row ('Rautt ljós. Sveitt. Alvöru.') is a copywriting tic.",
-   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)\\p{Lu}\\p{L}*(?:\\s\\p{L}+)?\\.\\s+\\p{Lu}\\p{L}*\\.\\s+\\p{Lu}\\p{L}*\\.",
+   "why": "Opening with 'Hvort sem þú ert ... eða ...' is a stock sales opener from English.",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)Hvort\\s+sem\\s+þú\\s+ert{RB}",
    "flags": "u",
    "scope": "product",
-   "severity": "error",
-   "suggest": "one full sentence",
-   "basis": "house",
-   "origin": "owner",
+   "severity": "warning",
+   "suggest": "start with what it does",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[word=\"hvort\" %c][word=\"sem\" %c][word=\"þú\" %c][word=\"ert\" %c]",
+    "natural": "[word=\"hvort\" %c][word=\"sem\" %c][word=\"er\" %c]"
+   },
    "examples": {
     "bad": [
-     "Rautt ljós. Sveitt. Alvöru.",
-     "Komdu í heimsókn. Rautt ljós. Sveitt. Alvöru."
+     "Hvort sem þú ert með hótel eða gistiheimili, þá svarar Kári.",
+     "Kári hjálpar. Hvort sem þú ert með hótel eða gistiheimili, þá svarar hann."
     ],
     "good": [
-     "Heitur salur og heit ljós."
+     "Kári svarar fyrir hótel og gistiheimili."
     ]
-   }
+   },
+   "preset": "no-hype"
   },
   {
-   "id": "negation-list",
+   "id": "exclaim-double",
    "group": "ad-speak",
-   "why": "A run of 'Ekki X, ekki Y, ekki Z' reads like a disclaimer. Say what it does.",
-   "pattern": "{LB}ekki\\s+\\p{L}+,\\s+ekki\\s+\\p{L}+(?:,|\\s+og|\\s+eða)\\s+ekki\\s+\\p{L}+",
-   "scope": "product",
-   "severity": "error",
-   "suggest": "say what it does",
-   "basis": "house",
-   "origin": "owner",
+   "why": "Two or more exclamation marks read as shouting or spam.",
+   "pattern": "!{2,}",
+   "scope": "all",
+   "severity": "warning",
+   "langNeutral": true,
+   "suggest": "one '!' or none",
+   "basis": "grammar",
+   "origin": "ai",
    "examples": {
     "bad": [
-     "Ekki verð, ekki aldurstakmark, ekki tíma."
+     "Velkomin!!"
     ],
     "good": [
-     "Hann svarar um verð og tíma."
+     "Velkomin!"
     ]
-   }
+   },
+   "preset": "no-hype"
+  },
+  {
+   "id": "great-question",
+   "group": "ad-speak",
+   "why": "Opening with 'Frábær spurning!' is a chatbot tic. Answer the question directly.",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)(?:Frábær|Æðisleg)\\s+spurning\\s*[!.]",
+   "flags": "iu",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "answer directly",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[word=\"frábær\" %c][word=\"spurning\" %c][word=\"!\" %c]",
+    "natural": "[word=\"góð\" %c][word=\"spurning\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Frábær spurning! Ferðin tekur tvo tíma.",
+     "Takk. Frábær spurning! Ferðin tekur tvo tíma."
+    ],
+    "good": [
+     "Góð spurning! Ferðin tekur tvo tíma.",
+     "Ferðin tekur tvo tíma."
+    ]
+   },
+   "preset": "no-hype"
+  },
+  {
+   "id": "great-choice",
+   "group": "ad-speak",
+   "why": "'Frábært val!' is a chatbot tic. Just confirm calmly.",
+   "pattern": "{LB}(?:frábært|æðislegt)\\s+val\\s*[!.]",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "Flott, ...",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[word=\"frábært\" %c][word=\"val\" %c]",
+    "natural": "[word=\"flott\" %c][word=\",\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Frábært val! Ég skrái það."
+    ],
+    "good": [
+     "Gott val! Ég skrái það.",
+     "Flott, ég skrái það."
+    ]
+   },
+   "preset": "no-hype"
   }
  ]
 }

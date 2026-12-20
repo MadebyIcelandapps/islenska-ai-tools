@@ -1,55 +1,7 @@
 {
- "_comment": "English said in Icelandic words: copied phrases, word order and chatbot habits. Format: see README. basis: native = recent Icelandic text backs the rule (counts in rules/evidence.json); house = the product owner's decision; grammar = standard spelling and grammar.",
+ "_comment": "Objective English calques and chatbot artifacts in Icelandic. Stylistic phrasing preferences live in rules/presets/plain.json (opt-in, OFF by default).",
  "group": "calque",
  "rules": [
-  {
-   "id": "preposed-possessive",
-   "group": "calque",
-   "why": "'Á þinni síðu' puts the possessive first, the English way. Icelandic says 'á síðunni þinni'; the first order is only for emphasis.",
-   "pattern": "{LB}(?:á|í|fyrir|frá|um|með|til)\\s+(?:þinni|þínum|þínu|þinnar|þíns)\\s+(?:síð|vef|fyrirtæk|rekstr|upplýsing|gögn|tungumál|þjónust)\\p{L}*",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "á síðunni þinni",
-   "basis": "native",
-   "origin": "ours",
-   "evidence": {
-    "flagged": "[word=\"á\" %c][word=\"þinni\" %c][word=\"síðu\" %c]",
-    "natural": "[word=\"á\" %c][word=\"síðunni\" %c][word=\"þinni\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Spjall á þinni síðu.",
-     "Hann svarar út frá þínum upplýsingum."
-    ],
-    "good": [
-     "Spjall á síðunni þinni.",
-     "Hann svarar eftir upplýsingunum þínum."
-    ]
-   }
-  },
-  {
-   "id": "i-gegnum-channel",
-   "group": "calque",
-   "why": "'Í gegnum formið' copies 'through/via'. Say 'í forminu', 'á vefnum', 'í tölvupósti'.",
-   "pattern": "{LB}í\\s+gegnum\\s+(?:formið|samskiptaformið|vefinn|síðuna|vefsíðuna|tölvupóst|appið|spjallið|símann){RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "í forminu, á vefnum, í tölvupósti",
-   "basis": "native",
-   "origin": "ours",
-   "evidence": {
-    "flagged": "[word=\"í\" %c][word=\"gegnum\" %c][word=\"tölvupóst\" %c]",
-    "natural": "[word=\"í\" %c][word=\"tölvupósti\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Sendu okkur línu í gegnum formið."
-    ],
-    "good": [
-     "Sendu okkur línu í forminu."
-    ]
-   }
-  },
   {
    "id": "reach-out",
    "group": "calque",
@@ -147,29 +99,6 @@
    }
   },
   {
-   "id": "how-sounds",
-   "group": "calque",
-   "why": "'Hvernig hljómar það?' copies 'how does that sound?'. Ask 'Hentar það?' or 'Er það í lagi?'.",
-   "pattern": "{LB}hvernig\\s+hljómar\\s+(?:það|þetta){RB}",
-   "scope": "all",
-   "severity": "error",
-   "suggest": "Hentar það?",
-   "basis": "native",
-   "origin": "owner",
-   "evidence": {
-    "flagged": "[word=\"hvernig\" %c][word=\"hljómar\" %c][word=\"það\" %c]",
-    "natural": "[word=\"hentar\" %c][word=\"það\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Klukkan tíu á morgun, hvernig hljómar það?"
-    ],
-    "good": [
-     "Klukkan tíu á morgun, hentar það?"
-    ]
-   }
-  },
-  {
    "id": "gera-sens",
    "group": "calque",
    "why": "'Það gerir sens' copies 'it makes sense'. People say 'það meikar sens', in copy 'það er skynsamlegt'.",
@@ -255,10 +184,10 @@
    },
    "examples": {
     "bad": [
-     "Vaki gerir það auðvelt að svara gestum."
+     "Kári gerir það auðvelt að svara gestum."
     ],
     "good": [
-     "Vaki auðveldar þér að svara gestum."
+     "Kári auðveldar þér að svara gestum."
     ]
    }
   },
@@ -380,8 +309,9 @@
   {
    "id": "summarize",
    "group": "calque",
-   "why": "'Til að draga saman' copies 'to summarize'. Say 'Í stuttu máli'.",
-   "pattern": "{LB}til\\s+að\\s+draga\\s+(?:þetta\\s+)?saman{RB}",
+   "why": "Sentence-initial 'Til að draga saman:' copies 'To summarize,'. Say 'Í stuttu máli'.",
+   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)til\\s+að\\s+draga\\s+(?:þetta\\s+)?saman(?=\\s*[:,])",
+   "flags": "iu",
    "scope": "all",
    "severity": "error",
    "suggest": "Í stuttu máli",
@@ -400,30 +330,8 @@
      "Til að draga saman: ferðin tekur tvo tíma."
     ],
     "good": [
-     "Í stuttu máli: ferðin tekur tvo tíma."
-    ]
-   }
-  },
-  {
-   "id": "worth-mentioning",
-   "group": "calque",
-   "why": "'Það er vert að nefna' is chat filler. Say the thing.",
-   "pattern": "{LB}(?:það\\s+er\\s+)?vert\\s+að\\s+(?:nefna|minnast\\s+á|taka\\s+fram){RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "say it directly",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"vert\" %c][word=\"að\" %c][word=\"nefna\" %c]",
-    "natural": "[word=\"þess\" %c][word=\"má\" %c][word=\"geta\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Það er vert að nefna að morgunmatur fylgir."
-    ],
-    "good": [
-     "Morgunmatur fylgir."
+     "Í stuttu máli: ferðin tekur tvo tíma.",
+     "Við notum band til að draga saman pokann."
     ]
    }
   },
@@ -435,7 +343,7 @@
    "scope": "all",
    "severity": "error",
    "suggest": "say what you can do",
-   "basis": "house",
+   "basis": "ai",
    "origin": "ai",
    "examples": {
     "bad": [
@@ -443,100 +351,6 @@
     ],
     "good": [
      "Ég get ekki bókað hér, en starfsfólkið getur það."
-    ]
-   }
-  },
-  {
-   "id": "great-question",
-   "group": "calque",
-   "why": "Opening with 'Frábær spurning!' is a chatbot tic. Answer the question.",
-   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)(?:Frábær|Mjög\\s+góð|Góð|Æðisleg)\\s+spurning\\s*[!.]",
-   "flags": "iu",
-   "scope": "all",
-   "severity": "error",
-   "suggest": "answer directly",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"frábær\" %c][word=\"spurning\" %c][word=\"!\" %c]",
-    "natural": "[word=\"góð\" %c][word=\"spurning\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Frábær spurning! Ferðin tekur tvo tíma.",
-     "Takk. Frábær spurning! Ferðin tekur tvo tíma."
-    ],
-    "good": [
-     "Ferðin tekur tvo tíma."
-    ]
-   }
-  },
-  {
-   "id": "great-choice",
-   "group": "calque",
-   "why": "'Frábært val!' is a chatbot tic. Just confirm.",
-   "pattern": "{LB}(?:frábært|gott|æðislegt)\\s+val\\s*[!.]",
-   "scope": "all",
-   "severity": "error",
-   "suggest": "Flott, ...",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"frábært\" %c][word=\"val\" %c]",
-    "natural": "[word=\"flott\" %c][word=\",\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Frábært val! Ég skrái það."
-    ],
-    "good": [
-     "Flott, ég skrái það."
-    ]
-   }
-  },
-  {
-   "id": "whether-you-are",
-   "group": "calque",
-   "why": "Opening with 'Hvort sem þú ert ... eða ...' is a stock sales opener from English.",
-   "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)Hvort\\s+sem\\s+þú\\s+ert{RB}",
-   "flags": "u",
-   "scope": "product",
-   "severity": "warning",
-   "suggest": "start with what it does",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"hvort\" %c][word=\"sem\" %c][word=\"þú\" %c][word=\"ert\" %c]",
-    "natural": "[word=\"hvort\" %c][word=\"sem\" %c][word=\"er\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Hvort sem þú ert með hótel eða gistiheimili, þá svarar Vaki.",
-     "Vaki hjálpar. Hvort sem þú ert með hótel eða gistiheimili, þá svarar hann."
-    ],
-    "good": [
-     "Vaki svarar fyrir hótel og gistiheimili."
-    ]
-   }
-  },
-  {
-   "id": "both-gender-double",
-   "group": "calque",
-   "why": "'Sjálf eða sjálfur', 'kominn eða komin' doubles every word. Rewrite so gender does not show.",
-   "pattern": "{LB}(?:sjálf\\s+eða\\s+sjálfur|sjálfur\\s+eða\\s+sjálf|komin\\s+eða\\s+kominn|kominn\\s+eða\\s+komin|búin\\s+eða\\s+búinn|búinn\\s+eða\\s+búin|ánægð\\s+eða\\s+ánægður|ánægður\\s+eða\\s+ánægð|sátt\\s+eða\\s+sáttur|sáttur\\s+eða\\s+sátt|tilbúin\\s+eða\\s+tilbúinn|tilbúinn\\s+eða\\s+tilbúin|velkomin\\s+eða\\s+velkominn|velkominn\\s+eða\\s+velkomin){RB}",
-   "scope": "all",
-   "severity": "error",
-   "suggest": "rewrite",
-   "basis": "house",
-   "origin": "ours",
-   "examples": {
-    "bad": [
-     "Hringdu í 112 ef þú kemst ekki sjálf eða sjálfur.",
-     "Þú borgar þegar þú ert sáttur eða sátt."
-    ],
-    "good": [
-     "Hringdu í 112 ef þú kemst ekki af stað.",
-     "Þú borgar þegar þér líkar útlitið."
     ]
    }
   },
@@ -663,78 +477,6 @@
    }
   },
   {
-   "id": "heyra-fra",
-   "group": "calque",
-   "why": "'Heyra frá þér' copies 'hear from you'. In everyday Icelandic 'heyra í þér' sounds more natural.",
-   "pattern": "{LB}heyra\\s+frá\\s+(?:þér|ykkur){RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "heyra í þér",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"heyra\" %c][word=\"frá\" %c][word=\"þér\" %c]",
-    "natural": "[word=\"heyra\" %c][word=\"í\" %c][word=\"þér\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Við hlökkum til að heyra frá þér."
-    ],
-    "good": [
-     "Við hlökkum til að heyra í þér."
-    ]
-   }
-  },
-  {
-   "id": "vertu-viss",
-   "group": "calque",
-   "why": "'Vertu viss um að' copies 'make sure'. Say 'Passaðu að'.",
-   "pattern": "{LB}vertu\\s+viss\\s+um\\s+að{RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "Passaðu að",
-   "replace": {
-    "vertu viss um að": "passaðu að"
-   },
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"vertu\" %c][word=\"viss\" %c][word=\"um\" %c][word=\"að\" %c]",
-    "natural": "[word=\"passaðu\" %c][word=\"að\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Vertu viss um að taka hlý föt með."
-    ],
-    "good": [
-     "Passaðu að taka hlý föt með."
-    ]
-   }
-  },
-  {
-   "id": "gakktu-ur-skugga",
-   "group": "calque",
-   "why": "'Gakktu úr skugga um að' is formal. Say 'Passaðu að' or 'Athugaðu að'.",
-   "pattern": "{LB}gakk(?:tu|ið)\\s+úr\\s+skugga\\s+um{RB}",
-   "scope": "all",
-   "severity": "warning",
-   "suggest": "Passaðu að",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"gakktu\" %c][word=\"úr\" %c][word=\"skugga\" %c]",
-    "natural": "[word=\"passaðu\" %c][word=\"að\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Gakktu úr skugga um að netfangið sé rétt."
-    ],
-    "good": [
-     "Athugaðu hvort netfangið sé rétt."
-    ]
-   }
-  },
-  {
    "id": "own-pace",
    "group": "calque",
    "why": "'Á þínum eigin hraða' copies 'at your own pace'. Say 'í rólegheitum' or 'þegar þér hentar'.",
@@ -777,29 +519,6 @@
     ],
     "good": [
      "Góða skemmtun í Reykjavík!"
-    ]
-   }
-  },
-  {
-   "id": "hvar-get-eg-fundid",
-   "group": "calque",
-   "why": "'Hvar get ég fundið' copies 'where can I find'. Icelandic asks 'Hvar finn ég'.",
-   "pattern": "{LB}hvar\\s+(?:get|getur|getum)\\s+(?:ég|þú|við)\\s+fundið{RB}",
-   "scope": "all",
-   "severity": "error",
-   "suggest": "Hvar finn ég",
-   "basis": "native",
-   "origin": "ai",
-   "evidence": {
-    "flagged": "[word=\"hvar\" %c][word=\"get\" %c][word=\"ég\" %c][word=\"fundið\" %c]",
-    "natural": "[word=\"hvar\" %c][word=\"finn\" %c][word=\"ég\" %c]"
-   },
-   "examples": {
-    "bad": [
-     "Hvar get ég fundið verðskrána?"
-    ],
-    "good": [
-     "Hvar finn ég verðskrána?"
     ]
    }
   }

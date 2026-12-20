@@ -1,0 +1,86 @@
+{
+ "_about": "Hand-authored MIT Icelandic syntax frames: oblique-subject verbs, fixed prepositions, goal vs stative verbs, idioms and V2 triggers. Zero BÍN data.",
+ "obliqueVerbs": [
+  { "lemma": "vanta", "forms": ["vantar", "vantaði", "vantað", "vanti"], "case": "þf", "checkNom": true },
+  { "lemma": "langa", "forms": ["langar", "langaði", "langað", "langi"], "case": "þf", "checkNom": true },
+  { "lemma": "dreyma", "forms": ["dreymir", "dreymdi", "dreymt", "dreymi"], "case": "þf", "checkNom": true },
+  { "lemma": "minna", "forms": ["minnir", "minnti", "minnt"], "case": "þf", "checkNom": true, "requireAdClause": true },
+  { "lemma": "gruna", "forms": ["grunar", "grunaði", "grunað"], "case": "þf", "checkNom": false },
+  { "lemma": "svima", "forms": ["svimar", "svimaði", "svimað"], "case": "þf", "checkNom": true },
+  { "lemma": "finnast", "forms": ["finnst", "fannst", "fundist", "finnist"], "case": "þgf", "checkNom": "opinion" },
+  { "lemma": "þykja", "forms": ["þykir", "þótti", "þótt", "þyki"], "case": "þgf", "checkNom": false },
+  { "lemma": "sýnast", "forms": ["sýnist", "sýndist", "sýnst"], "case": "þgf", "checkNom": false },
+  { "lemma": "líða", "forms": ["líður", "leið", "liðið", "líði"], "case": "þgf", "checkNom": "wellbeing" },
+  { "lemma": "blöskra", "forms": ["blöskrar", "blöskraði", "blöskrað"], "case": "þgf", "checkNom": true },
+  { "lemma": "bjóða við", "forms": ["býður", "bauð", "boðið"], "case": "þgf", "checkNom": false, "requireParticle": "við" },
+  { "lemma": "hlakka til", "forms": ["hlakkar", "hlakkaði", "hlakkað"], "case": "nf", "checkNom": false }
+ ],
+ "auxiliaries": ["hefur", "hefði", "mun", "myndi", "gæti", "getur", "virðist", "ætti", "fór"],
+ "adverbs": [
+  "ekki", "alltaf", "aldrei", "oft", "bara", "líka", "mjög", "svo", "samt", "þó",
+  "núna", "enn", "eiginlega", "virkilega", "reyndar", "stundum", "alveg", "sérstaklega", "oftast"
+ ],
+ "fixedAccPreps": [
+  "fyrir framan", "fyrir aftan", "fyrir utan", "fyrir innan", "fyrir neðan",
+  "fyrir ofan", "í gegnum", "í kringum", "í staðinn fyrir", "innan við"
+ ],
+ "fixedDatPreps": [
+  "bíða eftir", "bíð eftir", "bíður eftir", "bíðum eftir", "biðu eftir", "bíddu eftir",
+  "leita að", "leitar að", "leitum að", "leituðu að", "leitaðu að", "leitað að",
+  "á móti", "á undan", "á eftir", "við hliðina á", "í átt að",
+  "aðgangur að", "aðgang að", "áskrifandi að"
+ ],
+ "goalVerbs": [
+  "setja", "settu", "setjið", "setur", "setjum", "setti", "sett",
+  "leggja", "leggðu", "leggið", "leggur", "leggjum", "lagði", "lagt",
+  "stinga", "stungum", "stakk", "stungið",
+  "hella", "helltu", "hellir", "hellti",
+  "smella", "smelltu", "smellið", "smellir", "smellt",
+  "ýta", "ýttu", "ýtið", "ýtir", "ýtt",
+  "svara", "svaraðu", "svarið", "svarar", "svörum", "svaraði"
+ ],
+ "stativeVerbs": [
+  "vera", "er", "eru", "var", "voru", "sé", "séu", "verður", "verða",
+  "liggja", "liggur", "liggja", "lá", "legið",
+  "standa", "stendur", "standa", "stóð", "staðið",
+  "sitja", "situr", "sitjum", "sat", "setið",
+  "búa", "býr", "búum", "bjó", "búið",
+  "gista", "gistir", "gistum", "gisti",
+  "geyma", "geymir", "geymd", "geymt", "geymdur", "geymdar", "geymdir",
+  "birtast", "birtist", "birtust", "staddur", "stödd", "statt",
+  "tala", "talar", "tölum", "talaði", "talaðu"
+ ],
+ "motionParticiples": [
+  "kominn", "komin", "komið", "komnir", "komnar",
+  "farinn", "farin", "farið", "farnir", "farnar",
+  "settur", "sett", "settir", "settar",
+  "lagður", "lögð", "lagt", "lagðir", "lagðar",
+  "færður", "færð", "fært", "færðir", "færðar",
+  "sendur", "send", "sent", "sendir", "sendar",
+  "skráður", "skráð", "skráðir", "skráðar"
+ ],
+ "activityMotionVerbs": [
+  "hlaupa", "hleyp", "hleypur", "hlaupum", "hljóp",
+  "ganga", "geng", "gengur", "göngum", "gekk",
+  "synda", "syndi", "syndir", "synti",
+  "hjóla", "hjólar", "hjólum", "hjólaði",
+  "keyra", "keyrir", "keyrum", "keyrði",
+  "aka", "ek", "ekur", "ökum", "ók",
+  "fljúga", "flýgur", "fljúgum", "flaug",
+  "dansa", "dansar", "ferðast", "leika", "leikur"
+ ],
+ "idiomAllowlist": [
+  "í reykjavík", "á íslandi", "á netinu", "á vefnum", "í tölvupósti", "í síma",
+  "í lagi", "í boði", "á staðnum", "á morgun", "á morgnana", "á kvöldin",
+  "á daginn", "á nóttunni", "á sumrin", "á veturna", "á vorin", "á haustin",
+  "á mánudaginn", "á mánudögum", "á þriðjudaginn", "á miðvikudaginn", "á fimmtudaginn",
+  "á föstudaginn", "á laugardaginn", "á sunnudaginn", "á sunnudögum", "í morgun", "í dag", "í kvöld"
+ ],
+ "frontedTimePhrases": [
+  ["í", "dag"], ["á", "morgun"], ["í", "gær"], ["í", "kvöld"], ["núna"], ["síðan"]
+ ],
+ "v2FiniteVerbs": [
+  "fór", "fer", "get", "getur", "er", "var", "hef", "hefur", "vil", "vilt",
+  "kom", "kem", "sá", "keypti", "bókaði", "sendi", "opnaði", "lokaði", "fékk", "fann"
+ ]
+}

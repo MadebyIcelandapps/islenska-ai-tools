@@ -51,36 +51,64 @@ test("--help / -h and --version / -v work globally and per subcommand", () => {
   assert.equal(run("--help", "style").status, 0);
 });
 
-test("style: exit 1 with rule, 0 when clean, --product before file, and default auto lang", () => {
-  const badFile = tmpFile("a.txt", "Verð: 24.900 kr. án vsk.\n");
+test("style: exit 1 with rule, 0 when clean, --product, --preset, custom --rules file, and default auto lang", () => {
+  const badFile = tmpFile("a.txt", "Gistihúsið er í Íslandi.\n");
   const r = run("style", badFile);
   assert.equal(r.status, 1);
-  assert.match(r.stdout, /a\.txt:1:\d+ error \[vsk\]/);
+  assert.match(r.stdout, /a\.txt:1:\d+ error \[i-islandi\]/);
 
-  const product = tmpFile("b.txt", "Móttaka fyrir lítil fyrirtæki.\n");
+  const product = tmpFile("b.txt", "Sjáðu nýtt pricing í dag.\n");
   assert.equal(run("style", product).status, 0);
-  assert.equal(run("style", "--product", product).status, 1);
+  assert.equal(run("style", "--product", "--strict", product).status, 1);
 
-  // Default rules load both is and en with --lang auto: English line ignores Icelandic jargon rules,
-  // while English VAT claim is caught.
+  // Default rules load objective Icelandic only: tone/contraction/formal rules stay clean by default.
   const enClean = tmpFile("en.txt", "Pricing and onboarding for rooms.\n");
   assert.equal(run("style", "--product", "--strict", enClean).status, 0);
+  const viltThu = tmpFile("vilt.txt", "Vilt þú bóka herbergi?\n");
+  assert.equal(run("style", "--product", "--strict", viltThu).status, 0);
+  // Opting in via --preset casual enables contraction warnings only when requested.
+  assert.equal(run("style", "--preset", "casual", viltThu).status, 0);
+  const viltStrict = run("style", "--preset", "casual", "--strict", viltThu);
+  assert.equal(viltStrict.status, 1);
+  assert.match(viltStrict.stdout, /warning \[uncontracted-vilt\]/);
 
-  const enVat = tmpFile("en-vat.txt", "Price is 24,900 ISK incl. VAT.\n");
-  const enVatRun = run("style", enVat);
-  assert.equal(enVatRun.status, 1);
-  assert.match(enVatRun.stdout, /\[vat-claim\]/);
+  // Unsafe fixes never corrupt valid Icelandic in CLI.
+  const safeSpeak = runWithInput("Talaðu við okkur á íslensku.\n", "style", "--fix", "-");
+  assert.equal(safeSpeak.status, 0);
+  assert.equal(safeSpeak.stdout, "Talaðu við okkur á íslensku.\n");
+  const safeAccuse = runWithInput("Við sökum hann um þjófnað.\n", "style", "--preset", "plain", "--fix", "-");
+  assert.equal(safeAccuse.status, 0);
+  assert.equal(safeAccuse.stdout, "Við sökum hann um þjófnað.\n");
+
+  // Explicit --rules en notifies the user that 0 style rules are active.
+  const emptyEn = runWithInput("Hello world.\n", "style", "--rules", "en", "-");
+  assert.equal(emptyEn.status, 0);
+  assert.match(emptyEn.stdout, /0 style rules active/);
+
+  // Custom house-rules JSON works via --rules (combined with bundled is or standalone).
+  const customRules = tmpFile(
+    "custom-house.json",
+    JSON.stringify({
+      lang: "en",
+      rules: [{ id: "no-synergy", why: "Custom English rule banning synergy.", pattern: "{LB}synergy{RB}", severity: "error" }],
+    }),
+  );
+  const enCustom = tmpFile("en-custom.txt", "We bring synergy to every stay.\n");
+  assert.equal(run("style", enCustom).status, 0);
+  const customRun = run("style", "--rules", "is", "--rules", customRules, enCustom);
+  assert.equal(customRun.status, 1);
+  assert.match(customRun.stdout, /\[no-synergy\]/);
 
   // Explicit single --rules defaults --lang to all.
   assert.equal(run("style", "--rules", "is", "--product", "--strict", enClean).status, 1);
 
   // Explicit --lang filters rule language.
   assert.equal(run("style", "--lang", "en", badFile).status, 0);
-  assert.equal(run("style", "--lang", "is", enVat).status, 0);
+  assert.equal(run("style", "--rules", "is", "--rules", customRules, "--lang", "is", enCustom).status, 0);
 });
 
 test("style: --json, --strict, --fix, --write and stdin (-)", () => {
-  const warnFile = tmpFile("warn.txt", "Vinsamlegast sendu okkur línu ef eitthvað er.\n");
+  const warnFile = tmpFile("warn.txt", "Við kaupum domain fyrir þig.\n");
   assert.equal(run("style", warnFile).status, 0);
   assert.equal(run("style", "--strict", warnFile).status, 1);
 
@@ -92,35 +120,35 @@ test("style: --json, --strict, --fix, --write and stdin (-)", () => {
   assert.equal(parsed.summary.errors, 0);
   assert.equal(parsed.summary.warnings, 1);
   assert.equal(parsed.summary.total, 1);
-  assert.equal(parsed.files[0].hits[0].rule, "vinsamlegast");
+  assert.equal(parsed.files[0].hits[0].rule, "domain");
 
-  const fixFile = tmpFile("fix.txt", "Þetta er smíðað á Íslandi.\n");
+  const fixFile = tmpFile("fix.txt", "Gistihúsið er í Íslandi. Þessvegna er lokað.\n");
   const fixRun = run("style", "--fix", fixFile);
   assert.equal(fixRun.status, 0);
-  assert.equal(fixRun.stdout, "Þetta er gert á Íslandi.\n");
-  assert.equal(fs.readFileSync(fixFile, "utf8"), "Þetta er smíðað á Íslandi.\n");
+  assert.equal(fixRun.stdout, "Gistihúsið er á Íslandi. Þess vegna er lokað.\n");
+  assert.equal(fs.readFileSync(fixFile, "utf8"), "Gistihúsið er í Íslandi. Þessvegna er lokað.\n");
 
   const writeRun = run("style", "--write", fixFile);
   assert.equal(writeRun.status, 0, writeRun.stdout);
-  assert.equal(fs.readFileSync(fixFile, "utf8"), "Þetta er gert á Íslandi.\n");
+  assert.equal(fs.readFileSync(fixFile, "utf8"), "Gistihúsið er á Íslandi. Þess vegna er lokað.\n");
   assert.equal(run("style", fixFile).status, 0);
 
-  const stdinCheck = runWithInput("Verð: 24.900 kr. án vsk.\n", "style", "-");
+  const stdinCheck = runWithInput("Þessvegna er lokað í dag.\n", "style", "-");
   assert.equal(stdinCheck.status, 1);
-  assert.match(stdinCheck.stdout, /-:1:\d+ error \[vsk\]/);
+  assert.match(stdinCheck.stdout, /-:1:\d+ error \[thessvegna-joined\]/);
 
-  const stdinFix = runWithInput("Þetta er smíðað á Íslandi.\n", "style", "-", "--fix");
+  const stdinFix = runWithInput("Þessvegna er lokað í dag.\n", "style", "-", "--fix");
   assert.equal(stdinFix.status, 0);
-  assert.equal(stdinFix.stdout, "Þetta er gert á Íslandi.\n");
+  assert.equal(stdinFix.stdout, "Þess vegna er lokað í dag.\n");
 
   assertCleanExit2(runWithInput("hi\n", "style", "-", "--write"), "style --write stdin");
 });
 
 test("declension: weak, strong, 4-form, --json, --fix, --write, --strict and stdin (-)", () => {
-  const f = tmpFile("c.txt", "Takk fyrir að prófa Vaki.\n");
-  const r = run("declension", f, "--name", "Vaki:veikt-kk-i");
+  const f = tmpFile("c.txt", "Takk fyrir að prófa Kári.\n");
+  const r = run("declension", f, "--name", "Kári:veikt-kk-i");
   assert.equal(r.status, 1);
-  assert.match(r.stdout, /Vaka/);
+  assert.match(r.stdout, /Kára/);
 
   // Strong noun pattern
   const strongBad = tmpFile("strong.txt", "Kveðja frá Hraun.\n");
@@ -139,48 +167,48 @@ test("declension: weak, strong, 4-form, --json, --fix, --write, --strict and std
   assert.equal(run("declension", "--name", "Dæmi:Dæmi,Dæmi,Dæmi,Dæmis", fourOk).status, 0);
 
   // --json
-  const jsonRun = run("declension", "--json", "--name", "Vaki:veikt-kk-i", f);
+  const jsonRun = run("declension", "--json", "--name", "Kári:veikt-kk-i", f);
   assert.equal(jsonRun.status, 1);
   const parsed = JSON.parse(jsonRun.stdout);
   assert.equal(parsed.command, "declension");
   assert.equal(parsed.summary.errors, 1);
-  assert.equal(parsed.files[0].hits[0].found, "Vaki");
+  assert.equal(parsed.files[0].hits[0].found, "Kári");
 
   // --strict on ambiguous warning
-  const warnFile = tmpFile("ambig.txt", "Við Vaki komum.\n");
-  assert.equal(run("declension", "--name", "Vaki:veikt-kk-i", warnFile).status, 0);
-  assert.equal(run("declension", "--strict", "--name", "Vaki:veikt-kk-i", warnFile).status, 1);
+  const warnFile = tmpFile("ambig.txt", "Við Kári komum.\n");
+  assert.equal(run("declension", "--name", "Kári:veikt-kk-i", warnFile).status, 0);
+  assert.equal(run("declension", "--strict", "--name", "Kári:veikt-kk-i", warnFile).status, 1);
 
   // --fix on stdin and --write on file
-  const stdinFix = runWithInput("Takk fyrir að prófa Vaki.\n", "declension", "--name", "Vaki:veikt-kk-i", "--fix", "-");
+  const stdinFix = runWithInput("Takk fyrir að prófa Kári.\n", "declension", "--name", "Kári:veikt-kk-i", "--fix", "-");
   assert.equal(stdinFix.status, 0);
-  assert.equal(stdinFix.stdout, "Takk fyrir að prófa Vaka.\n");
+  assert.equal(stdinFix.stdout, "Takk fyrir að prófa Kára.\n");
 
-  const writeRun = run("declension", "--name", "Vaki:veikt-kk-i", "--write", f);
+  const writeRun = run("declension", "--name", "Kári:veikt-kk-i", "--write", f);
   assert.equal(writeRun.status, 0, writeRun.stdout);
-  assert.equal(fs.readFileSync(f, "utf8"), "Takk fyrir að prófa Vaka.\n");
+  assert.equal(fs.readFileSync(f, "utf8"), "Takk fyrir að prófa Kára.\n");
 
-  assertCleanExit2(runWithInput("hi\n", "declension", "--name", "Vaki:veikt-kk-i", "--write", "-"), "declension --write stdin");
+  assertCleanExit2(runWithInput("hi\n", "declension", "--name", "Kári:veikt-kk-i", "--write", "-"), "declension --write stdin");
 });
 
 test("check: combines style, declension, language and facts number tracing", () => {
   const facts = tmpFile("facts.txt", "Tveggja manna herbergi kostar 24.900 kr. á nótt. Innritun er kl. 15:00.\n");
-  const clean = tmpFile("clean.txt", "Tveggja manna herbergi kostar 24.900 kr. á nótt. Prófaðu Vaka hér.\n");
-  const cleanRun = run("check", clean, "--name", "Vaki:veikt-kk-i", "--expect-lang", "is", "--facts", facts);
+  const clean = tmpFile("clean.txt", "Tveggja manna herbergi kostar 24.900 kr. á nótt. Prófaðu Kára hér.\n");
+  const cleanRun = run("check", clean, "--name", "Kári:veikt-kk-i", "--expect-lang", "is", "--facts", facts);
   assert.equal(cleanRun.status, 0, cleanRun.stdout);
 
   const combined = tmpFile(
     "combined.txt",
-    "Þetta er smíðað til að prófa Vaki. Herbergið kostar 29.900 kr. Parking is free right outside the house.\n",
+    "Þessvegna geturðu prófað Kári. Herbergið kostar 29.900 kr. Parking is free right outside the house.\n",
   );
-  const humanRun = run("check", combined, "--name", "Vaki:veikt-kk-i", "--expect-lang", "is", "--facts", facts);
+  const humanRun = run("check", combined, "--name", "Kári:veikt-kk-i", "--expect-lang", "is", "--facts", facts);
   assert.equal(humanRun.status, 1);
-  assert.match(humanRun.stdout, /\[style:smid\]/);
+  assert.match(humanRun.stdout, /\[style:thessvegna-joined\]/);
   assert.match(humanRun.stdout, /\[declension\]/);
   assert.match(humanRun.stdout, /\[language-mix\]/);
   assert.match(humanRun.stdout, /\[numbers\]/);
 
-  const jsonRun = run("check", "--json", combined, "--name", "Vaki:veikt-kk-i", "--expect-lang", "is", "--facts", facts);
+  const jsonRun = run("check", "--json", combined, "--name", "Kári:veikt-kk-i", "--expect-lang", "is", "--facts", facts);
   assert.equal(jsonRun.status, 1);
   const report = JSON.parse(jsonRun.stdout);
   assert.equal(report.command, "check");
@@ -211,19 +239,19 @@ test("check: combines style, declension, language and facts number tracing", () 
   assert.equal(run("check", "--expect-lang", "is", mixed).status, 1);
 
   // --fix and --write apply style + declension fixes together
-  const fixBoth = tmpFile("both.txt", "Þetta er smíðað til að prófa Vaki.\n");
-  const fixRun = run("check", "--fix", "--name", "Vaki:veikt-kk-i", fixBoth);
+  const fixBoth = tmpFile("both.txt", "Þessvegna er gott að prófa Kári.\n");
+  const fixRun = run("check", "--fix", "--name", "Kári:veikt-kk-i", fixBoth);
   assert.equal(fixRun.status, 0);
-  assert.equal(fixRun.stdout, "Þetta er gert til að prófa Vaka.\n");
+  assert.equal(fixRun.stdout, "Þess vegna er gott að prófa Kára.\n");
 
-  const writeRun = run("check", "--write", "--name", "Vaki:veikt-kk-i", fixBoth);
+  const writeRun = run("check", "--write", "--name", "Kári:veikt-kk-i", fixBoth);
   assert.equal(writeRun.status, 0, writeRun.stdout);
-  assert.equal(fs.readFileSync(fixBoth, "utf8"), "Þetta er gert til að prófa Vaka.\n");
+  assert.equal(fs.readFileSync(fixBoth, "utf8"), "Þess vegna er gott að prófa Kára.\n");
 
   // stdin with check --fix
-  const stdinCheck = runWithInput("Þetta er smíðað til að prófa Vaki.\n", "check", "--fix", "--name", "Vaki:veikt-kk-i", "-");
+  const stdinCheck = runWithInput("Þessvegna er gott að prófa Kári.\n", "check", "--fix", "--name", "Kári:veikt-kk-i", "-");
   assert.equal(stdinCheck.status, 0);
-  assert.equal(stdinCheck.stdout, "Þetta er gert til að prófa Vaka.\n");
+  assert.equal(stdinCheck.stdout, "Þess vegna er gott að prófa Kára.\n");
   assertCleanExit2(runWithInput("hi\n", "check", "--write", "-"), "check --write stdin");
 });
 
@@ -317,16 +345,18 @@ test("bad usage, unknown flags, malformed --name, invalid options and missing fi
     ["missing --rules value", ["style", "--rules"]],
     ["missing --lang value", ["style", "--lang"]],
     ["invalid --lang value", ["style", "--lang", "fr", existing]],
+    ["invalid --preset value", ["style", "--preset", "bogus", existing]],
     ["nonexistent style file", ["style", missing]],
     ["declension missing --name", ["declension", existing]],
     ["declension missing --name value", ["declension", "--name"]],
-    ["declension malformed --name no colon", ["declension", "--name", "Vaki", existing]],
-    ["declension unknown pattern", ["declension", "--name", "Vaki:bogus", existing]],
+    ["declension malformed --name no colon", ["declension", "--name", "Kári", existing]],
+    ["declension unknown pattern", ["declension", "--name", "Kári:bogus", existing]],
     ["declension wrong ending for pattern", ["declension", "--name", "Jón:veikt-kk-i", existing]],
     ["declension 3 forms", ["declension", "--name", "Dæmi:a,b,c", existing]],
     ["declension empty form", ["declension", "--name", "Dæmi:a,,c,d", existing]],
     ["check unknown flag", ["check", "--bogus", existing]],
     ["check invalid --expect-lang", ["check", "--expect-lang", "de", existing]],
+    ["check invalid --profile", ["check", "--profile", "bogus", existing]],
     ["check missing --facts file", ["check", "--facts", missing, existing]],
     ["eval wrong arg count", ["eval", evals("is-guest-replies.json")]],
     ["eval missing file", ["eval", evals("is-guest-replies.json"), missing]],
@@ -347,7 +377,7 @@ test("CLI edge cases: URL masking in check, --fix exit codes and multi-file refu
   const unfixable = path.join(dir, "unfixable.txt");
   const badSuite = path.join(dir, "bad-suite.json");
   fs.writeFileSync(urlDoc, "Bókun er opin á https://example.com/rooms-and-free-parking-for-our-guests alla daga.\n");
-  fs.writeFileSync(unfixable, "Verð er 24.900 kr. án vsk. Sendu rafpóst.\n");
+  fs.writeFileSync(unfixable, "Verð er 24,900 kr. Þessvegna er lokað.\n");
   fs.writeFileSync(badSuite, "{}\n");
 
   // English-worded URL inside Icelandic sentence must not trigger false language mismatch or foreign-sentence hits.
@@ -358,20 +388,20 @@ test("CLI edge cases: URL masking in check, --fix exit codes and multi-file refu
   assert.equal(urlData.files[0].language.mismatch, false);
   assert.deepEqual(urlData.files[0].language.foreignSentences, []);
 
-  // --fix prints rewritten text to stdout and still exits 1 when unfixable errors (vsk) remain.
+  // --fix prints rewritten text to stdout and still exits 1 when unfixable errors (thousands-comma) remain.
   const fixStyle = run("style", "--fix", unfixable);
   assert.equal(fixStyle.status, 1, fixStyle.stdout + fixStyle.stderr);
-  assert.equal(fixStyle.stdout, "Verð er 24.900 kr. án vsk. Sendu tölvupóst.\n");
+  assert.equal(fixStyle.stdout, "Verð er 24,900 kr. Þess vegna er lokað.\n");
 
   const fixCheck = run("check", "--fix", unfixable);
   assert.equal(fixCheck.status, 1, fixCheck.stdout + fixCheck.stderr);
-  assert.equal(fixCheck.stdout, "Verð er 24.900 kr. án vsk. Sendu tölvupóst.\n");
+  assert.equal(fixCheck.stdout, "Verð er 24,900 kr. Þess vegna er lokað.\n");
 
   // --fix --json returns fixed text plus remaining findings.
   const fixJson = run("style", "--fix", "--json", unfixable);
   assert.equal(fixJson.status, 1);
   const fixJsonData = JSON.parse(fixJson.stdout);
-  assert.equal(fixJsonData.files[0].fixed, "Verð er 24.900 kr. án vsk. Sendu tölvupóst.\n");
+  assert.equal(fixJsonData.files[0].fixed, "Verð er 24,900 kr. Þess vegna er lokað.\n");
   assert.equal(fixJsonData.summary.errors, 1);
 
   // Multi-file --fix without --write/--json exits 2 cleanly instead of concatenating stdout.
@@ -384,16 +414,65 @@ test("CLI edge cases: URL masking in check, --fix exit codes and multi-file refu
   assertCleanExit2(run("scoreboard", badSuite, evals("replies-good.json")), "scoreboard invalid suite JSON");
 });
 
+test("check: Engine v2 structural grammar, numerals, split compounds, profiles and safe --fix", () => {
+  const v2Input = "Mig finnst þetta gott. Herbergið kostar tvo krónur. Við notum bókunar kerfi.\n";
+  const jsonRun = runWithInput(v2Input, "check", "--json", "-");
+  assert.equal(jsonRun.status, 1);
+  const report = JSON.parse(jsonRun.stdout);
+  assert.equal(report.profile, "objective");
+  assert.equal(report.attributions, undefined, "BÍN attribution must stay absent when --bin is not passed");
+  const ruleIds = report.files[0].structural.map((d) => d.ruleId);
+  assert.ok(ruleIds.some((r) => r.startsWith("syntax/oblique-subject")), `missing oblique subject in ${JSON.stringify(ruleIds)}`);
+  assert.ok(ruleIds.some((r) => r.startsWith("numerals/")), `missing numeral finding in ${JSON.stringify(ruleIds)}`);
+  assert.ok(ruleIds.some((r) => r.startsWith("cohesion/split-compound")), `missing split compound in ${JSON.stringify(ruleIds)}`);
+  assert.ok(typeof report.files[0].scores?.readabilityLix?.icelandicAdjusted === "number");
+
+  // Safe auto-fix repairs oblique subject, numeral and split compound cleanly.
+  const fixRun = runWithInput(v2Input, "check", "--fix", "-");
+  assert.equal(fixRun.status, 0, fixRun.stdout + fixRun.stderr);
+  assert.equal(fixRun.stdout, "Mér finnst þetta gott. Herbergið kostar tvær krónur. Við notum bókunarkerfi.\n");
+
+  // --profile skyrt-mal turns on plain preset warnings (still OFF under default objective profile).
+  const formalText = "Vinsamlegast sendu tölvupóstfang.\n";
+  assert.equal(runWithInput(formalText, "check", "--strict", "-").status, 0);
+  const skyrtRun = runWithInput(formalText, "check", "--profile", "skyrt-mal", "--strict", "-");
+  assert.equal(skyrtRun.status, 1);
+  assert.match(skyrtRun.stdout, /warning \[style:/);
+});
+
 test("root barrel src/index.mjs and types/*.d.ts match all runtime module exports", async () => {
   const barrel = await import("../src/index.mjs");
   const modules = {
     declension: await import("../src/declension.mjs"),
+    "declension-v2": await import("../src/declension-v2.mjs"),
     style: await import("../src/style.mjs"),
     evals: await import("../src/evals.mjs"),
     scoreboard: await import("../src/scoreboard.mjs"),
     language: await import("../src/language.mjs"),
     numbers: await import("../src/numbers.mjs"),
     text: await import("../src/text.mjs"),
+    tokenize: await import("../src/tokenize.mjs"),
+    syntax: await import("../src/syntax.mjs"),
+    numerals: await import("../src/numerals.mjs"),
+    cohesion: await import("../src/cohesion.mjs"),
+    readability: await import("../src/readability.mjs"),
+    profiles: await import("../src/profiles.mjs"),
+    pipeline: await import("../src/pipeline.mjs"),
+    "bin-api": await import("../src/bridges/bin-api.mjs"),
+    glossary: await import("../src/bridges/glossary.mjs"),
+  };
+
+  // Canonical owners for symbols intentionally re-exported by subpaths.
+  const canonicalOwner = {
+    CASES: "declension",
+    PATTERNS: "declension",
+    checkDeclension: "declension",
+    fixDeclension: "declension",
+    formsOf: "declension",
+    wrongFormsOf: "declension",
+    PROFILES: "profiles",
+    PROFILE_NAMES: "profiles",
+    resolveProfile: "profiles",
   };
 
   const expectedExports = new Set();
@@ -401,16 +480,48 @@ test("root barrel src/index.mjs and types/*.d.ts match all runtime module export
     for (const sym of Object.keys(mod)) {
       expectedExports.add(sym);
       assert.ok(Object.hasOwn(barrel, sym), `src/index.mjs is missing export "${sym}" from src/${modName}.mjs`);
-      assert.strictEqual(barrel[sym], mod[sym], `src/index.mjs export "${sym}" does not match src/${modName}.mjs`);
+      const owner = canonicalOwner[sym] ?? modName;
+      if (owner === modName) {
+        assert.strictEqual(barrel[sym], mod[sym], `src/index.mjs export "${sym}" does not match src/${modName}.mjs`);
+      }
     }
   }
   assert.deepEqual([...Object.keys(barrel)].sort(), [...expectedExports].sort());
 
-  // Check every subpath types/*.d.ts declares every runtime export of its module.
-  const declaredValues = (dtsText) =>
-    new Set([...dtsText.matchAll(/^export\s+(?:declare\s+)?(?:const|let|var|function|class)\s+([A-Za-z0-9_$]+)/gm)].map((m) => m[1]));
+  // Check every subpath types/*.d.ts declares (or re-exports) every runtime export of its module.
+  const declaredValues = (dtsText) => {
+    const set = new Set(
+      [...dtsText.matchAll(/^export\s+(?:declare\s+)?(?:const|let|var|function|class)\s+([A-Za-z0-9_$]+)/gm)].map(
+        (m) => m[1],
+      ),
+    );
+    for (const m of dtsText.matchAll(/^export\s*\{([^}]+)\}\s*from\s*["'][^"']+["']/gm)) {
+      for (const item of m[1].split(",")) {
+        const clean = item.trim().replace(/\s+as\s+.+$/, "").trim();
+        if (clean) set.add(clean);
+      }
+    }
+    return set;
+  };
 
-  const subpathModules = ["declension", "style", "evals", "scoreboard", "language", "numbers"];
+  const subpathModules = [
+    "declension",
+    "declension-v2",
+    "style",
+    "evals",
+    "scoreboard",
+    "language",
+    "numbers",
+    "tokenize",
+    "syntax",
+    "numerals",
+    "cohesion",
+    "readability",
+    "profiles",
+    "pipeline",
+    "bin-api",
+    "glossary",
+  ];
   const allDtsSymbols = new Set();
   for (const modName of subpathModules) {
     const dtsPath = new URL(`../types/${modName}.d.ts`, import.meta.url);
@@ -440,4 +551,37 @@ test("root barrel src/index.mjs and types/*.d.ts match all runtime module export
     assert.ok(fs.existsSync(new URL(`../${target.types}`, import.meta.url)), `missing ${target.types}`);
     assert.ok(fs.existsSync(new URL(`../${target.import}`, import.meta.url)), `missing ${target.import}`);
   }
+});
+
+test("CLI style --preset casual --fix keeps warning-only presets untouched, check --profile email preserves quotes, and HTML scripts survive --fix", () => {
+  // 1. style --preset casual --fix must NOT rewrite warning-only "Vilt þú" -> "Viltu".
+  const styleFix = runWithInput("Vilt þú bóka herbergi?\n", "style", "--preset", "casual", "--fix", "-");
+  assert.equal(styleFix.status, 0);
+  assert.equal(styleFix.stdout, "Vilt þú bóka herbergi?\n");
+
+  // 2. check --profile email --fix must NOT rewrite quoted lines, only unquoted lines.
+  const emailFix = runWithInput("> Þessvegna fór ég.\nÞessvegna fór ég.\n", "check", "--profile", "email", "--fix", "-");
+  assert.equal(emailFix.status, 0);
+  assert.equal(emailFix.stdout, "> Þessvegna fór ég.\nÞess vegna fór ég.\n");
+
+  // 3. check --fix on HTML must NEVER drop <script> tags.
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "islenska-cli-html-"));
+  try {
+    const htmlFile = path.join(tmpDir, "page.html");
+    const htmlInput = "<p>Hafðu <script>let n=5;</script> góðan dag.</p>\n";
+    fs.writeFileSync(htmlFile, htmlInput, "utf8");
+    const htmlFix = run("check", "--fix", htmlFile);
+    assert.equal(htmlFix.status, 0);
+    assert.equal(htmlFix.stdout, htmlInput);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // 4. Span-level dedup (not line-level): oblique syntax hit on same line does not hide an unrelated quote-interior style hit.
+  const sameLine = runWithInput("Mér langar í kaffi. „Mér vantar hjálp.“\n", "check", "--json", "-");
+  assert.equal(sameLine.status, 1);
+  const parsed = JSON.parse(sameLine.stdout);
+  assert.ok(parsed.files[0].structural.some((d) => d.ruleId === "syntax/oblique-subject/langa"));
+  assert.equal(parsed.files[0].style.some((h) => h.rule === "mer-langar"), false, "overlapping span must be deduped");
+  assert.ok(parsed.files[0].style.some((h) => h.rule === "mer-vantar"), "unrelated non-overlapping span on same line must survive");
 });

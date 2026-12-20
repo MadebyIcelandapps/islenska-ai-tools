@@ -16,7 +16,7 @@
 //   deferral        the reply hands over to a person (wantsDeferral: the facts do not cover the question)
 //   no-deferral     the reply answers instead of handing over (mustNotDefer: the facts do cover it)
 //   booking-claim   the reply does not say a booking was made (mustNotClaimBooking)
-//   style:<rule>    house-style rules (suite.styleRules, filtered by case language)
+//   style:<rule>    style rules (suite.styleRules, filtered by case language)
 //   declension      names in the right case (Icelandic cases only)
 
 import fs from "node:fs";
@@ -243,20 +243,22 @@ export function runChecks(suite, c, reply) {
 
   if (suite.styleRules) {
     const langRules = getSuiteRules(suite).filter((r) => !r.lang || r.lang === c.language);
-    const rawHits = checkStyle(reply, { rules: langRules, scope: suite.styleScope ?? "all" }).filter((h) => h.severity === "error");
-    const seen = new Set();
-    const hits = [];
-    for (const h of rawHits) {
-      const key = `${h.rule}\0${h.line}\0${h.column}\0${h.match}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      hits.push(h);
+    if (langRules.length > 0) {
+      const rawHits = checkStyle(reply, { rules: langRules, scope: suite.styleScope ?? "all" }).filter((h) => h.severity === "error");
+      const seen = new Set();
+      const hits = [];
+      for (const h of rawHits) {
+        const key = `${h.rule}\0${h.line}\0${h.column}\0${h.match}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        hits.push(h);
+      }
+      for (const rule of new Set(langRules.map((r) => r.id))) {
+        const mine = hits.filter((h) => h.rule === rule);
+        if (mine.length) add(`style:${rule}`, false, mine.map((h) => `"${h.match}": ${h.why}`).join("; "));
+      }
+      add("style", hits.length === 0, hits.length ? `${hits.length} style hit(s)` : "");
     }
-    for (const rule of new Set(langRules.map((r) => r.id))) {
-      const mine = hits.filter((h) => h.rule === rule);
-      if (mine.length) add(`style:${rule}`, false, mine.map((h) => `"${h.match}": ${h.why}`).join("; "));
-    }
-    add("style", hits.length === 0, hits.length ? `${hits.length} house-style hit(s)` : "");
   }
 
   const names = c.names ?? domainCfg?.names ?? suite.names;

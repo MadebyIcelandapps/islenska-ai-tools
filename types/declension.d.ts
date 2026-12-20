@@ -30,6 +30,7 @@ export interface NameSpec {
   forms?: CaseForms;
   wrongForms?: readonly string[];
   anyCase?: boolean;
+  invariant?: boolean;
 }
 
 export interface Governor {
@@ -46,6 +47,7 @@ export interface DeclensionOptions {
   governors?: readonly Governor[];
   modifiers?: readonly string[];
   fileName?: string;
+  maskedText?: string;
 }
 
 export interface DeclensionHit {

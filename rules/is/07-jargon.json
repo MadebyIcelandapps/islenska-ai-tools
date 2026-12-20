@@ -1,5 +1,5 @@
 {
- "_comment": "English business words inside Icelandic copy, where Icelanders use an Icelandic word. Format: see README. basis: native = recent Icelandic text backs the rule (counts in rules/evidence.json); house = the product owner's decision; grammar = standard spelling and grammar.",
+ "_comment": "Raw English business words inside Icelandic sentences, where Icelanders use an Icelandic word. Format: see README.",
  "group": "jargon",
  "rules": [
   {
@@ -304,11 +304,11 @@
   {
    "id": "en-free-trial",
    "group": "jargon",
-   "why": "'free trial' is an English word in an Icelandic sentence. Icelanders say 'frítt í 14 daga'.",
+   "why": "'free trial' is an English word in an Icelandic sentence. Icelanders say 'ókeypis prufutími' or 'frí prufa'.",
    "pattern": "{LB}free\\s+trial{RB}",
    "scope": "product",
    "severity": "warning",
-   "suggest": "frítt í 14 daga",
+   "suggest": "ókeypis prufutími, frí prufa",
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -320,7 +320,55 @@
      "Byrjaðu free trial í dag."
     ],
     "good": [
-     "Prófaðu frítt í 14 daga."
+     "Prófaðu frítt í 14 daga.",
+     "Við erum með 7 daga ókeypis prufutíma."
+    ]
+   }
+  },
+  {
+   "id": "domain",
+   "group": "jargon",
+   "why": "Say 'lén', the word every Icelander knows, not 'domain'.",
+   "pattern": "{LB}domains?{RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "lén",
+   "basis": "native",
+   "origin": "owner",
+   "evidence": {
+    "flagged": "[word=\"domain.*\" %c]",
+    "natural": "[lemma=\"lén\"]"
+   },
+   "examples": {
+    "bad": [
+     "Við kaupum domain fyrir þig."
+    ],
+    "good": [
+     "Við kaupum lén fyrir þig.",
+     "Domaine de la Romanée-Conti er franskt vín."
+    ]
+   }
+  },
+  {
+   "id": "vendor",
+   "group": "jargon",
+   "why": "'Vendor' is an English word in an Icelandic sentence. Say 'söluaðili' or 'birgir'.",
+   "pattern": "{LB}vendors?{RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "söluaðili, birgir",
+   "basis": "native",
+   "origin": "owner",
+   "evidence": {
+    "flagged": "[word=\"vendor.*\" %c]",
+    "natural": "[lemma=\"birgir\"]"
+   },
+   "examples": {
+    "bad": [
+     "Þetta er fyrir einn vendor."
+    ],
+    "good": [
+     "Þetta er fyrir einn söluaðila."
     ]
    }
   }

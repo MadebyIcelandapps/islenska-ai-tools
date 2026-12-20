@@ -96,7 +96,7 @@ const PERSONAL = [
 ];
 // Web addresses must point to a known public source or our own public site. Anything else could be a client system.
 // The commit attribution address noreply@anthropic.com is a public no-reply address and is allowed.
-const OK_HOSTS = /^(?:vaki\.chat|example\.(?:com|org|net)|github\.com|raw\.githubusercontent\.com|huggingface\.co|bin\.arnastofnun\.is|igc\.arnastofnun\.is|malheildir\.arnastofnun\.is(?::1234)?|almannaromur\.is|stadagervigreindar\.is|repository\.clarin\.is|clarin\.is|creativecommons\.org|opensource\.org|mideind\.is|greynir\.is|spdx\.org)$/i;
+const OK_HOSTS = /^(?:vaki\.chat|(?:[a-z0-9-]+\.)*example(?:\.(?:com|org|net))?|github\.com|raw\.githubusercontent\.com|huggingface\.co|bin\.arnastofnun\.is|igc\.arnastofnun\.is|malheildir\.arnastofnun\.is(?::1234)?|malfar\.arnastofnun\.is|almannaromur\.is|stadagervigreindar\.is|repository\.clarin\.is|clarin\.is|creativecommons\.org|opensource\.org|mideind\.is|greynir\.is|api\.malstadur\.is|island\.is|spdx\.org)$/i;
 
 const EXTRA = extraText !== null
   ? extraText

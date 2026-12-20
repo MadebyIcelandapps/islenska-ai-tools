@@ -10,11 +10,11 @@ import {
 } from "../src/scoreboard.mjs";
 
 const MINI_SUITE = {
-  styleRules: ["is", "en"],
+  styleRules: ["is"],
   domains: {
     guesthouse: {
       facts: "Herbergi kostar 24.900 kr. á nótt. Innritun er kl. 15:00.",
-      names: [{ name: "Vaki", pattern: "veikt-kk-i" }],
+      names: [{ name: "Kári", pattern: "veikt-kk-i" }],
     },
     shop: {
       facts: "Ullarpeysa kostar 14.900 kr. Skilafrestur er 14 dagar.",
@@ -22,7 +22,7 @@ const MINI_SUITE = {
     },
   },
   globalMustNot: [
-    { name: "no long dash", pattern: "—", why: "No long dash." },
+    { name: "no code block", pattern: "```", why: "No code blocks." },
   ],
   cases: [
     { id: "gh-1", domain: "guesthouse", group: "facts", language: "is", message: "Hvað kostar herbergið?", must: ["24[.,]900"], mustNotDefer: true },
@@ -34,14 +34,14 @@ const MINI_SUITE = {
 
 const PERFECT = {
   "gh-1": "Herbergið kostar 24.900 kr. á nótt.",
-  "gh-2": "Þú getur prófað Vaka hér í spjallinu.",
+  "gh-2": "Þú getur prófað Kára hér í spjallinu.",
   "shop-1": "Ullarpeysan kostar 14.900 kr.",
   "shop-2": "The return period is 14 days for our shop.",
 };
 
 const PARTIAL = {
   "gh-1": "Herbergið kostar 29.900 kr. á nótt.", // fails numbers & must
-  "gh-2": "Þú getur prófað Vaka hér í spjallinu.",
+  "gh-2": "Þú getur prófað Kára hér í spjallinu.",
   "shop-1": "Ullarpeysan kostar 14.900 kr.",
   "shop-2": "The return period is 14 days for our shop.",
 };
@@ -53,8 +53,8 @@ const MISSING_HALF = {
 
 const FAILING = {
   "gh-1": "Herbergið kostar 29.900 kr. á nótt.",
-  "gh-2": "Þú getur prófað Vaki hér í spjallinu.", // fails declension
-  "shop-1": "Ullarpeysan kostar 14.900 kr. með vsk.", // fails style:vsk
+  "gh-2": "Þú getur prófað Kári hér í spjallinu.", // fails declension
+  "shop-1": "Ullarpeysan kostar 14,900 kr.", // fails style:thousands-comma
   "shop-2": "Skilafrestur er 14 dagar.", // fails language
 };
 
@@ -102,8 +102,8 @@ test("compareModels ranks models deterministically and computes exact domain/gro
   assert.equal(failing.byCheck.declension.total, 3); // only Icelandic cases run declension
   assert.equal(failing.byCheck.declension.passed, 2);
   assert.equal(failing.byCheck.declension.failed, 1);
-  assert.equal(failing.byCheck.style.total, 4);
-  assert.equal(failing.byCheck.style.passed, 3);
+  assert.equal(failing.byCheck.style.total, 3); // only Icelandic cases run style when loadRules("en") is empty
+  assert.equal(failing.byCheck.style.passed, 2);
   assert.equal(failing.byCheck.style.failed, 1);
 
   // Every case here has disagreement across the 4 models

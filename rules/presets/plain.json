@@ -1,6 +1,6 @@
 {
- "_comment": "Overformal, official or old-fashioned words. Modern everyday Icelandic says it more simply. Format: see README. basis: native = recent Icelandic text backs the rule (counts in rules/evidence.json); house = the product owner's decision; grammar = standard spelling and grammar.",
- "group": "stiff",
+ "_comment": "Opt-in plain/everyday Icelandic preset (OFF by default, warning only). Flags formal officialese, stiff dictionary coinages and formal phrasing preferences.",
+ "preset": "plain",
  "rules": [
   {
    "id": "vinsamlegast",
@@ -23,7 +23,8 @@
     "good": [
      "Sendu okkur endilega línu ef eitthvað er."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "eigi-ad-sidur",
@@ -31,7 +32,7 @@
    "why": "'Eigi að síður' is old-fashioned. Say 'samt'.",
    "pattern": "{LB}eigi\\s+að\\s+síður{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "samt",
    "basis": "native",
    "origin": "ai",
@@ -46,7 +47,8 @@
     "good": [
      "Samt er gott að bóka."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "ella",
@@ -55,7 +57,7 @@
    "pattern": "(?<![\\p{L}\\p{N}_])ella(?![\\p{L}\\p{N}_])",
    "flags": "u",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "annars",
    "basis": "native",
    "origin": "ai",
@@ -70,19 +72,17 @@
     "good": [
      "Bókaðu í dag, annars fyllist ferðin."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "sokum",
    "group": "stiff",
    "why": "'Sökum' is formal. Say 'vegna'.",
-   "pattern": "{LB}sökum{RB}",
+   "pattern": "(?<![\\p{L}\\p{N}_])(?<!(?<![\\p{L}\\p{N}_])við\\s+)sökum(?![\\p{L}\\p{N}_])(?!\\s+(?:hann|hana|þig|mig|þá|þær|þau|okkur|ykkur)(?![\\p{L}\\p{N}_]))",
    "scope": "all",
    "severity": "warning",
    "suggest": "vegna",
-   "replace": {
-    "sökum": "vegna"
-   },
    "basis": "native",
    "origin": "ai",
    "evidence": {
@@ -94,9 +94,11 @@
      "Ferðinni er aflýst sökum veðurs."
     ],
     "good": [
-     "Ferðinni er aflýst vegna veðurs."
+     "Ferðinni er aflýst vegna veðurs.",
+     "Við sökum hann um þjófnað."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "ennfremur",
@@ -104,7 +106,7 @@
    "why": "'Ennfremur' is formal. Say 'líka' or 'auk þess'.",
    "pattern": "{LB}enn\\s?fremur{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "líka, auk þess",
    "basis": "native",
    "origin": "ai",
@@ -119,7 +121,8 @@
     "good": [
      "Morgunmatur er líka innifalinn."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "thar-af-leidandi",
@@ -145,7 +148,8 @@
     "good": [
      "Þess vegna er lokað."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "yður",
@@ -153,7 +157,7 @@
    "why": "'Yður' is the old polite 'you'. Say 'þér' or 'ykkur'.",
    "pattern": "{LB}yður{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "þér, ykkur",
    "basis": "native",
    "origin": "ai",
@@ -168,7 +172,8 @@
     "good": [
      "Takk fyrir."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "ver",
@@ -176,7 +181,7 @@
    "why": "'Vér' is the old 'we'. Say 'við'.",
    "pattern": "{LB}vér{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "við",
    "basis": "native",
    "origin": "ai",
@@ -191,7 +196,8 @@
     "good": [
      "Við bjóðum ykkur velkomin."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "virdingarfyllst",
@@ -199,7 +205,7 @@
    "why": "'Virðingarfyllst' is a formal letter ending. Say 'Kveðja' or 'Bestu kveðjur'.",
    "pattern": "{LB}virðingarfyllst{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "Kveðja, Bestu kveðjur",
    "basis": "native",
    "origin": "ai",
@@ -214,7 +220,8 @@
     "good": [
      "Bestu kveðjur, starfsfólkið."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "vinsemd-og-virdingu",
@@ -222,7 +229,7 @@
    "why": "'Með vinsemd og virðingu' is a formal letter ending. Say 'Kveðja'.",
    "pattern": "{LB}með\\s+vinsemd\\s+og\\s+virðingu{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "Kveðja",
    "basis": "native",
    "origin": "ai",
@@ -237,7 +244,8 @@
     "good": [
      "Kveðja, teymið."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "kaeri-vidskiptavinur",
@@ -260,7 +268,8 @@
     "good": [
      "Hæ, takk fyrir pöntunina."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "ofangreint",
@@ -268,7 +277,7 @@
    "why": "'Ofangreint', 'framangreint' and 'neðangreint' are report words. Say 'þetta' or 'hér að ofan'.",
    "pattern": "{LB}(?:ofan|fram|neðan)greind\\p{L}*|{LB}(?:ofan|fram|neðan)greint{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "þetta, hér að ofan",
    "basis": "native",
    "origin": "ai",
@@ -283,7 +292,8 @@
     "good": [
      "Sjá verðið hér að ofan."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "tedur",
@@ -291,7 +301,7 @@
    "why": "'Téður' is old-fashioned. Say 'þessi'.",
    "pattern": "{LB}téð(?:ur|ri|um|an|s|a|ar|ir)?{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "þessi",
    "basis": "native",
    "origin": "ai",
@@ -306,7 +316,8 @@
     "good": [
      "Þessi ferð er uppseld."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "thess-ma-geta",
@@ -329,7 +340,8 @@
     "good": [
      "Morgunmatur fylgir."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "skal",
@@ -337,7 +349,7 @@
    "why": "'Skal' is the language of terms and laws. In copy say 'þarf að' or 'á að'.",
    "pattern": "{LB}skal\\s+(?:greiða|berast|tilkynna|senda|vera|liggja|fylgja|afhenda){RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "þarf að, á að",
    "basis": "native",
    "origin": "ai",
@@ -352,7 +364,8 @@
     "good": [
      "Greiðslan þarf að berast fyrir komu."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "ber-ad",
@@ -360,7 +373,7 @@
    "why": "'Ber að' is officialese. Say 'þarf að'.",
    "pattern": "{LB}(?:ber|bar)\\s+(?:gestum\\s+|þér\\s+|viðskiptavinum\\s+)?að\\s+(?:greiða|mæta|tilkynna|hafa|skila){RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "þarf að",
    "basis": "native",
    "origin": "ai",
@@ -375,7 +388,8 @@
     "good": [
      "Mættu tímanlega."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "framkvaema",
@@ -383,7 +397,7 @@
    "why": "'Framkvæma bókun' is report language. Say 'bóka', 'greiða', 'breyta'.",
    "pattern": "{LB}framkvæm\\p{L}*\\s+(?:bókun|greiðslu|breytingu|pöntun|skráningu|leit|afbókun)\\p{L}*",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "bóka, greiða, breyta",
    "basis": "native",
    "origin": "ai",
@@ -398,7 +412,8 @@
     "good": [
      "Þú getur bókað hér."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "eftirleidis",
@@ -406,7 +421,7 @@
    "why": "'Eftirleiðis' is formal. Say 'héðan í frá' or 'framvegis'.",
    "pattern": "{LB}eftirleiðis{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "héðan í frá",
    "replace": {
     "eftirleiðis": "héðan í frá"
@@ -424,7 +439,8 @@
     "good": [
      "Héðan í frá er opið á sunnudögum."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "ad-loknu",
@@ -432,7 +448,7 @@
    "why": "'Að ferð lokinni' is formal. Say 'eftir ferðina'.",
    "pattern": "{LB}að\\s+\\p{L}+\\s+lok(?:inni|nu|num){RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "eftir ...",
    "basis": "native",
    "origin": "ours",
@@ -447,7 +463,8 @@
     "good": [
      "Við göngum með þér til baka eftir túrinn."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "se-conditional",
@@ -456,7 +473,7 @@
    "pattern": "(?<=(?:^|\\n)[ \\t]*|[.!?]\\s+)Sé\\s+(?:svarið|verðið|ferðin|plantan|moldin|opinber|þetta|það){RB}",
    "flags": "u",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "Ef ... er",
    "basis": "native",
    "origin": "ours",
@@ -472,7 +489,8 @@
     "good": [
      "Ef svarið er ekki í skránni lætur hann þig vita."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "eins-og-audid-er",
@@ -480,7 +498,7 @@
    "why": "'Eins fljótt og auðið er' is formal. Say 'eins fljótt og hægt er'.",
    "pattern": "{LB}og\\s+auðið\\s+er{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "eins fljótt og hægt er",
    "replace": {
     "og auðið er": "og hægt er"
@@ -498,7 +516,8 @@
     "good": [
      "Við svörum eins fljótt og hægt er."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "med-tilliti-til",
@@ -521,7 +540,8 @@
     "good": [
      "Verð miðað við árstíma."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "i-ljosi-thess",
@@ -544,7 +564,8 @@
     "good": [
      "Það er lokað af því að veðrið er slæmt."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "kunngjora",
@@ -552,7 +573,7 @@
    "why": "'Kunngjöra' is old-fashioned. Say 'tilkynna' or 'segja frá'.",
    "pattern": "{LB}kunngj(?:öra|örir|ört|örum|örðu|örði)\\p{L}*",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "tilkynna",
    "basis": "native",
    "origin": "ai",
@@ -567,7 +588,8 @@
     "good": [
      "Við kynnum nýja ferð."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "aeskja",
@@ -575,7 +597,7 @@
    "why": "'Æskja' is formal. Say 'óska eftir' or 'vilja'.",
    "pattern": "{LB}æsk(?:ja|ir|ið|um|ti|tu)(?:\\s+(?:þess|eftir))?{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "óska eftir",
    "basis": "native",
    "origin": "ai",
@@ -590,7 +612,8 @@
     "good": [
      "Viltu vita meira?"
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "aetid",
@@ -598,7 +621,7 @@
    "why": "'Ætíð' is old-fashioned. Say 'alltaf'.",
    "pattern": "{LB}ætíð{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "alltaf",
    "replace": {
     "ætíð": "alltaf"
@@ -616,7 +639,8 @@
     "good": [
      "Við erum alltaf við."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "hvarvetna",
@@ -624,7 +648,7 @@
    "why": "'Hvarvetna' is formal. Say 'alls staðar'.",
    "pattern": "{LB}hvarvetna{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "alls staðar",
    "replace": {
     "hvarvetna": "alls staðar"
@@ -642,7 +666,8 @@
     "good": [
      "Norðurljósin sjást víða."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "velvirdingar",
@@ -650,7 +675,7 @@
    "why": "'Biðjumst velvirðingar á óþægindunum' is a form-letter apology. Say 'Afsakaðu þetta' or say what went wrong.",
    "pattern": "{LB}velvirðingar{RB}|{LB}óþægindum\\s+sem\\s+þetta|{LB}á\\s+óþægindunum{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "Afsakaðu þetta",
    "basis": "native",
    "origin": "ai",
@@ -665,7 +690,8 @@
     "good": [
      "Afsakaðu þetta, við lögum það."
     ]
-   }
+   },
+   "preset": "plain"
   },
   {
    "id": "snudu-ther-til",
@@ -673,7 +699,7 @@
    "why": "'Snúðu þér til' is formal. Say 'hafðu samband við'.",
    "pattern": "{LB}snú(?:ðu|ið)\\s+(?:þér|ykkur)\\s+(?:beint\\s+)?til{RB}",
    "scope": "all",
-   "severity": "error",
+   "severity": "warning",
    "suggest": "hafðu samband við",
    "basis": "native",
    "origin": "ours",
@@ -688,7 +714,535 @@
     "good": [
      "Hafðu samband við móttökuna."
     ]
-   }
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "smaforrit",
+   "group": "coinage",
+   "why": "'Smáforrit' is the official word for an app; people say 'app'.",
+   "pattern": "{LB}smáforrit\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "app",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"smáforrit\"]",
+    "natural": "[lemma=\"app\"]"
+   },
+   "examples": {
+    "bad": [
+     "Sæktu smáforritið okkar."
+    ],
+    "good": [
+     "Sæktu appið okkar."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "vefsetur",
+   "group": "coinage",
+   "why": "'Vefsetur' is officialese for a website. Say 'vefur' or 'vefsíða'.",
+   "pattern": "{LB}vefset(?:ur|ri|urs|rið|rinu|ursins|rum){RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "vefur, vefsíða",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"vefsetur\"]",
+    "natural": "[lemma=\"vefsíða\"]"
+   },
+   "examples": {
+    "bad": [
+     "Á vefsetri okkar finnurðu verðin."
+    ],
+    "good": [
+     "Á vefnum okkar finnurðu verðin."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "veffang",
+   "group": "coinage",
+   "why": "'Veffang' is a dictionary word for a web address. Say 'slóð' or 'vefslóð'.",
+   "pattern": "{LB}veff(?:ang|angi|angið|anginu|angs|öng)\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "slóð, vefslóð",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"veffang\"]",
+    "natural": "[lemma=\"vefslóð\"]"
+   },
+   "examples": {
+    "bad": [
+     "Settu inn veffangið þitt."
+    ],
+    "good": [
+     "Settu inn slóðina á vefinn."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "tolvupostfang",
+   "group": "coinage",
+   "why": "'Tölvupóstfang' is long and stiff. Everyone says 'netfang'.",
+   "pattern": "{LB}tölvupóstf(?:ang|angi|angið|anginu|angs|öng)\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "netfang",
+   "replace": {
+    "tölvupóstfang": "netfang",
+    "tölvupóstfangi": "netfangi",
+    "tölvupóstfangið": "netfangið",
+    "tölvupóstfanginu": "netfanginu",
+    "tölvupóstfangs": "netfangs",
+    "tölvupóstfangsins": "netfangsins",
+    "tölvupóstföng": "netföng",
+    "tölvupóstföngin": "netföngin"
+   },
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"tölvupóstfang\"]",
+    "natural": "[lemma=\"netfang\"]"
+   },
+   "examples": {
+    "bad": [
+     "Skráðu tölvupóstfangið þitt."
+    ],
+    "good": [
+     "Skráðu netfangið þitt."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "rafpostur",
+   "group": "coinage",
+   "why": "'Rafpóstur' is an old coinage. Say 'tölvupóstur', or 'póstur'.",
+   "pattern": "{LB}rafpóst\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "tölvupóstur",
+   "replace": {
+    "rafpóstur": "tölvupóstur",
+    "rafpóst": "tölvupóst",
+    "rafpósti": "tölvupósti",
+    "rafpósts": "tölvupósts",
+    "rafpóstinn": "tölvupóstinn",
+    "rafpósturinn": "tölvupósturinn",
+    "rafpóstinum": "tölvupóstinum",
+    "rafpóstsins": "tölvupóstsins"
+   },
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"rafpóstur\"]",
+    "natural": "[lemma=\"tölvupóstur\"]"
+   },
+   "examples": {
+    "bad": [
+     "Sendu okkur rafpóst."
+    ],
+    "good": [
+     "Sendu okkur tölvupóst."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "veraldarvefur",
+   "group": "coinage",
+   "why": "'Veraldarvefurinn' sounds like the 1990s. Say 'netið'.",
+   "pattern": "{LB}veraldarvef\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "netið",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"veraldarvefur\"]",
+    "natural": "[word=\"á\" %c][word=\"netinu\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Finndu okkur á veraldarvefnum."
+    ],
+    "good": [
+     "Finndu okkur á netinu."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "smaskilabod",
+   "group": "coinage",
+   "why": "'Smáskilaboð' is the official word for a text message; people usually say 'SMS' or 'skilaboð'.",
+   "pattern": "{LB}smáskilaboð\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "SMS, skilaboð",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"smáskilaboð\"]",
+    "natural": "[word=\"sms\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Við sendum þér smáskilaboð."
+    ],
+    "good": [
+     "Við sendum þér SMS."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "adgangsord",
+   "group": "coinage",
+   "why": "'Aðgangsorð' is officialese. Everyone says 'lykilorð'.",
+   "pattern": "{LB}aðgangsorð\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "lykilorð",
+   "replace": {
+    "aðgangsorð": "lykilorð",
+    "aðgangsorði": "lykilorði",
+    "aðgangsorðið": "lykilorðið",
+    "aðgangsorðinu": "lykilorðinu",
+    "aðgangsorðs": "lykilorðs",
+    "aðgangsorðsins": "lykilorðsins"
+   },
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"aðgangsorð\"]",
+    "natural": "[lemma=\"lykilorð\"]"
+   },
+   "examples": {
+    "bad": [
+     "Sláðu inn aðgangsorðið þitt."
+    ],
+    "good": [
+     "Sláðu inn lykilorðið þitt."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "fesbok",
+   "group": "coinage",
+   "why": "'Fésbók' is a joke name. Say 'Facebook'.",
+   "pattern": "{LB}fésbók\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "Facebook",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"fésbók\"]",
+    "natural": "[word=\"facebook\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Fylgdu okkur á Fésbókinni."
+    ],
+    "good": [
+     "Fylgdu okkur á Facebook."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "tolvupostlisti",
+   "group": "coinage",
+   "why": "'Tölvupóstlisti' is long. Say 'póstlisti'.",
+   "pattern": "{LB}tölvupóstlist\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "póstlisti",
+   "replace": {
+    "tölvupóstlisti": "póstlisti",
+    "tölvupóstlista": "póstlista",
+    "tölvupóstlistinn": "póstlistinn",
+    "tölvupóstlistann": "póstlistann",
+    "tölvupóstlistanum": "póstlistanum",
+    "tölvupóstlistans": "póstlistans"
+   },
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"tölvupóstlisti\"]",
+    "natural": "[lemma=\"póstlisti\"]"
+   },
+   "examples": {
+    "bad": [
+     "Skráðu þig á tölvupóstlistann."
+    ],
+    "good": [
+     "Skráðu þig á póstlistann."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "preposed-possessive",
+   "group": "style-pref",
+   "why": "'Á þinni síðu' puts the possessive first, the English way. Icelandic says 'á síðunni þinni'; the first order is only for emphasis.",
+   "pattern": "{LB}(?:á|í|fyrir|frá|um|með|til)\\s+(?:þinni|þínum|þínu|þinnar|þíns)\\s+(?:síð|vef|fyrirtæk|rekstr|upplýsing|gögn|tungumál|þjónust)\\p{L}*",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "á síðunni þinni",
+   "basis": "native",
+   "origin": "ours",
+   "evidence": {
+    "flagged": "[word=\"á\" %c][word=\"þinni\" %c][word=\"síðu\" %c]",
+    "natural": "[word=\"á\" %c][word=\"síðunni\" %c][word=\"þinni\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Spjall á þinni síðu.",
+     "Hann svarar út frá þínum upplýsingum."
+    ],
+    "good": [
+     "Spjall á síðunni þinni.",
+     "Hann svarar eftir upplýsingunum þínum."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "i-gegnum-channel",
+   "group": "style-pref",
+   "why": "'Í gegnum formið' copies 'through/via'. Say 'í forminu', 'á vefnum', 'í tölvupósti'.",
+   "pattern": "{LB}í\\s+gegnum\\s+(?:formið|samskiptaformið|vefinn|síðuna|vefsíðuna|tölvupóst|appið|spjallið|símann){RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "í forminu, á vefnum, í tölvupósti",
+   "basis": "native",
+   "origin": "ours",
+   "evidence": {
+    "flagged": "[word=\"í\" %c][word=\"gegnum\" %c][word=\"tölvupóst\" %c]",
+    "natural": "[word=\"í\" %c][word=\"tölvupósti\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Sendu okkur línu í gegnum formið."
+    ],
+    "good": [
+     "Sendu okkur línu í forminu."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "how-sounds",
+   "group": "style-pref",
+   "why": "'Hvernig hljómar það?' copies 'how does that sound?'. Ask 'Hentar það?' or 'Er það í lagi?'.",
+   "pattern": "{LB}hvernig\\s+hljómar\\s+(?:það|þetta)(?=\\s*\\?)",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "Hentar það?",
+   "basis": "native",
+   "origin": "owner",
+   "evidence": {
+    "flagged": "[word=\"hvernig\" %c][word=\"hljómar\" %c][word=\"það\" %c]",
+    "natural": "[word=\"hentar\" %c][word=\"það\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Klukkan tíu á morgun, hvernig hljómar það?"
+    ],
+    "good": [
+     "Klukkan tíu á morgun, hentar það?",
+     "Hvernig hljómar þetta lag?"
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "worth-mentioning",
+   "group": "style-pref",
+   "why": "'Það er vert að nefna' is chat filler. Say the thing.",
+   "pattern": "{LB}(?:það\\s+er\\s+)?vert\\s+að\\s+(?:nefna|minnast\\s+á|taka\\s+fram){RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "say it directly",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[word=\"vert\" %c][word=\"að\" %c][word=\"nefna\" %c]",
+    "natural": "[word=\"þess\" %c][word=\"má\" %c][word=\"geta\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Það er vert að nefna að morgunmatur fylgir."
+    ],
+    "good": [
+     "Morgunmatur fylgir."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "heyra-fra",
+   "group": "style-pref",
+   "why": "'Heyra frá þér' copies 'hear from you'. In everyday Icelandic 'heyra í þér' sounds more natural.",
+   "pattern": "{LB}heyra\\s+frá\\s+(?:þér|ykkur){RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "heyra í þér",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[word=\"heyra\" %c][word=\"frá\" %c][word=\"þér\" %c]",
+    "natural": "[word=\"heyra\" %c][word=\"í\" %c][word=\"þér\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Við hlökkum til að heyra frá þér."
+    ],
+    "good": [
+     "Við hlökkum til að heyra í þér."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "vertu-viss",
+   "group": "style-pref",
+   "why": "'Vertu viss um að' copies 'make sure'. Say 'Passaðu að'.",
+   "pattern": "{LB}vertu\\s+viss\\s+um\\s+að{RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "Passaðu að",
+   "replace": {
+    "vertu viss um að": "passaðu að"
+   },
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[word=\"vertu\" %c][word=\"viss\" %c][word=\"um\" %c][word=\"að\" %c]",
+    "natural": "[word=\"passaðu\" %c][word=\"að\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Vertu viss um að taka hlý föt með."
+    ],
+    "good": [
+     "Passaðu að taka hlý föt með."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "gakktu-ur-skugga",
+   "group": "style-pref",
+   "why": "'Gakktu úr skugga um að' is formal. Say 'Passaðu að' or 'Athugaðu að'.",
+   "pattern": "{LB}gakk(?:tu|ið)\\s+úr\\s+skugga\\s+um{RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "Passaðu að",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[word=\"gakktu\" %c][word=\"úr\" %c][word=\"skugga\" %c]",
+    "natural": "[word=\"passaðu\" %c][word=\"að\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Gakktu úr skugga um að netfangið sé rétt."
+    ],
+    "good": [
+     "Athugaðu hvort netfangið sé rétt."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "hvar-get-eg-fundid",
+   "group": "style-pref",
+   "why": "'Hvar get ég fundið' copies 'where can I find'. Icelandic asks 'Hvar finn ég'.",
+   "pattern": "{LB}hvar\\s+(?:get|getur|getum)\\s+(?:ég|þú|við)\\s+fundið{RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "Hvar finn ég",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[word=\"hvar\" %c][word=\"get\" %c][word=\"ég\" %c][word=\"fundið\" %c]",
+    "natural": "[word=\"hvar\" %c][word=\"finn\" %c][word=\"ég\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Hvar get ég fundið verðskrána?"
+    ],
+    "good": [
+     "Hvar finn ég verðskrána?"
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "talk-to-us",
+   "group": "style-pref",
+   "why": "'Talaðu við okkur' is 'Talk to us' word for word. Icelandic sites say 'Hafðu samband'.",
+   "pattern": "{LB}talaðu\\s+við\\s+okkur(?!\\s+á\\s+(?:íslensku|ensku|dönsku|þýsku|frönsku|spænsku|norsku|sænsku)){RB}",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "Hafðu samband",
+   "basis": "native",
+   "origin": "owner",
+   "evidence": {
+    "flagged": "[word=\"talaðu\" %c][word=\"við\" %c][word=\"okkur\" %c]",
+    "natural": "[word=\"hafðu\" %c][word=\"samband\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Talaðu við okkur ef þú vilt vita meira."
+    ],
+    "good": [
+     "Hafðu samband ef þú vilt vita meira.",
+     "Talaðu við okkur á íslensku."
+    ]
+   },
+   "preset": "plain"
+  },
+  {
+   "id": "paste-limdu",
+   "group": "style-pref",
+   "why": "'Límdu inn' copies 'paste in' in screen instructions; everyday Icelandic often says 'settu inn'.",
+   "pattern": "{LB}lím(?:du|ið)\\s+inn(?=\\s+(?:texta|slóð|vefslóð|tengil|kóða|lykilorð|netfang|tölvupóst)\\p{L}*)",
+   "scope": "all",
+   "severity": "warning",
+   "suggest": "settu inn",
+   "basis": "native",
+   "origin": "owner",
+   "evidence": {
+    "flagged": "[word=\"límdu\" %c][word=\"inn\" %c]",
+    "natural": "[word=\"settu\" %c][word=\"inn\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Límdu inn textann hér.",
+     "Límið inn slóðina."
+    ],
+    "good": [
+     "Settu inn textann hér.",
+     "Límið er þornað.",
+     "Límdu myndina á blaðið.",
+     "Límdu inn myndina í albúmið."
+    ]
+   },
+   "preset": "plain"
   }
  ]
 }

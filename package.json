@@ -1,7 +1,7 @@
 {
   "name": "islenska-ai-tools",
-  "version": "0.1.0",
-  "description": "Icelandic checks for AI replies and product copy: name declension, house style, answer evals. No model calls, no dependencies.",
+  "version": "0.2.0",
+  "description": "Icelandic checks for AI replies and copy: Engine v2 structural grammar, name declension, natural Icelandic style, readability and evals. Zero dependencies.",
   "type": "module",
   "license": "MIT",
   "private": true,
@@ -14,6 +14,10 @@
     "./declension": {
       "types": "./types/declension.d.ts",
       "import": "./src/declension.mjs"
+    },
+    "./declension-v2": {
+      "types": "./types/declension-v2.d.ts",
+      "import": "./src/declension-v2.mjs"
     },
     "./style": {
       "types": "./types/style.d.ts",
@@ -34,6 +38,42 @@
     "./numbers": {
       "types": "./types/numbers.d.ts",
       "import": "./src/numbers.mjs"
+    },
+    "./tokenize": {
+      "types": "./types/tokenize.d.ts",
+      "import": "./src/tokenize.mjs"
+    },
+    "./syntax": {
+      "types": "./types/syntax.d.ts",
+      "import": "./src/syntax.mjs"
+    },
+    "./numerals": {
+      "types": "./types/numerals.d.ts",
+      "import": "./src/numerals.mjs"
+    },
+    "./cohesion": {
+      "types": "./types/cohesion.d.ts",
+      "import": "./src/cohesion.mjs"
+    },
+    "./readability": {
+      "types": "./types/readability.d.ts",
+      "import": "./src/readability.mjs"
+    },
+    "./profiles": {
+      "types": "./types/profiles.d.ts",
+      "import": "./src/profiles.mjs"
+    },
+    "./pipeline": {
+      "types": "./types/pipeline.d.ts",
+      "import": "./src/pipeline.mjs"
+    },
+    "./bridges/bin-api": {
+      "types": "./types/bin-api.d.ts",
+      "import": "./src/bridges/bin-api.mjs"
+    },
+    "./bridges/glossary": {
+      "types": "./types/glossary.d.ts",
+      "import": "./src/bridges/glossary.mjs"
     }
   },
   "files": ["src", "types", "rules", "evals", "bin", "web", "LICENSE", "LICENSE-DATA", "README.md", "RESEARCH.md"],

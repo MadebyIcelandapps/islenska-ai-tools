@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PATTERNS, checkDeclension, fixDeclension, formsOf } from "../src/declension.mjs";
-import { checkStyle, loadRules, rewriteStyle } from "../src/style.mjs";
+import { PRESETS, checkStyle, loadPreset, loadRules, rewriteStyle } from "../src/style.mjs";
 import { loadReplies, loadSuite, parseReplies, runSuite } from "../src/evals.mjs";
 import {
   compareModels,
@@ -15,7 +15,9 @@ import {
 } from "../src/scoreboard.mjs";
 import { detectLanguage, foreignSentences } from "../src/language.mjs";
 import { untracedNumbers } from "../src/numbers.mjs";
-import { lineCol, maskAddresses, visibleText } from "../src/text.mjs";
+import { lineAt, lineCol, maskAddresses, visibleText } from "../src/text.mjs";
+import { PROFILE_NAMES, analyze, analyzeWithBridges, createKnownWordChecker, defaultResources, resolveProfile } from "../src/pipeline.mjs";
+import { BIN_ATTRIBUTION, createBinApiAdapter } from "../src/bridges/bin-api.mjs";
 
 const PKG = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -39,7 +41,7 @@ const HELP = {
     "",
     "Commands:",
     "  check       Run style, declension, language and number checks together",
-    "  style       Check or rewrite Icelandic and English house-style rules",
+    "  style       Check or rewrite Icelandic style and AI-output rules",
     "  declension  Check or fix Icelandic name declension",
     "  eval        Score saved replies against an eval suite",
     "  scoreboard  Compare two or more model reply sets side by side",
@@ -53,7 +55,8 @@ const HELP = {
     "  islenska style <file...|-> [options]",
     "",
     "Options:",
-    "  --rules <is|en|file.json>   Rule set to load (repeatable; default: is and en)",
+    "  --rules <is|file.json>      Rule set to load (repeatable; default: is)",
+    "  --preset <plain|casual|no-hype>  Opt-in tone preset, warning-only (repeatable; OFF by default)",
     "  --product                   Include product-copy rules",
     "  --lang <auto|is|en|all>     Language filter (default: auto when default/multi rules, all for one --rules)",
     "  --json                      Machine-readable JSON output",
@@ -83,14 +86,17 @@ const HELP = {
     "  islenska check <file...|-> [options]",
     "",
     "Options:",
-    "  --rules <is|en|file.json>   Style rule set to load (repeatable; default: is and en)",
+    `  --profile <name>            Engine v2 profile (${PROFILE_NAMES.join("|")}; default: objective)`,
+    "  --rules <is|file.json>      Style rule set to load (repeatable; default: is)",
+    "  --preset <plain|casual|no-hype>  Opt-in tone preset, warning-only (repeatable; OFF by default)",
     "  --product                   Include product-copy style rules",
     "  --lang <auto|is|en|all>     Style language filter (default: auto when default/multi rules, all for one --rules)",
     "  --name <spec>               Name declension spec: Name:pattern or Name:nf,þf,þgf,ef (repeatable)",
     "  --expect-lang <is|en|da>    Expected document language (flags mismatches and foreign sentences as errors)",
     "  --facts <file.txt>          Facts file for untraced-number checking (repeatable)",
+    "  --bin                       Opt-in live BÍN API lookup for unknown words (OFF by default; sends words to bin.arnastofnun.is)",
     "  --json                      Machine-readable JSON output",
-    "  --fix                       Print style + declension fixed text to stdout",
+    "  --fix                       Print style, declension and safe structural fixed text to stdout",
     "  --write                     Rewrite files in-place (cannot be used with stdin '-')",
     "  --strict                    Treat warnings as exit code 1",
     "  -h, --help                  Show this help",
@@ -256,18 +262,26 @@ function parseNameSpec(raw) {
   return spec;
 }
 
-function resolveStyleConfig(rulesArgs, langArg) {
+function resolveStyleConfig(rulesArgs, langArg, presetArgs = []) {
   if (langArg !== undefined && !VALID_STYLE_LANGS.has(langArg)) {
     fail(`invalid --lang "${langArg}": expected auto, is, en, or all`);
   }
-  const sources = rulesArgs.length ? rulesArgs : ["is", "en"];
+  const sources = rulesArgs.length ? rulesArgs : ["is"];
   let rules;
   try {
     rules = loadRules(sources);
   } catch (err) {
     fail(`cannot load rules: ${err.message}`);
   }
-  const effectiveLang = langArg ?? (rulesArgs.length === 1 ? "all" : "auto");
+  if (presetArgs.length) {
+    for (const preset of presetArgs) {
+      if (!PRESETS.includes(preset)) {
+        fail(`invalid --preset "${preset}": expected one of ${PRESETS.join(", ")}`);
+      }
+      rules = [...rules, ...loadPreset(preset)];
+    }
+  }
+  const effectiveLang = langArg ?? (rulesArgs.length === 1 && !presetArgs.length ? "all" : "auto");
   let styleLang;
   if (effectiveLang === "auto") {
     styleLang = "auto";
@@ -292,16 +306,20 @@ function cmdStyle(argv) {
   const { flags, positionals } = parseArgs(argv, {
     booleans: ["--product", "--json", "--fix", "--write", "--strict"],
     values: ["--lang"],
-    multiValues: ["--rules"],
+    multiValues: ["--rules", "--preset"],
   });
   if (flags["--help"] || flags["-h"]) {
     console.log(HELP.style);
     process.exit(0);
   }
 
-  const { rules, styleLang } = resolveStyleConfig(flags["--rules"], flags["--lang"]);
+  const { rules, styleLang } = resolveStyleConfig(flags["--rules"], flags["--lang"], flags["--preset"]);
   const scope = flags["--product"] ? "product" : "all";
   const inputs = readInputs(positionals, { allowWrite: true, writeFlag: flags["--write"] });
+  const noRulesNote =
+    rules.length === 0
+      ? "note: 0 style rules active (pass --rules <file.json> for custom rules)"
+      : null;
 
   if (flags["--fix"] && !flags["--write"] && !flags["--json"]) {
     if (inputs.length > 1) fail("--fix without --write or --json supports only one input file");
@@ -359,14 +377,16 @@ function cmdStyle(argv) {
       JSON.stringify(
         {
           command: "style",
+          ...(noRulesNote ? { note: noRulesNote } : {}),
           files: fileReports,
-          summary: { errors: totalErrors, warnings: totalWarnings, total },
+          summary: { errors: totalErrors, warnings: totalWarnings, total, activeRules: rules.length },
         },
         null,
         2,
       ),
     );
   } else {
+    if (noRulesNote) console.log(noRulesNote);
     console.log(formatCountSummary(totalErrors, totalWarnings));
   }
 
@@ -458,11 +478,11 @@ function cmdDeclension(argv) {
   process.exit(failed ? 1 : 0);
 }
 
-function cmdCheck(argv) {
+async function cmdCheck(argv) {
   const { flags, positionals } = parseArgs(argv, {
-    booleans: ["--product", "--json", "--fix", "--write", "--strict"],
-    values: ["--lang", "--expect-lang"],
-    multiValues: ["--rules", "--name", "--facts"],
+    booleans: ["--product", "--bin", "--json", "--fix", "--write", "--strict"],
+    values: ["--lang", "--expect-lang", "--profile"],
+    multiValues: ["--rules", "--preset", "--name", "--facts"],
   });
   if (flags["--help"] || flags["-h"]) {
     console.log(HELP.check);
@@ -474,16 +494,42 @@ function cmdCheck(argv) {
     fail(`invalid --expect-lang "${expectLang}": expected is, en, or da`);
   }
 
-  const { rules, styleLang } = resolveStyleConfig(flags["--rules"], flags["--lang"]);
-  const scope = flags["--product"] ? "product" : "all";
+  const profileName = flags["--profile"] ?? "objective";
+  let profile;
+  try {
+    profile = resolveProfile(profileName);
+  } catch (err) {
+    fail(`invalid --profile "${profileName}": expected one of ${PROFILE_NAMES.join(", ")}`);
+  }
+
+  const mergedPresets = [...new Set([...profile.defaultPresets, ...flags["--preset"]])];
+  const { rules, styleLang } = resolveStyleConfig(flags["--rules"], flags["--lang"], mergedPresets);
+  const scope = flags["--product"] ? "product" : profile.styleScope;
   const names = flags["--name"].map(parseNameSpec);
   const factsTexts = flags["--facts"].map((f) => readFileStrict(f));
   const inputs = readInputs(positionals, { allowWrite: true, writeFlag: flags["--write"] });
+  const useBin = Boolean(flags["--bin"]);
+  const binAdapter = useBin
+    ? createBinApiAdapter({
+        allowExternalData: true,
+        knownLookup: createKnownWordChecker(defaultResources()),
+      })
+    : null;
+
+  const analyzeOpts = (fileName) => ({
+    profile: profile.name,
+    rules,
+    presets: [],
+    scope,
+    lang: styleLang ?? "all",
+    names,
+    expectLang,
+    fileName,
+  });
 
   const applyFixes = (text, fileName) => {
-    let out = rewriteStyle(text, { rules, scope, fileName, lang: styleLang });
-    if (names.length) out = fixDeclension(out, { names, fileName });
-    return out;
+    const pre = analyze(text, analyzeOpts(fileName));
+    return pre.applySafeFixes();
   };
 
   const fixStdoutOnly = flags["--fix"] && !flags["--write"] && !flags["--json"];
@@ -506,7 +552,30 @@ function cmdCheck(argv) {
       if (fixStdoutOnly) process.stdout.write(current);
     }
 
-    const styleHits = checkStyle(current, { rules, scope, fileName, lang: styleLang });
+    const v2 = useBin
+      ? await analyzeWithBridges(current, analyzeOpts(fileName), [binAdapter], { allowExternalData: true })
+      : analyze(current, analyzeOpts(fileName));
+
+    const structuralHits = v2.diagnostics.filter(
+      (d) =>
+        d.module === "syntax" ||
+        d.module === "numerals" ||
+        d.module === "cohesion" ||
+        (d.module === "numbers" && d.ruleId !== "numbers/untraced"),
+    );
+    // Use span-level deduplicated style diagnostics from the pipeline (honors maskEmailQuotes & masked spans).
+    const styleHits = v2.diagnostics
+      .filter((d) => d.module === "style")
+      .map((d) => ({
+        rule: d.ruleId,
+        severity: d.severity,
+        line: d.line,
+        column: d.col,
+        match: d.match,
+        why: d.message,
+        ...(d.suggest ? { suggest: d.suggest } : {}),
+        context: lineAt(current, d.start).trim().slice(0, 160),
+      }));
     const declHits = names.length ? checkDeclension(current, { names, fileName }) : [];
 
     const vis = visibleText(fileName, current);
@@ -515,12 +584,10 @@ function cmdCheck(argv) {
     const targetLang = expectLang ?? (detected.lang !== "unknown" ? detected.lang : null);
     const mismatch = Boolean(expectLang && detected.lang !== "unknown" && detected.lang !== expectLang);
     const foreignSeverity = expectLang ? "error" : "warning";
-    let foreignSearchPos = 0;
     const foreignHits = targetLang
       ? foreignSentences(maskedVis, targetLang).map((f) => {
-          const idx = maskedVis.indexOf(f.sentence, foreignSearchPos);
-          if (idx !== -1) foreignSearchPos = idx + f.sentence.length;
-          const pos = idx !== -1 ? lineCol(current, idx) : { line: 1, column: 1 };
+          const idx = typeof f.start === "number" ? f.start : maskedVis.indexOf(f.sentence);
+          const pos = idx >= 0 ? lineCol(current, idx) : { line: 1, column: 1 };
           return { ...f, ...pos, severity: foreignSeverity };
         })
       : [];
@@ -537,18 +604,21 @@ function cmdCheck(argv) {
     const styleWarnings = styleHits.length - styleErrors;
     const declErrors = declHits.filter((h) => h.level === "error").length;
     const declWarnings = declHits.length - declErrors;
+    const structErrors = structuralHits.filter((d) => d.severity === "error").length;
+    const structWarnings = structuralHits.filter((d) => d.severity === "warning" || d.severity === "warn").length;
     const langErrors = (mismatch ? 1 : 0) + foreignHits.filter((f) => f.severity === "error").length;
     const langWarnings = foreignHits.filter((f) => f.severity !== "error").length;
     const numErrors = numberHits.length;
 
-    const errors = styleErrors + declErrors + langErrors + numErrors;
-    const warnings = styleWarnings + declWarnings + langWarnings;
+    const errors = styleErrors + declErrors + structErrors + langErrors + numErrors;
+    const warnings = styleWarnings + declWarnings + structWarnings + langWarnings;
     const total = errors + warnings;
     totalErrors += errors;
     totalWarnings += warnings;
 
     const report = {
       file,
+      profile: profile.name,
       language: {
         detected: detected.lang,
         score: detected.score,
@@ -558,7 +628,19 @@ function cmdCheck(argv) {
       },
       style: styleHits,
       declension: declHits,
+      structural: structuralHits,
       numbers: numberHits,
+      scores: v2.scores,
+      ...(useBin
+        ? {
+            bin: {
+              enabled: true,
+              attribution: BIN_ATTRIBUTION,
+              status: v2.bridgeStatus ?? [],
+              enrichments: v2.enrichments ?? [],
+            },
+          }
+        : {}),
       errors,
       warnings,
       total,
@@ -578,6 +660,11 @@ function cmdCheck(argv) {
       for (const h of declHits) {
         console.log(`${file}:${h.line}:${h.column} ${h.level} [declension] ${h.message}`);
       }
+      for (const d of structuralHits) {
+        console.log(
+          `${file}:${d.line}:${d.col} ${d.severity} [${d.module}:${d.ruleId}] "${d.match}": ${d.message}${d.suggest ? ` (try: ${d.suggest})` : ""}`,
+        );
+      }
       if (mismatch) {
         console.log(`${file}:1:1 error [language] expected "${expectLang}", detected "${detected.lang}"`);
       }
@@ -586,6 +673,9 @@ function cmdCheck(argv) {
       }
       for (const n of numberHits) {
         console.log(`${file}:${n.line}:${n.column} error [numbers] untraced number "${n.raw}" (not in facts)`);
+      }
+      if (useBin) {
+        console.log(`attribution: ${BIN_ATTRIBUTION}`);
       }
       console.log(`${file}: ${formatCountSummary(errors, warnings)}`);
     }
@@ -597,6 +687,8 @@ function cmdCheck(argv) {
       JSON.stringify(
         {
           command: "check",
+          profile: profile.name,
+          ...(useBin ? { attributions: [BIN_ATTRIBUTION] } : {}),
           files: fileReports,
           summary: { errors: totalErrors, warnings: totalWarnings, total },
         },
@@ -737,7 +829,7 @@ function cmdScoreboard(argv) {
   process.exit(0);
 }
 
-function main() {
+async function main() {
   const argv = process.argv.slice(2);
   if (!argv.length) {
     console.error(HELP.global);
@@ -762,14 +854,14 @@ function main() {
   }
   if (cmd === "style") return cmdStyle(rest);
   if (cmd === "declension") return cmdDeclension(rest);
-  if (cmd === "check") return cmdCheck(rest);
+  if (cmd === "check") return await cmdCheck(rest);
   if (cmd === "eval") return cmdEval(rest);
   if (cmd === "scoreboard") return cmdScoreboard(rest);
   fail(`unknown command "${cmd}". Run "islenska --help" for usage.`);
 }
 
 try {
-  main();
+  await main();
 } catch (err) {
   const msg = err instanceof CliError ? err.message : (err?.message || String(err));
   console.error(`islenska: ${String(msg).replace(/\s*\n\s*/g, " ")}`);

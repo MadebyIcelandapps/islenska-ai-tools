@@ -1,5 +1,5 @@
 {
- "_comment": "Grammar and spelling slips machines make. Format: see README. basis: native = recent Icelandic text backs the rule (counts in rules/evidence.json); house = the product owner's decision; grammar = standard spelling and grammar.",
+ "_comment": "Objective Icelandic grammar, case, spelling and locale formatting errors. Format: see README.",
  "group": "grammar",
  "rules": [
   {
@@ -379,7 +379,7 @@
   {
    "id": "english-possessive",
    "group": "grammar",
-   "why": "'Vaki's' or 'Hraun's' is the English genitive. Icelandic declines the name: 'hjá Vaka'.",
+   "why": "'Kári's' or 'Hraun's' is the English genitive. Icelandic declines the name: 'hjá Kára'.",
    "pattern": "(?<![\\p{L}])\\p{Lu}\\p{L}+['’]s(?![\\p{L}])",
    "flags": "u",
    "scope": "all",
@@ -389,10 +389,10 @@
    "origin": "ai",
    "examples": {
     "bad": [
-     "Skoðaðu Vaki's verðskrá."
+     "Skoðaðu Kári's verðskrá."
     ],
     "good": [
-     "Skoðaðu verðskrána hjá Vaka."
+     "Skoðaðu verðskrána hjá Kára."
     ]
    }
   },
@@ -756,6 +756,25 @@
     ],
     "good": [
      "Bíddu á meðan ég skoða bókunina."
+    ]
+   }
+  },
+  {
+   "id": "ascii-icelandic",
+   "group": "grammar",
+   "why": "Icelandic copy must have its own letters. 'Hvad', 'thu' and 'naesta' look broken.",
+   "pattern": "{LB}(?:thu|thad|thetta|thvi|thegar|aetla|aetlar|naesta|vaeri|hvad|hvenaer|tungumal|bilastaedi|herbergid|gaeti|faerd|fyrirtaekid|fyrirtaeki){RB}",
+   "scope": "product",
+   "severity": "error",
+   "suggest": "þú, það, þetta, hvað, næsta",
+   "basis": "grammar",
+   "origin": "ours",
+   "examples": {
+    "bad": [
+     "Hvad kostar herbergid?"
+    ],
+    "good": [
+     "Hvað kostar herbergið?"
     ]
    }
   }

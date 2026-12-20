@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { detectLanguage, foreignSentences } from "../src/language.mjs";
-import { extractNumbers, extractDates, untracedNumbers } from "../src/numbers.mjs";
+import { detectLanguage, foreignSentences, foldIcelandic, detectAsciiIcelandic } from "../src/language.mjs";
+import { extractNumbers, extractDates, untracedNumbers, validateLocaleNumbers, validateKennitala } from "../src/numbers.mjs";
 import { maskAddresses, visibleText, lineCol } from "../src/text.mjs";
 import { checkStyle } from "../src/style.mjs";
 
@@ -365,10 +365,10 @@ test("untracedNumbers catches 0 hallucination and parses mixed, leading-zero, 4+
 // --- 3. Text helpers: maskAddresses and visibleText ---
 
 test("maskAddresses masks subdomains and broader TLDs without swallowing trailing punctuation", () => {
-  const subdomains = "Sjá app.vaki.chat, booking.example.is og docs.example.co.uk!";
+  const subdomains = "Sjá app.example.chat, booking.example.is og docs.example.co.uk!";
   const maskedSub = maskAddresses(subdomains);
   assert.equal(maskedSub.length, subdomains.length);
-  assert.doesNotMatch(maskedSub, /vaki|booking|docs|example/);
+  assert.doesNotMatch(maskedSub, /app|booking|docs|example/);
   assert.equal(maskedSub[subdomains.indexOf(",")], ",");
   assert.equal(maskedSub[subdomains.length - 1], "!");
 
@@ -399,12 +399,12 @@ test("maskAddresses masks subdomains and broader TLDs without swallowing trailin
 });
 
 test("visibleText handles quoted > inside HTML tag attributes while preserving length and lines", () => {
-  const html = '<a title="1 > 0"\ndata-x=\'a > b\' class="smíði">Gert á Íslandi</a>';
+  const html = '<a title="1 > 0"\ndata-x=\'a > b\' class="rafpóstur">Tölvupóstur á Íslandi</a>';
   const seen = visibleText("page.html", html);
   assert.equal(seen.length, html.length);
   assert.equal(seen.split("\n").length, html.split("\n").length);
-  assert.doesNotMatch(seen, /smíði|data-x|title/);
-  assert.match(seen, /Gert á Íslandi/);
+  assert.doesNotMatch(seen, /rafpóstur|data-x|title/);
+  assert.match(seen, /Tölvupóstur á Íslandi/);
   assert.deepEqual(checkStyle(html, { fileName: "page.html", scope: "product" }), []);
 });
 
@@ -412,33 +412,33 @@ test("visibleText blanks Markdown fences, inline code and link/image URLs while 
   const md = [
     "Lína eitt.",
     "```js",
-    'const s = "smíðað og skrunaðu";',
+    'const s = "rafpóstur og vefsetur";',
     "```",
     "~~~txt",
-    "skrunaðu hér líka",
+    "vefsetur hér líka",
     "~~~",
-    "Notaðu `skrunaðu` og ``smíðað ` hér`` í kóða.",
-    "Sjá [Gert á Íslandi](/slod/smíðað) og ![Mynd](img/skrunaðu_(1).png).",
-    "En [smíðað](https://example.com/ok) á enn að finnast.",
+    "Notaðu `vefsetur` og ``rafpóstur ` hér`` í kóða.",
+    "Sjá [Tölvupóstur á Íslandi](/slod/rafpóstur) og ![Mynd](img/vefsetur_(1).png).",
+    "En [rafpóstur](https://example.com/ok) á enn að finnast.",
   ].join("\n");
 
   const seen = visibleText("README.md", md);
   assert.equal(seen.length, md.length);
   assert.equal(seen.split("\n").length, md.split("\n").length);
-  assert.doesNotMatch(seen, /const s|skrunaðu/);
-  assert.match(seen, /\[Gert á Íslandi\]/);
+  assert.doesNotMatch(seen, /const s|vefsetur/);
+  assert.match(seen, /\[Tölvupóstur á Íslandi\]/);
   assert.match(seen, /!\[Mynd\]/);
-  assert.match(seen, /\[smíðað\]/);
+  assert.match(seen, /\[rafpóstur\]/);
 
   // Same for .markdown extension
   assert.equal(visibleText("notes.markdown", md), seen);
 
   // Style check on the Markdown file flags ONLY the visible link text on line 10 at the right column
-  const hits = checkStyle(md, { fileName: "README.md", scope: "product" });
+  const hits = checkStyle(md, { fileName: "README.md", scope: "product", presets: ["plain"] });
   assert.equal(hits.length, 1, `expected 1 hit, got ${JSON.stringify(hits)}`);
-  assert.equal(hits[0].rule, "smid");
+  assert.equal(hits[0].rule, "rafpostur");
   assert.equal(hits[0].line, 10);
-  const expectedCol = lineCol(md, md.indexOf("[smíðað]") + 1).column;
+  const expectedCol = lineCol(md, md.indexOf("[rafpóstur]") + 1).column;
   assert.equal(hits[0].column, expectedCol);
 });
 
@@ -446,25 +446,25 @@ test("visibleText handles emoji UTF-16 alignment, nested fences, line-start inli
   const md = [
     "````md",
     "```",
-    "skrunaðu inni í fjögurra stafa kóðablokk",
+    "vefsetur inni í fjögurra stafa kóðablokk",
     "```",
     "````",
-    "```skrunaðu``` og [Gert á Íslandi](<https://example.com/a)b>)",
-    "🇮🇸 `skrunaðu` og [smíðað](https://example.com/ok)",
+    "```vefsetur``` og [Tölvupóstur á Íslandi](<https://example.com/a)b>)",
+    "🇮🇸 `vefsetur` og [rafpóstur](https://example.com/ok)",
   ].join("\n");
 
   const seen = visibleText("guide.md", md);
   assert.equal(seen.length, md.length);
   assert.equal(seen.split("\n").length, md.split("\n").length);
-  assert.doesNotMatch(seen, /skrunaðu/);
-  assert.match(seen, /\[Gert á Íslandi\]/);
-  assert.match(seen, /\[smíðað\]/);
+  assert.doesNotMatch(seen, /vefsetur/);
+  assert.match(seen, /\[Tölvupóstur á Íslandi\]/);
+  assert.match(seen, /\[rafpóstur\]/);
 
-  const hits = checkStyle(md, { fileName: "guide.md", scope: "product" });
+  const hits = checkStyle(md, { fileName: "guide.md", scope: "product", presets: ["plain"] });
   assert.equal(hits.length, 1);
-  assert.equal(hits[0].rule, "smid");
+  assert.equal(hits[0].rule, "rafpostur");
   assert.equal(hits[0].line, 7);
-  assert.equal(hits[0].column, lineCol(md, md.indexOf("[smíðað]") + 1).column);
+  assert.equal(hits[0].column, lineCol(md, md.indexOf("[rafpóstur]") + 1).column);
 });
 
 test("edge cases: leap years, date ranges, ordinal dash ranges, and zero node:* imports in browser-shared modules", () => {
@@ -498,43 +498,118 @@ test("edge cases: leap years, date ranges, ordinal dash ranges, and zero node:* 
 });
 
 test("visibleText stops Markdown inline code and link blanking at LF/CRLF paragraph breaks, quoted link titles and escaped backslashes", () => {
-  const strayTicks = "Lína með stökum ` merki.\n\nSmíðað á Íslandi.\n\nÖnnur lína með ` kóða.";
+  const strayTicks = "Lína með stökum ` merki.\n\nSendu rafpóst á Íslandi.\n\nÖnnur lína með ` kóða.";
   const seenTicks = visibleText("notes.md", strayTicks);
   assert.equal(seenTicks.length, strayTicks.length);
   assert.equal(seenTicks.split("\n").length, strayTicks.split("\n").length);
-  assert.match(seenTicks, /Smíðað á Íslandi\./);
-  assert.deepEqual(checkStyle(strayTicks, { fileName: "notes.md", scope: "product" }).map((h) => h.rule), ["smid"]);
+  assert.match(seenTicks, /Sendu rafpóst á Íslandi\./);
+  assert.deepEqual(checkStyle(strayTicks, { fileName: "notes.md", scope: "product", presets: ["plain"] }).map((h) => h.rule), ["rafpostur"]);
 
-  const strayTicksCrlf = "Lína með stökum ` merki.\r\n\r\nSmíðað á Íslandi.\r\n\r\nÖnnur lína með ` kóða.";
+  const strayTicksCrlf = "Lína með stökum ` merki.\r\n\r\nSendu rafpóst á Íslandi.\r\n\r\nÖnnur lína með ` kóða.";
   const seenTicksCrlf = visibleText("notes.md", strayTicksCrlf);
   assert.equal(seenTicksCrlf.length, strayTicksCrlf.length);
   assert.equal(seenTicksCrlf.split("\n").length, strayTicksCrlf.split("\n").length);
-  assert.match(seenTicksCrlf, /Smíðað á Íslandi\./);
+  assert.match(seenTicksCrlf, /Sendu rafpóst á Íslandi\./);
 
-  const quotedTitle = '[Gert](https://example.com "1 < 2") Smíðað (1 > 0) hér.';
+  const quotedTitle = '[Gert](https://example.com "1 < 2") Rafpóstur (1 > 0) hér.';
   const seenTitle = visibleText("notes.md", quotedTitle);
   assert.equal(seenTitle.length, quotedTitle.length);
   assert.doesNotMatch(seenTitle, /example\.com|1 < 2/);
-  assert.match(seenTitle, /Smíðað \(1 > 0\) hér\./);
-  assert.deepEqual(checkStyle(quotedTitle, { fileName: "notes.md", scope: "product" }).map((h) => h.rule), ["smid"]);
+  assert.match(seenTitle, /Rafpóstur \(1 > 0\) hér\./);
+  assert.deepEqual(checkStyle(quotedTitle, { fileName: "notes.md", scope: "product", presets: ["plain"] }).map((h) => h.rule), ["rafpostur"]);
 
-  const singleQuotedTitle = "[Gert](https://example.com '1 < 2 ) a') Smíðað (1 > 0) hér.";
+  const singleQuotedTitle = "[Gert](https://example.com '1 < 2 ) a') Rafpóstur (1 > 0) hér.";
   const seenSingle = visibleText("notes.md", singleQuotedTitle);
   assert.equal(seenSingle.length, singleQuotedTitle.length);
   assert.doesNotMatch(seenSingle, /example\.com|1 < 2/);
-  assert.match(seenSingle, /Smíðað \(1 > 0\) hér\./);
+  assert.match(seenSingle, /Rafpóstur \(1 > 0\) hér\./);
 
-  const crlfLink = "[Gert](https://example.com/unclosed\r\n\r\nSmíðað (1) hér.";
+  const crlfLink = "[Gert](https://example.com/unclosed\r\n\r\nRafpóstur (1) hér.";
   const seenCrlfLink = visibleText("notes.md", crlfLink);
   assert.equal(seenCrlfLink.length, crlfLink.length);
   assert.equal(seenCrlfLink.split("\n").length, crlfLink.split("\n").length);
-  assert.match(seenCrlfLink, /Smíðað \(1\) hér\./);
-  assert.deepEqual(checkStyle(crlfLink, { fileName: "notes.md", scope: "product" }).map((h) => h.rule), ["smid"]);
+  assert.match(seenCrlfLink, /Rafpóstur \(1\) hér\./);
+  assert.deepEqual(checkStyle(crlfLink, { fileName: "notes.md", scope: "product", presets: ["plain"] }).map((h) => h.rule), ["rafpostur"]);
 
-  const escapedSlash = "Slóð \\\\`skrunaðu` og smíðað.";
+  const escapedSlash = "Slóð \\\\`vefsetur` og rafpóstur.";
   const seenSlash = visibleText("notes.md", escapedSlash);
   assert.equal(seenSlash.length, escapedSlash.length);
-  assert.doesNotMatch(seenSlash, /skrunaðu/);
-  assert.match(seenSlash, /smíðað/);
-  assert.deepEqual(checkStyle(escapedSlash, { fileName: "notes.md", scope: "product" }).map((h) => h.rule), ["smid"]);
+  assert.doesNotMatch(seenSlash, /vefsetur/);
+  assert.match(seenSlash, /rafpóstur/);
+  assert.deepEqual(checkStyle(escapedSlash, { fileName: "notes.md", scope: "product", presets: ["plain"] }).map((h) => h.rule), ["rafpostur"]);
+});
+
+test("Engine v2 language: foldIcelandic and detectAsciiIcelandic distinguish ASCII Icelandic from Danish and English", () => {
+  assert.equal(foldIcelandic("Þjóðhátíð"), "thjodhatid");
+  const full = detectAsciiIcelandic("get eg bokad ferd a morgun eda hvenaer opnid thid?");
+  assert.equal(full.isAsciiIcelandic, true);
+  assert.ok(full.cueWords.length >= 2);
+
+  assert.equal(detectAsciiIcelandic("Get eg bokad ferd a morgun?").isAsciiIcelandic, true);
+  assert.equal(detectAsciiIcelandic("Vid opnum a morgun.").isAsciiIcelandic, true);
+
+  // Accented Icelandic, Danish and English must NOT be flagged as ASCII Icelandic
+  assert.equal(detectAsciiIcelandic("Við opnum á morgun.").isAsciiIcelandic, false);
+  assert.equal(detectAsciiIcelandic("Jeg vil gerne booke et værelse.").isAsciiIcelandic, false);
+  assert.equal(detectAsciiIcelandic("Can I book a trip to Reykjavík?").isAsciiIcelandic, false);
+  assert.equal(detectAsciiIcelandic("a i og").isAsciiIcelandic, false);
+});
+
+test("Engine v2 numbers: validateLocaleNumbers catches impossible dates, invalid clocks, ISK drift and dot percentages", () => {
+  const badDates = validateLocaleNumbers("Brottför 31. febrúar og 29. febrúar 2026 og 31.04.2026 og 2026-02-30.");
+  const dateIds = badDates.filter((d) => d.ruleId === "numbers/impossible-date");
+  assert.equal(dateIds.length, 4, JSON.stringify(badDates));
+  assert.ok(dateIds.every((d) => d.severity === "error" && d.safeToAutoFix === false));
+
+  // Valid leap year date passes cleanly
+  assert.deepEqual(validateLocaleNumbers("Opið 29. febrúar 2024 og 29.02.2024 og 2024-02-29."), []);
+
+  // Invalid clocks caught; valid clocks pass
+  const badClocks = validateLocaleNumbers("Opið kl. 25:00 og kl. 14.75 og kl. 24:30.");
+  assert.equal(badClocks.filter((d) => d.ruleId === "numbers/invalid-clock").length, 3, JSON.stringify(badClocks));
+  assert.deepEqual(validateLocaleNumbers("Opið kl. 00:00 til 23:59 og kl. 15.00."), []);
+
+  // Misplaced/fractional ISK warned; foreign currencies protected
+  const iskHits = validateLocaleNumbers("Verðið er ISK 14,900.00 en líka 14.900,00 kr. fyrir tvo.");
+  assert.equal(iskHits.filter((d) => d.ruleId === "numbers/isk-format").length, 2, JSON.stringify(iskHits));
+  assert.deepEqual(validateLocaleNumbers("Sending kostar EUR 14.90 eða USD 99.99 eða $19.99."), []);
+
+  // English decimal percentage warned; versions and dotted quads protected
+  const quad = [1, 2, 3, 4].join(".");
+  const pctHits = validateLocaleNumbers(`Vextir eru 3.5% en útgáfa v3.5 og tala ${quad}.`);
+  assert.equal(pctHits.filter((d) => d.ruleId === "numbers/percent-decimal").length, 1, JSON.stringify(pctHits));
+  assert.equal(pctHits[0].suggest, "3,5%");
+  assert.deepEqual(validateLocaleNumbers("Vextir eru 3,5% á ári."), []);
+});
+
+test("Engine v2 kennitala opt-in validator verifies mod-11 checksum, organizations (+40) and masks value", () => {
+  // Build synthetic test inputs programmatically so no kennitala-shaped literals live in repo source.
+  const mk = (dd, mm, yy, rest) => `${dd}${mm}${yy}-${rest}`;
+
+  // Valid synthetic person checksum: 1*3+2*2+0*7+1*6+7*5+4*4+3*3+3*2 = 79; 79%11=2; 11-2=9
+  const personInput = mk("12", "01", "74", "3399");
+  const p = validateKennitala(personInput);
+  assert.equal(p.valid, true);
+  assert.equal(p.kind, "person");
+  assert.equal(p.masked, "******-****");
+  assert.equal(JSON.stringify(p).includes("120174"), false);
+
+  // Valid synthetic organization (day = 41 -> day 1): 4*3+1*2+0*7+1*6+6*5+9*4+2*3+0*2 = 92; 92%11=4; 11-4=7
+  const org = validateKennitala(mk("41", "01", "69", "2079"));
+  assert.equal(org.valid, true);
+  assert.equal(org.kind, "organization");
+  assert.equal(org.masked, "******-****");
+
+  // Bad checksum rejected
+  const badSum = validateKennitala(mk("12", "01", "74", "3389"));
+  assert.equal(badSum.valid, false);
+  assert.equal(JSON.stringify(badSum).includes("120174"), false);
+
+  // Remainder 1 (check digit 10) rejected: sum = 0+2+0+6+0+0+0+4 = 12 (rem 1)
+  const rem1 = validateKennitala(mk("01", "01", "00", "0200"));
+  assert.equal(rem1.valid, false);
+
+  // Invalid calendar date (31 Feb) rejected
+  const badCal = validateKennitala(mk("31", "02", "90", "2009"));
+  assert.equal(badCal.valid, false);
 });

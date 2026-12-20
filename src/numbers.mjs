@@ -8,7 +8,7 @@
 // 2026" into "03.12.2026" states the same fact; a reply that says 29.900 or
 // 0 kr. invented one.
 
-import { maskAddresses } from "./text.mjs";
+import { lineCol, maskAddresses, visibleText } from "./text.mjs";
 
 const MONTHS = new Map([
   ["janúar", 1], ["januar", 1], ["jan", 1],
@@ -310,4 +310,223 @@ export function untracedNumbers(reply, sources, { allowUpTo = 1, allow = [] } = 
     }
     return true;
   });
+}
+
+const INVALID_WRITTEN_DATE_RE = new RegExp(
+  `(?<![\\p{L}\\p{N}])(\\d{1,2})\\.\\s+(?:(${FULL_MONTHS})(?![\\p{L}\\p{N}])|(${ABBR_MONTHS})\\.(?![\\p{L}\\p{N}]))(?:\\s+(1[89]\\d\\d|2[01]\\d\\d)(?![\\p{L}\\p{N}]))?`,
+  "giu",
+);
+const INVALID_DOTTED_DATE_RE = /(?<![\p{L}\p{N}.,:])(\d{1,2})\.(\d{1,2})\.(1[89]\d\d|2[01]\d\d)(?![\p{L}\p{N}])/gu;
+const INVALID_ISO_DATE_RE = /(?<![\p{L}\p{N}-])(1[89]\d\d|2[01]\d\d)-(\d{2})-(\d{2})(?![\p{L}\p{N}-])/gu;
+const INVALID_COLON_CLOCK_RE = /(?<![\p{L}\p{N}:])(\d{1,2}):(\d{2})(?![\p{N}:])/gu;
+const INVALID_KL_DOT_CLOCK_RE = /(?<![\p{L}\p{N}])(?:kl\.?|klukkan)\s+(\d{1,2})\.(\d{2})(?![\p{N}]|\.\d)/giu;
+const ISK_PREFIX_RE = /(?<![\p{L}\p{N}])ISK\s+(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{2}))?(?![\p{L}\p{N}])/giu;
+const ISK_FRACTION_KR_RE = /(?<![\p{L}\p{N}])(\d{1,3}(?:\.\d{3})+|\d{1,3}(?:,\d{3})+)[.,]00\s*kr\.?(?![\p{L}\p{N}])/giu;
+const EN_PCT_DECIMAL_RE = /(?<![\p{L}\p{N}.])(\d+)\.(\d+)%(?![\p{L}\p{N}])/gu;
+
+function formatIskSuggestion(intRaw) {
+  const digits = intRaw.replace(/[.,]/g, "");
+  return `${digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".")} kr.`;
+}
+
+/**
+ * Validate Icelandic locale dates, clock times, ISK currency display and percentage decimals.
+ * Returns structured Engine v2 diagnostics (never mutates digits automatically).
+ */
+export function validateLocaleNumbers(text, { lang = "is", fileName } = {}) {
+  const vis = visibleText(fileName, text);
+  const masked = maskAddresses(vis);
+  const out = [];
+  const seen = new Set();
+
+  const pushDiag = (ruleId, severity, start, end, message, messageIs, suggest = null) => {
+    const key = `${ruleId}:${start}:${end}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const pos = lineCol(text, start);
+    const endPos = lineCol(text, Math.max(start, end - 1));
+    out.push({
+      id: key,
+      ruleId,
+      module: "numbers",
+      category: "numbers",
+      severity,
+      confidence: severity === "error" ? 0.98 : 0.88,
+      start,
+      end,
+      line: pos.line,
+      col: pos.column,
+      column: pos.column,
+      endLine: endPos.line,
+      endCol: endPos.column + 1,
+      match: text.slice(start, end),
+      message,
+      messageIs,
+      suggest,
+      replacement: null,
+      safeToAutoFix: false,
+      source: "core",
+    });
+  };
+
+  // 1. Impossible calendar dates (written, dotted, ISO)
+  for (const m of masked.matchAll(INVALID_WRITTEN_DATE_RE)) {
+    const day = Number(m[1]);
+    const month = MONTHS.get((m[2] ?? m[3]).toLowerCase());
+    const year = m[4] ? Number(m[4]) : null;
+    if (!isValidDate(day, month, year)) {
+      pushDiag(
+        "numbers/impossible-date",
+        "error",
+        m.index,
+        m.index + m[0].length,
+        `Impossible calendar date "${m[0]}".`,
+        `Ógild dagsetning: „${m[0]}“.`,
+      );
+    }
+  }
+  for (const m of masked.matchAll(INVALID_DOTTED_DATE_RE)) {
+    const day = Number(m[1]);
+    const month = Number(m[2]);
+    const year = Number(m[3]);
+    if (!isValidDate(day, month, year)) {
+      pushDiag(
+        "numbers/impossible-date",
+        "error",
+        m.index,
+        m.index + m[0].length,
+        `Impossible calendar date "${m[0]}".`,
+        `Ógild dagsetning: „${m[0]}“.`,
+      );
+    }
+  }
+  for (const m of masked.matchAll(INVALID_ISO_DATE_RE)) {
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    if (!isValidDate(day, month, year)) {
+      pushDiag(
+        "numbers/impossible-date",
+        "error",
+        m.index,
+        m.index + m[0].length,
+        `Impossible ISO calendar date "${m[0]}".`,
+        `Ógild dagsetning: „${m[0]}“.`,
+      );
+    }
+  }
+
+  // 2. Invalid clock times (hours > 23 or minutes > 59)
+  for (const m of masked.matchAll(INVALID_COLON_CLOCK_RE)) {
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+    const before = masked.slice(Math.max(0, m.index - 12), m.index);
+    const hasKlCue = BEFORE_CLOCK.test(before);
+    if (!isValidClock(h, min) && (hasKlCue || h <= 29)) {
+      pushDiag(
+        "numbers/invalid-clock",
+        "error",
+        m.index,
+        m.index + m[0].length,
+        `Invalid clock time "${m[0]}" (expected 00:00 to 23:59).`,
+        `Ógildur tími: „${m[0]}“ (klukka þarf að vera 00:00 til 23:59).`,
+      );
+    }
+  }
+  for (const m of masked.matchAll(INVALID_KL_DOT_CLOCK_RE)) {
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+    if (!isValidClock(h, min)) {
+      const rawClock = `${m[1]}.${m[2]}`;
+      const start = m.index + m[0].lastIndexOf(rawClock);
+      pushDiag(
+        "numbers/invalid-clock",
+        "error",
+        start,
+        start + rawClock.length,
+        `Invalid Icelandic dot clock "${rawClock}" (expected 00.00 to 23.59).`,
+        `Ógildur tími: „${rawClock}“ (klukka þarf að vera 00.00 til 23.59).`,
+      );
+    }
+  }
+
+  // 3. Icelandic-specific ISK formatting & decimal percentages
+  if (lang === "is") {
+    for (const m of masked.matchAll(ISK_PREFIX_RE)) {
+      const sug = formatIskSuggestion(m[1]);
+      pushDiag(
+        "numbers/isk-format",
+        "warning",
+        m.index,
+        m.index + m[0].length,
+        `Icelandic prices place "kr." after the amount with dot thousands (e.g. "${sug}").`,
+        `Í íslenskum texta stendur „kr.“ á eftir upphæð með punktum í þúsundum (t.d. „${sug}“).`,
+        sug,
+      );
+    }
+    for (const m of masked.matchAll(ISK_FRACTION_KR_RE)) {
+      const sug = formatIskSuggestion(m[1]);
+      pushDiag(
+        "numbers/isk-format",
+        "warning",
+        m.index,
+        m.index + m[0].length,
+        `Icelandic króna amounts normally omit zero decimals (e.g. "${sug}").`,
+        `Íslenskar krónur eru yfirleitt skrifaðar án aura (t.d. „${sug}“).`,
+        sug,
+      );
+    }
+    for (const m of masked.matchAll(EN_PCT_DECIMAL_RE)) {
+      const sug = `${m[1]},${m[2]}%`;
+      pushDiag(
+        "numbers/percent-decimal",
+        "warning",
+        m.index,
+        m.index + m[0].length,
+        `Icelandic uses a decimal comma in percentages ("${sug}"), not a decimal point.`,
+        `Í íslensku er kommutákn notað í prósentum („${sug}“), ekki punktur.`,
+        sug,
+      );
+    }
+  }
+
+  return out.sort((a, b) => a.start - b.start);
+}
+
+const KT_WEIGHTS = [3, 2, 7, 6, 5, 4, 3, 2];
+
+/**
+ * Opt-in Icelandic kennitala field validator (DDMMYY-RRMC or DDMMYYRRMC).
+ * Never scans arbitrary prose; always returns a masked representation without raw digits.
+ */
+export function validateKennitala(raw) {
+  const clean = typeof raw === "string" ? raw.trim().replace(/[-\s]/g, "") : "";
+  if (!/^\d{10}$/.test(clean)) {
+    return { valid: false, kind: null, masked: "invalid", reason: "must have 10 digits" };
+  }
+  const digits = [...clean].map(Number);
+  const centuryDigit = digits[9];
+  if (centuryDigit !== 9 && centuryDigit !== 0) {
+    return { valid: false, kind: null, masked: "******-****", reason: "unsupported century digit" };
+  }
+  const year = (centuryDigit === 9 ? 1900 : 2000) + digits[4] * 10 + digits[5];
+  const month = digits[2] * 10 + digits[3];
+  const rawDay = digits[0] * 10 + digits[1];
+  const isOrg = rawDay >= 41 && rawDay <= 71;
+  const day = isOrg ? rawDay - 40 : rawDay;
+  if (!isValidDate(day, month, year)) {
+    return { valid: false, kind: null, masked: "******-****", reason: "invalid calendar date" };
+  }
+  let sum = 0;
+  for (let i = 0; i < 8; i++) sum += digits[i] * KT_WEIGHTS[i];
+  const rem = sum % 11;
+  const expected = rem === 0 ? 0 : 11 - rem;
+  if (expected === 10 || expected !== digits[8]) {
+    return { valid: false, kind: null, masked: "******-****", reason: "invalid mod-11 check digit" };
+  }
+  return {
+    valid: true,
+    kind: isOrg ? "organization" : "person",
+    masked: "******-****",
+  };
 }

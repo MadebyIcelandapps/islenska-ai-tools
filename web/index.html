@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Íslenska: Stíll, nafnabeyging og tölur</title>
+  <title>Íslenska: Málfræði, stíll, nafnabeyging og tölur</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzI1NjNlYiIvPjxwYXRoIGQ9Ik0xNiA2LjVsMy41LTIuOE0xNiAxMXYxNE0xMiAxMWg4TTEyIDI1aDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==">
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -24,7 +24,7 @@
           <span class="pill pill-browser">
             <span id="browserPillText">100% í vafra</span>
           </span>
-          <span class="pill pill-rules" id="ruleCountPill">169 reglur</span>
+          <span class="pill pill-rules" id="ruleCountPill">73 reglur</span>
         </div>
       </div>
 
@@ -111,6 +111,40 @@
 
           <div class="option-block">
             <div class="option-head">
+              <span class="option-label" id="tonePresetsLabel">Valkvæðir stílflokkar (slökkt sjálfgefið)</span>
+              <span class="option-sub" id="tonePresetsHint">Aðeins hlutlægar villur eru kveiktar sjálfgefið</span>
+            </div>
+            <div class="preset-checks" id="tonePresetsGroup">
+              <label class="check-chip">
+                <input type="checkbox" id="presetPlainCheck" data-tone-preset="plain">
+                <span id="presetPlainLabel">Daglegt / einfalt mál</span>
+              </label>
+              <label class="check-chip">
+                <input type="checkbox" id="presetCasualCheck" data-tone-preset="casual">
+                <span id="presetCasualLabel">Styttar spurningar (Viltu)</span>
+              </label>
+              <label class="check-chip">
+                <input type="checkbox" id="presetNoHypeCheck" data-tone-preset="no-hype">
+                <span id="presetNoHypeLabel">Án auglýsingatals</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="option-block">
+            <div class="option-head">
+              <span class="option-label" id="binSectionLabel">BÍN-uppfletting (valkvætt)</span>
+              <span class="option-sub" id="binSectionSub">Slökkt sjálfgefið · engin gögn send án samþykkis</span>
+            </div>
+            <label class="check-chip check-chip-block">
+              <input type="checkbox" id="binToggleCheck">
+              <span id="binToggleLabel">Fletta upp óþekktum orðum í BÍN hjá Árnastofnun</span>
+            </label>
+            <p class="field-hint" id="binAttributionHint">Heimild þegar virkt: BÍN, Árnastofnun, CC BY-SA 4.0.</p>
+            <p class="bin-status is-hidden" id="binStatusLine" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="option-block">
+            <div class="option-head">
               <span class="option-label" id="namesLabel">Nafnabeyging</span>
               <span class="option-sub" id="namesHint">Sérnöfn og vörumerki sem eru athuguð</span>
             </div>
@@ -123,7 +157,7 @@
                 id="nameInput"
                 class="input"
                 autocomplete="off"
-                placeholder="Nafn, t.d. Vaki"
+                placeholder="Nafn, t.d. Kári"
               >
               <select id="patternSelect" class="select" aria-label="Beygingarmynstur"></select>
               <button type="submit" class="btn btn-secondary btn-sm" id="addNameBtn">Bæta við</button>
@@ -176,6 +210,21 @@
         <div class="metric-card" id="metricNumbersCard">
           <span class="metric-label" id="metricNumbersLabel">Óstuddar tölur</span>
           <span class="metric-value" id="metricNumbers">-</span>
+        </div>
+      </div>
+
+      <div class="readability-strip" id="readabilityStrip" aria-label="Læsileiki og stílsnið">
+        <div class="readability-item">
+          <span class="readability-label" id="readabilityLixLabel">Ísl. LIX</span>
+          <span class="readability-val" id="readabilityLixVal">-</span>
+        </div>
+        <div class="readability-item">
+          <span class="readability-label" id="readabilityRegisterLabel">Stílsnið</span>
+          <span class="readability-val" id="readabilityRegisterVal">-</span>
+        </div>
+        <div class="readability-item">
+          <span class="readability-label" id="readabilityScoreLabel">Einkunn</span>
+          <span class="readability-val" id="readabilityScoreVal">-</span>
         </div>
       </div>
 

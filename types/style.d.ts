@@ -1,7 +1,10 @@
 export type StyleScope = "all" | "product";
 export type StyleSeverity = "error" | "warning" | "warn";
-export type StyleBasis = "native" | "house" | "grammar";
-export type BundledRuleset = "is" | "en";
+export type StyleBasis = "native" | "grammar" | "ai" | "house";
+export type TonePreset = "plain" | "casual" | "no-hype";
+export type BundledRuleset = "is" | "en" | TonePreset;
+
+export const PRESETS: readonly TonePreset[];
 
 export interface StyleRuleEvidence {
   flagged: string;
@@ -19,6 +22,7 @@ export interface StyleRule {
   pattern: string;
   flags?: string;
   group?: string;
+  preset?: TonePreset;
   scope?: StyleScope;
   severity?: StyleSeverity;
   suggest?: string;
@@ -36,6 +40,7 @@ export interface StyleRuleBundle {
   rules: readonly StyleRule[];
   lang?: string;
   group?: string;
+  preset?: TonePreset;
   _comment?: string;
 }
 
@@ -44,9 +49,11 @@ export type RuleInput = RuleSource | readonly RuleInput[];
 
 export interface StyleOptions {
   rules?: readonly StyleRule[];
+  presets?: readonly TonePreset[];
   scope?: StyleScope;
   fileName?: string;
   lang?: "auto" | (string & {});
+  maskedText?: string;
 }
 
 export interface StyleHit {
@@ -62,6 +69,7 @@ export interface StyleHit {
 
 export function validateRules(source: StyleRuleBundle | readonly StyleRule[]): StyleRule[];
 export function compileRule(rule: Pick<StyleRule, "pattern" | "flags">): RegExp;
+export function loadPreset(name: TonePreset): StyleRule[];
 export function loadRules(source?: RuleInput): StyleRule[];
 export function checkStyle(text: string, options?: StyleOptions): StyleHit[];
 export function rewriteStyle(text: string, options?: StyleOptions): string;

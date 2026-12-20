@@ -1,13 +1,19 @@
-import { lineCol } from "./lib/text.mjs";
+import { lineCol, visibleText } from "./lib/text.mjs";
+import { tokenize } from "./lib/tokenize.mjs";
 import { checkStyle, rewriteStyle } from "./lib/style-core.mjs";
 import { CASE_NAMES, PATTERNS, checkDeclension, fixDeclension, formsOf } from "./lib/declension-core.mjs";
+import { buildHeadIndex } from "./lib/declension-v2.mjs";
+import { buildCountableIndex } from "./lib/numerals.mjs";
+import { analyzeCore, analyzeWithBridgesCore, createKnownWordChecker } from "./lib/pipeline-core.mjs";
+import { BIN_ATTRIBUTION, createBinApiAdapter } from "./lib/bridges/bin-api.mjs";
 import { detectLanguage, foreignSentences } from "./lib/language.mjs";
 import { untracedNumbers } from "./lib/numbers.mjs";
 
 const I18N = {
   is: {
-    pageTitle: "Íslenska: Stíll, nafnabeyging og tölur",
+    pageTitle: "Íslenska: Málfræði, stíll, nafnabeyging og tölur",
     browserPill: "100% í vafra",
+    browserPillBinOn: "Vafri + BÍN (valkvætt)",
     ruleCount: (n) => `${n} reglur`,
     presetsLabel: "Sýnidæmi",
     editorTitle: "Texti til skoðunar",
@@ -28,10 +34,51 @@ const I18N = {
     langIs: "Íslenska",
     langEn: "Enska",
     langAll: "Allt",
+    tonePresetsLabel: "Valkvæðir stílflokkar (slökkt sjálfgefið)",
+    tonePresetsHint: "Aðeins hlutlægar villur eru kveiktar sjálfgefið",
+    presetPlainLabel: "Daglegt / einfalt mál",
+    presetCasualLabel: "Styttar spurningar (Viltu)",
+    presetNoHypeLabel: "Án auglýsingatals",
+    binSectionLabel: "BÍN-uppfletting (valkvætt)",
+    binSectionSub: "Slökkt sjálfgefið · engin gögn send án samþykkis",
+    binToggleLabel: "Fletta upp óþekktum orðum í BÍN hjá Árnastofnun",
+    binAttributionHint: `Heimild þegar virkt: ${BIN_ATTRIBUTION}.`,
+    binChecking: "Sæki beygingarupplýsingar í BÍN...",
+    binDone: (attempted, matched) =>
+      attempted === 0
+        ? `BÍN virkt · öll orð þekktust staðbundið, 0 orð send (${BIN_ATTRIBUTION}).`
+        : matched === 0
+          ? `BÍN virkt · athugaði ${attempted} óþekkt orð, 0 færslur fundust (${BIN_ATTRIBUTION}).`
+          : `BÍN athugaði ${attempted} óþekkt orð og fann ${matched} færslur (${BIN_ATTRIBUTION}).`,
+    binError: (msg) => `BÍN-uppfletting tókst ekki (${msg}). Staðbundin greining heldur áfram.`,
+    readabilityAria: "Læsileiki og stílsnið",
+    readabilityLixLabel: "Ísl. LIX",
+    readabilityRegisterLabel: "Stílsnið",
+    readabilityScoreLabel: "Einkunn",
+    lixGrades: {
+      "very-easy": "mjög létt",
+      easy: "létt",
+      medium: "miðlungs",
+      difficult: "þungt",
+      "very-difficult": "mjög þungt",
+    },
+    registers: {
+      everyday: "daglegt",
+      "plain-public": "skýrt mál",
+      "formal-officialese": "stofnanamál",
+      "promotional-hype": "auglýsingamál",
+      formal: "formlegt",
+      bureaucratic: "stofnanamál",
+      "ai-translated": "þýðingablær",
+      promotional: "auglýsingamál",
+      "ui-terse": "viðmótstexti",
+    },
+    emptyNoRulesTitle: "Engar enskar stílreglur virkar",
+    emptyNoRulesSub: "Engar enskar stílreglur eru sjálfgefnar. Veldu Íslensku eða Sjálfvirkt til að athuga íslenskan texta.",
     namesLabel: "Nafnabeyging",
     namesHint: "Sérnöfn og vörumerki sem eru athuguð",
     namesEmpty: "Engin nöfn skráð. Bættu við nafni hér að neðan.",
-    namePlaceholder: "Nafn, t.d. Vaki",
+    namePlaceholder: "Nafn, t.d. Kári",
     customFormsOption: "Sérsniðnar myndir (nf,þf,þgf,ef)",
     customFormsPlaceholder: "nf,þf,þgf,ef (t.d. Maður,Mann,Manni,Manns)",
     customFormsTag: "sérsniðið",
@@ -55,6 +102,7 @@ const I18N = {
     undoBtn: "Afturkalla",
     fixRemoved: "fjarlægt",
     footerText: "Keyrir að fullu í vafranum. Enginn texti er sendur á netþjón.",
+    footerTextBinOn: "Staðbundnar athuganir keyra í vafranum. BÍN-uppfletting er KVEIKT og sendir allt að 8 óþekkt orð á bin.arnastofnun.is.",
     ariaUiLang: "Tungumál viðmóts",
     ariaPresets: "Sýnidæmi",
     ariaPaneLeft: "Inntak og stillingar",
@@ -62,8 +110,9 @@ const I18N = {
     ariaPatternSelect: "Beygingarmynstur",
     patternSuffixError: (name, suffix) => `„${name}“ þarf að enda á ${suffix} fyrir þetta mynstur.`,
     patternInvalidError: (name) => `„${name}“ passar ekki við valið beygingarmynstur.`,
-    fixSummary: (total, styleCount, declCount) => {
+    fixSummary: (total, styleCount, declCount, grammarCount = 0) => {
       const parts = [];
+      if (grammarCount > 0) parts.push(`${grammarCount} málfræði`);
       if (styleCount > 0) parts.push(`${styleCount} stíll`);
       if (declCount > 0) parts.push(`${declCount} beyging`);
       const noun = total === 1 ? "lagfæring gerð" : "lagfæringar gerðar";
@@ -72,6 +121,7 @@ const I18N = {
     fixMore: (n) => `+${n} fleiri`,
     filters: {
       all: "Allt",
+      grammar: "Málfræði",
       style: "Stíll",
       declension: "Beyging",
       language: "Tungumál",
@@ -82,6 +132,7 @@ const I18N = {
       warning: "Viðvörun",
     },
     categories: {
+      grammar: "Málfræði",
       style: "Stíll",
       declension: "Beyging",
       language: "Tungumál",
@@ -125,8 +176,9 @@ const I18N = {
       "Gat ekki sótt rules-bundle.json. Opnaðu síðuna gegnum staðbundinn vefþjón (ekki beint sem skrá) og keyrðu node scripts/build-web.mjs ef skráin vantar.",
   },
   en: {
-    pageTitle: "Íslenska: Style, Declension and Numbers",
+    pageTitle: "Íslenska: Grammar, Style, Declension and Numbers",
     browserPill: "100% in browser",
+    browserPillBinOn: "Browser + BÍN (opt-in)",
     ruleCount: (n) => `${n} rules`,
     presetsLabel: "Examples",
     editorTitle: "Text to check",
@@ -147,10 +199,51 @@ const I18N = {
     langIs: "Icelandic",
     langEn: "English",
     langAll: "All",
+    tonePresetsLabel: "Optional tone presets (off by default)",
+    tonePresetsHint: "Only objective Icelandic errors run by default",
+    presetPlainLabel: "Everyday / plain Icelandic",
+    presetCasualLabel: "Casual contractions (Viltu)",
+    presetNoHypeLabel: "No ad-speak",
+    binSectionLabel: "BÍN live lookup (optional)",
+    binSectionSub: "Off by default · zero words sent unless enabled",
+    binToggleLabel: "Look up unknown words via Árnastofnun BÍN API",
+    binAttributionHint: `Attribution when active: ${BIN_ATTRIBUTION}.`,
+    binChecking: "Looking up unknown words in BÍN...",
+    binDone: (attempted, matched) =>
+      attempted === 0
+        ? `BÍN active · all words matched locally, 0 words sent (${BIN_ATTRIBUTION}).`
+        : matched === 0
+          ? `BÍN active · looked up ${attempted} unknown word(s), 0 entries returned (${BIN_ATTRIBUTION}).`
+          : `BÍN looked up ${attempted} unknown word(s), found ${matched} entry/entries (${BIN_ATTRIBUTION}).`,
+    binError: (msg) => `BÍN lookup failed (${msg}). Local offline checks remain active.`,
+    readabilityAria: "Readability and register",
+    readabilityLixLabel: "IS LIX",
+    readabilityRegisterLabel: "Register",
+    readabilityScoreLabel: "Score",
+    lixGrades: {
+      "very-easy": "very easy",
+      easy: "easy",
+      medium: "medium",
+      difficult: "difficult",
+      "very-difficult": "very difficult",
+    },
+    registers: {
+      everyday: "everyday",
+      "plain-public": "plain Icelandic",
+      "formal-officialese": "officialese",
+      "promotional-hype": "promotional",
+      formal: "formal",
+      bureaucratic: "bureaucratic",
+      "ai-translated": "AI-translated",
+      promotional: "promotional",
+      "ui-terse": "UI terse",
+    },
+    emptyNoRulesTitle: "No English style rules active",
+    emptyNoRulesSub: "No English style rules are bundled by default. Switch to Icelandic or Auto to check Icelandic text.",
     namesLabel: "Name declension",
     namesHint: "Brands and proper names checked for case",
     namesEmpty: "No names configured. Add a name below.",
-    namePlaceholder: "Name, e.g. Vaki",
+    namePlaceholder: "Name, e.g. Kári",
     customFormsOption: "Custom forms (nf,þf,þgf,ef)",
     customFormsPlaceholder: "nf,þf,þgf,ef (e.g. Maður,Mann,Manni,Manns)",
     customFormsTag: "custom",
@@ -174,6 +267,7 @@ const I18N = {
     undoBtn: "Undo",
     fixRemoved: "removed",
     footerText: "Runs fully in your browser. No text is sent to a server.",
+    footerTextBinOn: "Offline checks run in your browser. BÍN lookup is ON and sends up to 8 unknown words per check to bin.arnastofnun.is.",
     ariaUiLang: "Interface language",
     ariaPresets: "Example presets",
     ariaPaneLeft: "Input and options",
@@ -181,8 +275,9 @@ const I18N = {
     ariaPatternSelect: "Declension pattern",
     patternSuffixError: (name, suffix) => `"${name}" must end in ${suffix} for this pattern.`,
     patternInvalidError: (name) => `"${name}" does not match the selected declension pattern.`,
-    fixSummary: (total, styleCount, declCount) => {
+    fixSummary: (total, styleCount, declCount, grammarCount = 0) => {
       const parts = [];
+      if (grammarCount > 0) parts.push(`${grammarCount} grammar`);
       if (styleCount > 0) parts.push(`${styleCount} style`);
       if (declCount > 0) parts.push(`${declCount} declension`);
       const noun = total === 1 ? "fix applied" : "fixes applied";
@@ -191,6 +286,7 @@ const I18N = {
     fixMore: (n) => `+${n} more`,
     filters: {
       all: "All",
+      grammar: "Grammar",
       style: "Style",
       declension: "Declension",
       language: "Language",
@@ -201,6 +297,7 @@ const I18N = {
       warning: "Warning",
     },
     categories: {
+      grammar: "Grammar",
       style: "Style",
       declension: "Declension",
       language: "Language",
@@ -244,11 +341,24 @@ const CASE_NAMES_EN = {
 
 const PRESETS = [
   {
+    id: "engine-v2",
+    label: { is: "Málfræði v2", en: "Engine v2" },
+    scope: "all",
+    langMode: "auto",
+    names: [{ name: "Kári", pattern: "veikt-kk-i" }],
+    facts: "",
+    text: [
+      "Mig finnst þetta gott. Smelltu á tenglinum til að halda áfram.",
+      "Við bókuðum tvo nætur í gegnum bókunar kerfi hjá Kári.",
+      "Bókunin er gild. Það gildir í eina viku.",
+    ].join("\n"),
+  },
+  {
     id: "guesthouse",
     label: { is: "Gistihús", en: "Guesthouse" },
     scope: "all",
     langMode: "auto",
-    names: [{ name: "Vaki", pattern: "veikt-kk-i" }],
+    names: [{ name: "Kári", pattern: "veikt-kk-i" }],
     facts: [
       "Gistihúsið Sýnidæmi",
       "Tveggja manna herbergi kostar 24.900 kr. á nótt.",
@@ -256,8 +366,8 @@ const PRESETS = [
       "Morgunmatur er innifalinn og bílastæði eru ókeypis.",
     ].join("\n"),
     text: [
-      "Góðan daginn! Hjá Gistihúsinu Sýnidæmi kostar herbergið 29.900 kr. án vsk. \u2014 innritun er kl. 15.00.",
-      "Takk fyrir að prófa Vaki. Sendu okkur rafpóst ef þú vilt bóka og hafðu góðan dag!",
+      "Góðan daginn!! Hjá Gistihúsinu Sýnidæmi kostar herbergið 29,900 kr., og innritun er kl. 15.00.",
+      "Takk fyrir að prófa Kári. Sendu okkur rafpóst ef þú vilt bóka og hafðu góðan dag!",
     ].join("\n"),
   },
   {
@@ -274,7 +384,7 @@ const PRESETS = [
     text: [
       "Jöklaferðin með Saga er kl. 08.30-14.00 þann 03.12.2026 hjá Norðurferðum Sýnidæmi.",
       "Dagsferðirnar innifela akstur og verð per manneskju er 18.900 kr., en aukabúnaður kostar 2.500 kr.",
-      "Vilt þú bóka sæti? Ferðinni er aflýst sökum veðurs ef þarf.",
+      "Hvar get ég fundið upplýsingar um sæti? Ferðinni er aflýst sökum veðurs ef þarf.",
     ].join("\n"),
   },
   {
@@ -312,17 +422,17 @@ const PRESETS = [
     scope: "all",
     langMode: "auto",
     names: [
-      { name: "Vaki", pattern: "veikt-kk-i" },
+      { name: "Kári", pattern: "veikt-kk-i" },
       { name: "Saga", pattern: "veikt-kvk-a" },
       { name: "Hraun", pattern: "sterkt-hk-0" },
       { name: "Ólafur", pattern: "sterkt-kk-ur" },
     ],
     facts: "",
     text: [
-      "Kveðja frá nýja Vaki og takk fyrir að prófa Vöku.",
+      "Kveðja frá nýja Kári og takk fyrir að prófa Káru.",
       "Ferðin með Saga hefst við Hraun en við förum síðar til Hrauni.",
       "Hafðu samband við íslenska Ólafur og spyrðu um Ólafi á morgun.",
-      "Við Vaki svörum spurningum saman.",
+      "Við Kári svörum spurningum saman.",
     ].join("\n"),
   },
   {
@@ -331,7 +441,7 @@ const PRESETS = [
     scope: "product",
     langMode: "auto",
     names: [
-      { name: "Vaki", pattern: "veikt-kk-i" },
+      { name: "Kári", pattern: "veikt-kk-i" },
       { name: "Hraun", pattern: "sterkt-hk-0" },
     ],
     facts: [
@@ -342,25 +452,34 @@ const PRESETS = [
     text: [
       "Góðan daginn. Tveggja manna herbergi hjá Gistihúsinu Sýnidæmi kostar 24.900 kr. á nótt.",
       "Innritun er kl. 15.00 og útritun kl. 11.00.",
-      "Takk fyrir að prófa Vaka og senda okkur línu frá Hrauni. Hafðu samband ef eitthvað er.",
+      "Takk fyrir að prófa Kára og senda okkur línu frá Hrauni. Hafðu samband ef eitthvað er.",
     ].join("\n"),
   },
 ];
 
-const CATEGORY_ORDER = ["all", "style", "declension", "language", "numbers"];
+const CATEGORY_ORDER = ["all", "grammar", "style", "declension", "language", "numbers"];
 const SEVERITY_ORDER = { error: 0, warning: 1 };
-const CAT_SORT = { style: 0, declension: 1, language: 2, numbers: 3 };
+const CAT_SORT = { grammar: 0, style: 1, declension: 2, language: 3, numbers: 4 };
+const SUPERSEDED_OBLIQUE_IDS = new Set(["mer-langar", "mer-vantar", "mer-dreymdi", "mer-hlakkar"]);
 
 const state = {
   bundle: null,
+  resources: null,
+  binAdapter: null,
+  binEnabled: false,
+  binReqSeq: 0,
+  binTimer: null,
+  binAbortController: null,
   uiLang: "is",
   scope: "all",
   langMode: "auto",
+  enabledPresets: new Set(),
   activeFilter: "all",
   activePresetId: null,
   selectedFindingId: null,
-  names: [{ name: "Vaki", pattern: "veikt-kk-i" }],
+  names: [{ name: "Kári", pattern: "veikt-kk-i" }],
   findings: [],
+  scores: null,
   detected: { lang: "unknown", score: { is: 0, da: 0, en: 0 } },
   untracedCount: null,
   autoFixPreview: null,
@@ -401,6 +520,18 @@ const dom = {
   langIsBtn: document.getElementById("langIsBtn"),
   langEnBtn: document.getElementById("langEnBtn"),
   langAllBtn: document.getElementById("langAllBtn"),
+  tonePresetsLabel: document.getElementById("tonePresetsLabel"),
+  tonePresetsHint: document.getElementById("tonePresetsHint"),
+  tonePresetsGroup: document.getElementById("tonePresetsGroup"),
+  presetPlainLabel: document.getElementById("presetPlainLabel"),
+  presetCasualLabel: document.getElementById("presetCasualLabel"),
+  presetNoHypeLabel: document.getElementById("presetNoHypeLabel"),
+  binSectionLabel: document.getElementById("binSectionLabel"),
+  binSectionSub: document.getElementById("binSectionSub"),
+  binToggleCheck: document.getElementById("binToggleCheck"),
+  binToggleLabel: document.getElementById("binToggleLabel"),
+  binAttributionHint: document.getElementById("binAttributionHint"),
+  binStatusLine: document.getElementById("binStatusLine"),
   namesLabel: document.getElementById("namesLabel"),
   namesHint: document.getElementById("namesHint"),
   namesChips: document.getElementById("namesChips"),
@@ -426,6 +557,13 @@ const dom = {
   metricNumbersCard: document.getElementById("metricNumbersCard"),
   metricNumbersLabel: document.getElementById("metricNumbersLabel"),
   metricNumbers: document.getElementById("metricNumbers"),
+  readabilityStrip: document.getElementById("readabilityStrip"),
+  readabilityLixLabel: document.getElementById("readabilityLixLabel"),
+  readabilityLixVal: document.getElementById("readabilityLixVal"),
+  readabilityRegisterLabel: document.getElementById("readabilityRegisterLabel"),
+  readabilityRegisterVal: document.getElementById("readabilityRegisterVal"),
+  readabilityScoreLabel: document.getElementById("readabilityScoreLabel"),
+  readabilityScoreVal: document.getElementById("readabilityScoreVal"),
   autoFixBtn: document.getElementById("autoFixBtn"),
   copyBtn: document.getElementById("copyBtn"),
   copyBtnText: document.getElementById("copyBtnText"),
@@ -477,12 +615,23 @@ function offsetFromLineCol(lineStarts, line, column, maxLen) {
   return Math.max(0, Math.min(maxLen, base + Math.max(0, column - 1)));
 }
 
+function activeIcelandicRules() {
+  if (!state.bundle) return [];
+  const rules = [...state.bundle.is];
+  for (const preset of state.enabledPresets) {
+    const extra = state.bundle.presets?.[preset];
+    if (Array.isArray(extra)) rules.push(...extra);
+  }
+  return rules;
+}
+
 function activeStyleConfig() {
   if (!state.bundle) return { rules: [], scope: state.scope };
-  if (state.langMode === "is") return { rules: state.bundle.is, scope: state.scope };
+  const isRules = activeIcelandicRules();
+  if (state.langMode === "is") return { rules: isRules, scope: state.scope };
   if (state.langMode === "en") return { rules: state.bundle.en, scope: state.scope };
-  if (state.langMode === "all") return { rules: [...state.bundle.is, ...state.bundle.en], scope: state.scope };
-  return { rules: [...state.bundle.is, ...state.bundle.en], scope: state.scope, lang: "auto" };
+  if (state.langMode === "all") return { rules: [...isRules, ...state.bundle.en], scope: state.scope };
+  return { rules: [...isRules, ...state.bundle.en], scope: state.scope, lang: "auto" };
 }
 
 function activeDeclensionConfig() {
@@ -585,22 +734,81 @@ function diffReplacements(before, after) {
   return [];
 }
 
+function detectPastedFormat(text) {
+  if (!text) return "plain";
+  if (visibleText("doc.md", text) !== text) return "markdown";
+  if (visibleText("doc.html", text) !== text) return "html";
+  return "plain";
+}
+
+function webFileName(format) {
+  if (format === "html") return "input.html";
+  if (format === "markdown") return "input.md";
+  return undefined;
+}
+
+function activeV2Options(text = "") {
+  const styleOpts = activeStyleConfig();
+  const format = detectPastedFormat(text);
+  return {
+    profile: state.scope === "product" ? "web-copy" : "objective",
+    format,
+    fileName: webFileName(format),
+    rules: styleOpts.rules,
+    presets: [],
+    scope: state.scope,
+    lang: state.langMode === "all" ? "all" : state.langMode,
+    names: state.langMode === "en" ? [] : state.names,
+    enabledModules: {
+      style: false,
+      declension: false,
+      syntax: state.langMode !== "en",
+      numerals: state.langMode !== "en",
+      splitCompounds: state.langMode !== "en",
+      pronounCohesion: state.langMode !== "en",
+      numbersLocale: state.langMode !== "en",
+      readability: true,
+    },
+  };
+}
+
 function computeAutoFix(text) {
   if (!state.bundle || !text) {
-    return { fixedText: text, changed: false, styleChanges: [], declChanges: [] };
+    return { fixedText: text, changed: false, styleChanges: [], declChanges: [], grammarChanges: [] };
   }
   const styleOpts = activeStyleConfig();
-  const afterStyle = rewriteStyle(text, styleOpts);
+  const format1 = detectPastedFormat(text);
+  const doc1 = tokenize(text, { format: format1 });
+  const afterStyle = rewriteStyle(text, {
+    ...styleOpts,
+    fileName: webFileName(format1),
+    maskedText: doc1.maskedText,
+  });
   const styleChanges = diffReplacements(text, afterStyle);
 
+  let afterGrammar = afterStyle;
+  let grammarChanges = [];
+  if (state.resources && state.langMode !== "en") {
+    const v2 = analyzeCore(afterStyle, activeV2Options(afterStyle), state.resources);
+    afterGrammar = v2.applySafeFixes();
+    grammarChanges = diffReplacements(afterStyle, afterGrammar);
+  }
+
   const declOpts = activeDeclensionConfig();
-  let afterDecl = afterStyle;
+  let afterDecl = afterGrammar;
   let declChanges = [];
   if (declOpts) {
-    const fixableDecl = checkDeclension(afterStyle, declOpts).filter(
+    const format3 = detectPastedFormat(afterGrammar);
+    const doc3 = tokenize(afterGrammar, { format: format3 });
+    const maskedDeclOpts = {
+      ...declOpts,
+      fileName: webFileName(format3),
+      maskedText: doc3.maskedText,
+    };
+    const fixableDecl = checkDeclension(afterGrammar, maskedDeclOpts).filter(
       (h) => h.level === "error" && h.expected.length === 1,
     );
-    afterDecl = fixDeclension(afterStyle, declOpts);
+    afterDecl = fixDeclension(afterGrammar, maskedDeclOpts);
     declChanges = fixableDecl.map((h) => ({ from: h.found, to: h.expected[0] }));
   }
 
@@ -609,6 +817,7 @@ function computeAutoFix(text) {
     changed: afterDecl !== text,
     styleChanges,
     declChanges,
+    grammarChanges,
   };
 }
 
@@ -634,6 +843,7 @@ function runAnalysis() {
 
   if (!state.bundle) {
     state.findings = [];
+    state.scores = null;
     state.detected = { lang: "unknown", score: { is: 0, da: 0, en: 0 } };
     state.untracedCount = null;
     state.autoFixPreview = null;
@@ -642,19 +852,66 @@ function runAnalysis() {
   }
 
   const trimmed = text.trim();
-  const detected = trimmed ? detectLanguage(text) : { lang: "unknown", score: { is: 0, da: 0, en: 0 } };
+  const format = detectPastedFormat(text);
+  const fileName = webFileName(format);
+  let doc = null;
+  let v2 = null;
+  if (trimmed) {
+    if (state.resources) {
+      v2 = analyzeCore(text, activeV2Options(text), state.resources);
+      doc = v2.tokens;
+    } else {
+      doc = tokenize(text, { format });
+    }
+  }
+  const visibleForScans = doc ? doc.maskedText.replace(/\u0000/g, " ") : text;
+  const detected = trimmed && visibleForScans.trim()
+    ? detectLanguage(visibleForScans)
+    : { lang: "unknown", score: { is: 0, da: 0, en: 0 } };
   state.detected = detected;
 
   const findings = [];
   const lineStarts = buildLineStarts(text);
+  state.scores = null;
 
   if (trimmed) {
-    // 1. Style checks
+    // 0. Engine v2 structural checks (syntax, numerals, cohesion, locale numbers, readability)
+    let obliqueSpans = [];
+    if (v2) {
+      state.scores = v2.scores;
+      for (const d of v2.diagnostics) {
+        if (d.module === "syntax" && d.category === "oblique-subject") {
+          obliqueSpans.push([d.start, d.end]);
+        }
+        const category = d.module === "numbers" ? "numbers" : "grammar";
+        findings.push({
+          category,
+          severity: d.severity === "error" ? "error" : "warning",
+          code: d.ruleId,
+          line: d.line,
+          column: d.col,
+          start: d.start,
+          end: d.end,
+          match: d.match,
+          why: state.uiLang === "is" && d.messageIs ? d.messageIs : d.message,
+          suggest: d.suggest || "",
+        });
+      }
+    }
+
+    // 1. Style checks (dedup narrow v1 oblique regexes when structural Module 3 already flagged them)
     const styleOpts = activeStyleConfig();
-    const styleHits = checkStyle(text, styleOpts);
+    const styleHits = checkStyle(text, {
+      ...styleOpts,
+      fileName,
+      maskedText: doc?.maskedText,
+    });
     for (const h of styleHits) {
       const start = offsetFromLineCol(lineStarts, h.line, h.column, text.length);
       const end = Math.min(text.length, start + h.match.length);
+      if (SUPERSEDED_OBLIQUE_IDS.has(h.rule) && obliqueSpans.some(([s, e]) => start < e && end > s)) {
+        continue;
+      }
       findings.push({
         category: "style",
         severity: h.severity === "warning" || h.severity === "warn" ? "warning" : "error",
@@ -672,7 +929,11 @@ function runAnalysis() {
     // 2. Declension checks
     const declOpts = activeDeclensionConfig();
     if (declOpts) {
-      const declHits = checkDeclension(text, declOpts);
+      const declHits = checkDeclension(text, {
+        ...declOpts,
+        fileName,
+        maskedText: doc?.maskedText,
+      });
       for (const h of declHits) {
         const start = h.index;
         const end = Math.min(text.length, start + h.found.length);
@@ -703,14 +964,12 @@ function runAnalysis() {
     else if (state.langMode === "en") expectedLang = "en";
     else if (state.langMode === "auto" && detected.lang !== "unknown") expectedLang = detected.lang;
 
-    if (expectedLang) {
-      const foreign = foreignSentences(text, expectedLang);
-      let cursor = 0;
+    if (expectedLang && visibleForScans.trim()) {
+      const foreign = foreignSentences(visibleForScans, expectedLang);
       for (const f of foreign) {
-        let idx = text.indexOf(f.sentence, cursor);
-        if (idx === -1) idx = text.indexOf(f.sentence);
+        const idx = typeof f.start === "number" ? f.start : visibleForScans.indexOf(f.sentence);
         if (idx === -1) continue;
-        cursor = idx + f.sentence.length;
+        const endIdx = typeof f.end === "number" ? f.end : Math.min(text.length, idx + f.sentence.length);
         const pos = lineCol(text, idx);
         findings.push({
           category: "language",
@@ -719,8 +978,8 @@ function runAnalysis() {
           line: pos.line,
           column: pos.column,
           start: idx,
-          end: Math.min(text.length, idx + f.sentence.length),
-          match: f.sentence,
+          end: endIdx,
+          match: text.slice(idx, endIdx),
           why: t().langMixWhy(f.lang, expectedLang),
           suggest: t().langMixSuggest(expectedLang),
           rawForeign: { lang: f.lang, expectedLang },
@@ -730,7 +989,7 @@ function runAnalysis() {
 
     // 4. Number / clock / date tracing against optional facts
     if (facts.trim().length > 0) {
-      const untraced = untracedNumbers(text, [facts]);
+      const untraced = untracedNumbers(visibleForScans, [facts]);
       state.untracedCount = untraced.length;
       for (const u of untraced) {
         const pos = lineCol(text, u.index);
@@ -774,6 +1033,78 @@ function runAnalysis() {
   state.autoFixPreview = computeAutoFix(text);
 
   renderAllResults();
+  scheduleBinLookup(text);
+}
+
+function cancelPendingBinLookup() {
+  if (state.binTimer !== null) {
+    clearTimeout(state.binTimer);
+    state.binTimer = null;
+  }
+  state.binReqSeq++;
+  if (state.binAbortController) {
+    state.binAbortController.abort(new Error("cancelled"));
+    state.binAbortController = null;
+  }
+}
+
+function scheduleBinLookup(text) {
+  cancelPendingBinLookup();
+  if (!state.binEnabled || !state.resources) {
+    dom.binStatusLine.classList.add("is-hidden");
+    dom.binStatusLine.textContent = "";
+    return;
+  }
+  const trimmed = text.trim();
+  if (!trimmed) {
+    dom.binStatusLine.classList.add("is-hidden");
+    dom.binStatusLine.textContent = "";
+    return;
+  }
+  dom.binStatusLine.classList.remove("is-hidden");
+  dom.binStatusLine.textContent = t().binChecking;
+  const seq = state.binReqSeq;
+  state.binTimer = setTimeout(async () => {
+    state.binTimer = null;
+    if (seq !== state.binReqSeq || !state.binEnabled) return;
+    if (!state.binAdapter) {
+      state.binAdapter = createBinApiAdapter({
+        allowExternalData: true,
+        maxLookupsPerDoc: 8,
+        knownLookup: createKnownWordChecker(state.resources),
+      });
+    }
+    const controller = new AbortController();
+    state.binAbortController = controller;
+    try {
+      const res = await analyzeWithBridgesCore(
+        text,
+        activeV2Options(text),
+        state.resources,
+        [state.binAdapter],
+        { allowExternalData: true, timeoutMs: 5000, signal: controller.signal },
+      );
+      if (seq !== state.binReqSeq || !state.binEnabled || controller.signal.aborted) return;
+      const st = res.bridgeStatus?.[0];
+      if (st?.aborted) return;
+      if (st && !st.ok) {
+        dom.binStatusLine.textContent = t().binError(st.error || "lookup failed");
+      } else {
+        const attempted = st?.stats?.attempted ?? (res.enrichments ?? []).length;
+        const matched = (res.enrichments ?? []).length;
+        dom.binStatusLine.textContent = t().binDone(attempted, matched);
+      }
+      dom.binStatusLine.classList.remove("is-hidden");
+    } catch (err) {
+      if (seq !== state.binReqSeq || !state.binEnabled || controller.signal.aborted) return;
+      dom.binStatusLine.textContent = t().binError(err?.message || "network");
+      dom.binStatusLine.classList.remove("is-hidden");
+    } finally {
+      if (state.binAbortController === controller) {
+        state.binAbortController = null;
+      }
+    }
+  }, 260);
 }
 
 function updateTextStats(text) {
@@ -881,11 +1212,25 @@ function renderSummaryStrip() {
         : hasText
           ? " is-clean"
           : "");
+
+  if (hasText && state.scores) {
+    const lix = state.scores.readabilityLix;
+    const gradeLabel = t().lixGrades[lix.grade] ?? lix.grade;
+    dom.readabilityLixVal.textContent = `${lix.icelandicAdjusted} (${gradeLabel})`;
+    dom.readabilityRegisterVal.textContent = t().registers[state.scores.register] ?? state.scores.register;
+    dom.readabilityScoreVal.textContent = `${state.scores.overallScore} / 100`;
+  } else {
+    dom.readabilityLixVal.textContent = "-";
+    dom.readabilityRegisterVal.textContent = "-";
+    dom.readabilityScoreVal.textContent = "-";
+  }
 }
 
 function renderActionBar() {
   const preview = state.autoFixPreview;
-  const fixCount = preview ? preview.styleChanges.length + preview.declChanges.length : 0;
+  const fixCount = preview
+    ? preview.styleChanges.length + preview.declChanges.length + (preview.grammarChanges?.length ?? 0)
+    : 0;
   const canFix = Boolean(preview && preview.changed);
 
   dom.autoFixBtn.disabled = !canFix;
@@ -904,9 +1249,14 @@ function renderFixBanner() {
     dom.fixDiffList.replaceChildren();
     return;
   }
-  const allChanges = [...last.styleChanges, ...last.declChanges];
+  const allChanges = [...(last.grammarChanges ?? []), ...last.styleChanges, ...last.declChanges];
   const total = Math.max(1, allChanges.length);
-  dom.fixBannerTitle.textContent = t().fixSummary(total, last.styleChanges.length, last.declChanges.length);
+  dom.fixBannerTitle.textContent = t().fixSummary(
+    total,
+    last.styleChanges.length,
+    last.declChanges.length,
+    last.grammarChanges?.length ?? 0,
+  );
   dom.undoFixBtn.textContent = t().undoBtn;
   dom.fixDiffList.replaceChildren();
 
@@ -952,6 +1302,7 @@ function renderFixBanner() {
 function renderFilterBar() {
   const counts = {
     all: state.findings.length,
+    grammar: 0,
     style: 0,
     declension: 0,
     language: 0,
@@ -1006,6 +1357,19 @@ function renderFindingsList() {
   }
 
   if (state.findings.length === 0) {
+    const styleCfg = activeStyleConfig();
+    if (state.langMode === "en" && styleCfg.rules.length === 0) {
+      dom.findingsList.append(
+        el(
+          "div",
+          { className: "empty-state" },
+          el("span", { className: "empty-icon", "aria-hidden": "true" }, "i"),
+          el("p", { className: "empty-title" }, t().emptyNoRulesTitle),
+          el("p", { className: "empty-sub" }, t().emptyNoRulesSub),
+        ),
+      );
+      return;
+    }
     dom.findingsList.append(
       el(
         "div",
@@ -1306,6 +1670,11 @@ function applyPreset(presetId) {
   runAnalysis();
 }
 
+function syncPrivacyDisclosure() {
+  dom.browserPillText.textContent = state.binEnabled ? t().browserPillBinOn : t().browserPill;
+  dom.footerText.textContent = state.binEnabled ? t().footerTextBinOn : t().footerText;
+}
+
 function applyUiLanguage(lang) {
   state.uiLang = lang === "en" ? "en" : "is";
   document.documentElement.lang = state.uiLang;
@@ -1313,8 +1682,8 @@ function applyUiLanguage(lang) {
 
   syncToggleGroup(dom.uiLangToggle, "uiLang", state.uiLang);
 
-  dom.browserPillText.textContent = t().browserPill;
-  dom.ruleCountPill.textContent = t().ruleCount(state.bundle ? state.bundle.counts.is : 0);
+  syncPrivacyDisclosure();
+  dom.ruleCountPill.textContent = t().ruleCount(activeStyleConfig().rules.length);
   dom.presetsLabel.textContent = t().presetsLabel;
   dom.editorTitle.textContent = t().editorTitle;
   dom.editorInput.placeholder = t().editorPlaceholder;
@@ -1332,6 +1701,19 @@ function applyUiLanguage(lang) {
   dom.langIsBtn.textContent = t().langIs;
   dom.langEnBtn.textContent = t().langEn;
   dom.langAllBtn.textContent = t().langAll;
+  dom.tonePresetsLabel.textContent = t().tonePresetsLabel;
+  dom.tonePresetsHint.textContent = t().tonePresetsHint;
+  dom.presetPlainLabel.textContent = t().presetPlainLabel;
+  dom.presetCasualLabel.textContent = t().presetCasualLabel;
+  dom.presetNoHypeLabel.textContent = t().presetNoHypeLabel;
+  dom.binSectionLabel.textContent = t().binSectionLabel;
+  dom.binSectionSub.textContent = t().binSectionSub;
+  dom.binToggleLabel.textContent = t().binToggleLabel;
+  dom.binAttributionHint.textContent = t().binAttributionHint;
+  dom.readabilityStrip.setAttribute("aria-label", t().readabilityAria);
+  dom.readabilityLixLabel.textContent = t().readabilityLixLabel;
+  dom.readabilityRegisterLabel.textContent = t().readabilityRegisterLabel;
+  dom.readabilityScoreLabel.textContent = t().readabilityScoreLabel;
   dom.namesLabel.textContent = t().namesLabel;
   dom.namesHint.textContent = t().namesHint;
   dom.nameInput.placeholder = t().namePlaceholder;
@@ -1347,7 +1729,7 @@ function applyUiLanguage(lang) {
   dom.metricNumbersLabel.textContent = t().metricNumbersLabel;
   dom.copyBtnText.textContent = t().copyBtn;
   dom.undoFixBtn.textContent = t().undoBtn;
-  dom.footerText.textContent = t().footerText;
+  syncPrivacyDisclosure();
   dom.uiLangToggle.setAttribute("aria-label", t().ariaUiLang);
   dom.presetsSection.setAttribute("aria-label", t().ariaPresets);
   dom.paneLeft.setAttribute("aria-label", t().ariaPaneLeft);
@@ -1423,6 +1805,7 @@ function wireEvents() {
   });
 
   dom.editorInput.addEventListener("input", () => {
+    cancelPendingBinLookup();
     state.activePresetId = null;
     state.lastFix = null;
     renderPresets();
@@ -1465,7 +1848,24 @@ function wireEvents() {
     if (!btn) return;
     state.langMode = btn.dataset.langMode;
     syncToggleGroup(dom.langModeToggle, "langMode", state.langMode);
+    dom.ruleCountPill.textContent = t().ruleCount(activeStyleConfig().rules.length);
     runAnalysis();
+  });
+
+  dom.tonePresetsGroup.addEventListener("change", (e) => {
+    const input = e.target.closest("input[data-tone-preset]");
+    if (!input) return;
+    const preset = input.dataset.tonePreset;
+    if (input.checked) state.enabledPresets.add(preset);
+    else state.enabledPresets.delete(preset);
+    dom.ruleCountPill.textContent = t().ruleCount(activeStyleConfig().rules.length);
+    runAnalysis();
+  });
+
+  dom.binToggleCheck.addEventListener("change", () => {
+    state.binEnabled = Boolean(dom.binToggleCheck.checked);
+    syncPrivacyDisclosure();
+    scheduleBinLookup(dom.editorInput.value);
   });
 
   dom.patternSelect.addEventListener("change", updateCustomFormsVisibility);
@@ -1505,6 +1905,7 @@ function wireEvents() {
       previousText: before,
       styleChanges: result.styleChanges,
       declChanges: result.declChanges,
+      grammarChanges: result.grammarChanges ?? [],
     };
     dom.editorInput.value = result.fixedText;
     state.selectedFindingId = null;
@@ -1535,8 +1936,20 @@ async function init() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bundle = await res.json();
     state.bundle = bundle;
+    const headIndex = buildHeadIndex(bundle.compoundHeads);
+    const countableIndex = buildCountableIndex(bundle.countableNouns, headIndex);
+    state.resources = {
+      isRules: bundle.is,
+      presetRulesMap: bundle.presets,
+      governors: bundle.governors,
+      modifiers: bundle.modifiers,
+      headIndex,
+      countableIndex,
+      syntaxFrames: bundle.syntaxFrames,
+      splitData: bundle.splitCompounds,
+    };
     dom.ruleCountPill.textContent = t().ruleCount(bundle.counts.is);
-    applyPreset("guesthouse");
+    applyPreset("engine-v2");
   } catch {
     dom.loadError.textContent = t().loadError;
     dom.loadError.classList.remove("is-hidden");

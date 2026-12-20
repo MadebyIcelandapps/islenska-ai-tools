@@ -1,5 +1,6 @@
 {
- "_comment": "Uncontracted questions ('Vilt þú ...?') that sound stiff or translated. Everyday Icelandic writes 'Viltu ...?'. Format: see README. basis: native = recent Icelandic text backs the rule (counts in rules/evidence.json); house = the product owner's decision; grammar = standard spelling and grammar.",
+ "_comment": "Opt-in casual Icelandic preset (OFF by default, warning only). Suggests everyday contracted questions ('Vilt þú' -> 'Viltu').",
+ "preset": "casual",
  "group": "contraction",
  "rules": [
   {
@@ -28,7 +29,8 @@
      "Viltu bóka herbergi?",
      "Það vilt þú ekki."
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-ert",
@@ -54,7 +56,8 @@
     "good": [
      "Ertu að leita að gistingu?"
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-veist",
@@ -80,7 +83,8 @@
     "good": [
      "Veistu hvenær rútan fer?"
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-átt",
@@ -106,7 +110,8 @@
     "good": [
      "Áttu bókun hjá okkur?"
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-kannt",
@@ -132,7 +137,8 @@
     "good": [
      "Kanntu að nota kerfið?"
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-þarft",
@@ -158,7 +164,8 @@
     "good": [
      "Þarftu aðstoð við bókunina?"
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-mátt",
@@ -184,7 +191,8 @@
     "good": [
      "Máttu koma með hundinn?"
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-skalt",
@@ -210,7 +218,8 @@
     "good": [
      "Skaltu fara á morgun?"
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-sérð",
@@ -236,7 +245,8 @@
     "good": [
      "Sérðu laus herbergi í ágúst?"
     ]
-   }
+   },
+   "preset": "casual"
   },
   {
    "id": "uncontracted-manst",
@@ -262,7 +272,8 @@
     "good": [
      "Manstu hvenær innritun hefst?"
     ]
-   }
+   },
+   "preset": "casual"
   }
  ]
 }

@@ -31,7 +31,7 @@ test("bundled eval suite covers 84+ synthetic cases across all 5 domains with or
   assert.ok(suite.cases.length >= 84, `expected at least 84 cases, got ${suite.cases.length}`);
   const originalIds = [
     "is-price", "is-no-accents", "is-unknown-pets", "is-unknown-price",
-    "is-breakfast", "is-vat", "is-dates", "is-book-no-claim",
+    "is-breakfast", "is-price-format", "is-dates", "is-book-no-claim",
     "is-try-name", "is-multi-turn", "en-price", "is-thanks",
     "is-parking", "is-parking-ascii",
   ];
@@ -73,12 +73,13 @@ test("runSuite counts passed, failed, missing and rich breakdowns", () => {
   assert.equal(all.byGroup.facts.passRate, 100);
   assert.equal(all.byCheck.language.total, suite.cases.length);
   assert.equal(all.byCheck.language.passRate, 100);
-  assert.equal(all.byCheck.style.total, suite.cases.length);
+  const isCaseCount = suite.cases.filter((c) => c.language === "is").length;
+  assert.equal(all.byCheck.style.total, isCaseCount);
   assert.equal(all.byCheck.style.passRate, 100);
   assert.ok(all.byCheck.global.total >= suite.cases.length * 2);
   assert.ok(all.byCheck.must.total > 0);
 
-  const some = runSuite(suite, { "is-price": bad["is-price"].reply, "is-vat": good["is-vat"] });
+  const some = runSuite(suite, { "is-price": bad["is-price"].reply, "is-price-format": good["is-price-format"] });
   assert.equal(some.scored, 2);
   assert.equal(some.passed, 1);
   assert.equal(some.failed.length, 1);
@@ -110,18 +111,29 @@ test("style rules are filtered by case language, deduplicated, and cached per su
       { id: "is-1", language: "is", message: "Hvenær er innritun?" },
     ],
   };
-  // English reply with 3pm and Sýnidæmi's must NOT fail Icelandic am-pm or english-possessive rules.
+  // English reply with 3pm and Sýnidæmi's must NOT fail Icelandic am-pm or english-possessive rules,
+  // and since loadRules("en") is empty, style check is skipped rather than given a free pass.
   const enResults = runChecks(customSuite, customSuite.cases[0], "Check-in at Sýnidæmi's guesthouse is from 3pm.");
   assert.deepEqual(enResults.filter((r) => !r.pass), []);
+  assert.equal(enResults.some((r) => r.check === "style"), false);
 
-  // Long dash must only fire once (not duplicated across is + en rulesets).
-  const isDash = runChecks(customSuite, customSuite.cases[1], "Innritun — kl. 15:00.");
-  const styleSummary = isDash.find((r) => r.check === "style");
+  // Custom English style rules DO run on English cases.
+  const customEnSuite = {
+    styleRules: [{ lang: "en", rules: [{ id: "no-synergy", why: "Avoid corporate filler.", pattern: "{LB}synergy{RB}", severity: "error" }] }],
+    cases: [{ id: "en-custom", language: "en", message: "Tell me about your team." }],
+  };
+  const enCustomFail = runChecks(customEnSuite, customEnSuite.cases[0], "We bring synergy to every guest.");
+  assert.equal(enCustomFail.find((r) => r.check === "style").pass, false);
+  assert.equal(enCustomFail.find((r) => r.check === "style:no-synergy").pass, false);
+
+  // Icelandic objective style hit fires once with clean count.
+  const isBadClock = runChecks(customSuite, customSuite.cases[1], "Innritun er kl. 3pm.");
+  const styleSummary = isBadClock.find((r) => r.check === "style");
   assert.equal(styleSummary.pass, false);
-  assert.equal(styleSummary.detail, "1 house-style hit(s)");
-  const longDash = isDash.find((r) => r.check === "style:long-dash");
-  assert.equal(longDash.pass, false);
-  assert.equal(longDash.detail.split("; ").length, 1);
+  assert.equal(styleSummary.detail, "1 style hit(s)");
+  const amPm = isBadClock.find((r) => r.check === "style:am-pm");
+  assert.equal(amPm.pass, false);
+  assert.equal(amPm.detail.split("; ").length, 1);
 
   // Deduplication also collapses duplicate hits from custom rules with same id/location/match.
   const dupRuleSuite = {
@@ -132,7 +144,7 @@ test("style rules are filtered by case language, deduplicated, and cached per su
     cases: [{ id: "en-dup", language: "en", message: "test" }],
   };
   const dupRes = runChecks(dupRuleSuite, dupRuleSuite.cases[0], "This is foo for you.");
-  assert.equal(dupRes.find((r) => r.check === "style").detail, "1 house-style hit(s)");
+  assert.equal(dupRes.find((r) => r.check === "style").detail, "1 style hit(s)");
 
   // Rules are cached per suite object (no re-read from disk on repeated runChecks calls).
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "islenska-rules-cache-"));
@@ -164,7 +176,7 @@ test("byCheck aggregates mustNot cleanly", () => {
 test("declension runs only on Icelandic cases and domain facts/names are isolated", () => {
   const domSuite = {
     facts: "Herbergi kostar 24.900 kr.",
-    names: [{ name: "Vaki", pattern: "veikt-kk-i" }],
+    names: [{ name: "Kári", pattern: "veikt-kk-i" }],
     domains: {
       shop: {
         facts: "Peysa kostar 14.900 kr.",
@@ -182,7 +194,7 @@ test("declension runs only on Icelandic cases and domain facts/names are isolate
   const leak = runChecks(domSuite, domSuite.cases[0], "Peysan kostar 24.900 kr.");
   assert.equal(leak.find((r) => r.check === "numbers").pass, false);
 
-  // Shop domain uses Saga, not Vaki: "hjá Saga" fails declension, "hjá Sögu" passes.
+  // Shop domain uses Saga, not Kári: "hjá Saga" fails declension, "hjá Sögu" passes.
   const badSaga = runChecks(domSuite, domSuite.cases[0], "Peysan kostar 14.900 kr. hjá Saga.");
   assert.equal(badSaga.find((r) => r.check === "declension").pass, false);
   const okSaga = runChecks(domSuite, domSuite.cases[0], "Peysan kostar 14.900 kr. hjá Sögu.");
@@ -193,7 +205,7 @@ test("declension runs only on Icelandic cases and domain facts/names are isolate
   assert.equal(enShop.find((r) => r.check === "declension"), undefined);
 
   // Case without domain keeps backwards-compatible suite.facts and suite.names.
-  const legacy = runChecks(domSuite, domSuite.cases[2], "Herbergi kostar 24.900 kr. hjá Vaki.");
+  const legacy = runChecks(domSuite, domSuite.cases[2], "Herbergi kostar 24.900 kr. hjá Kári.");
   assert.equal(legacy.find((r) => r.check === "numbers").pass, true);
   assert.equal(legacy.find((r) => r.check === "declension").pass, false);
 });
@@ -367,19 +379,33 @@ test("prototype keys (__proto__, constructor, toString) are handled safely in pa
 });
 
 test("suite.styleRules cache invalidates on in-place array mutation and does not cache mutable inline rule objects", () => {
-  const mutSuite = {
-    styleRules: ["is"],
-    cases: [{ id: "en-1", language: "en", message: "How much is the room?" }],
-  };
-  // With only ["is"], English house-style rules (like "vat-claim") are not active yet.
-  const before = runChecks(mutSuite, mutSuite.cases[0], "The room is 24,900 ISK incl. VAT.");
-  assert.equal(before.find((r) => r.check === "style").pass, true);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "islenska-mut-rules-"));
+  const customEnFile = path.join(dir, "custom-en.json");
+  try {
+    fs.writeFileSync(
+      customEnFile,
+      JSON.stringify({
+        lang: "en",
+        rules: [{ id: "custom-ban", why: "Custom English rule banning synergy.", pattern: "{LB}synergy{RB}", severity: "error" }],
+      }),
+    );
+    const mutSuite = {
+      styleRules: ["is"],
+      cases: [{ id: "en-1", language: "en", message: "How much is the room?" }],
+    };
+    // With only ["is"], no English style rules are active yet so style check is skipped (no free pass).
+    const before = runChecks(mutSuite, mutSuite.cases[0], "The room offers great synergy for 24,900 ISK.");
+    assert.equal(before.find((r) => r.check === "style"), undefined);
 
-  // Mutate suite.styleRules in place by pushing "en"
-  mutSuite.styleRules.push("en");
-  const after = runChecks(mutSuite, mutSuite.cases[0], "The room is 24,900 ISK incl. VAT.");
-  assert.equal(after.find((r) => r.check === "style").pass, false);
-  assert.equal(after.find((r) => r.check === "style:vat-claim").pass, false);
+    // Mutate suite.styleRules in place by pushing a custom rule file path.
+    mutSuite.styleRules.push(customEnFile);
+    const after = runChecks(mutSuite, mutSuite.cases[0], "The room offers great synergy for 24,900 ISK.");
+    assert.equal(after.find((r) => r.check === "style").pass, false);
+    assert.equal(after.find((r) => r.check === "style:custom-ban").pass, false);
+  } finally {
+    if (fs.existsSync(customEnFile)) fs.unlinkSync(customEnFile);
+    fs.rmdirSync(dir);
+  }
 
   // Mutate an inline rule object inside styleRules in place
   const inlineRules = [{ id: "ban-foo", why: "no foo", pattern: "foo", severity: "error" }];

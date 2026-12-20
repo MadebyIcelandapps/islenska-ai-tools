@@ -1,0 +1,102 @@
+{
+ "_comment": "Objective Icelandic mistranslations and ungrammatical back-formations. Format: see README. basis: native = recent Icelandic text backs the rule (counts in rules/evidence.json).",
+ "group": "mistranslation",
+ "rules": [
+  {
+   "id": "heimilisfang-url",
+   "group": "mistranslation",
+   "why": "A web address is 'slóð', not 'heimilisfang' (a street address). Calque of English 'address'.",
+   "pattern": "{LB}(?:vef|net)heimilisfang\\p{L}*|{LB}heimilisfang\\p{L}*\\s+(?:síðunnar|vefsins|vefsíðunnar|tengilsins){RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "slóð",
+   "basis": "native",
+   "origin": "ours",
+   "evidence": {
+    "flagged": "[lemma=\"vefheimilisfang\"]",
+    "natural": "[lemma=\"vefslóð\"]"
+   },
+   "examples": {
+    "bad": [
+     "Settu inn vefheimilisfang síðunnar.",
+     "Heimilisfang vefsins er rangt."
+    ],
+    "good": [
+     "Slóðin á síðuna er röng.",
+     "Heimilisfangið er rangt."
+    ]
+   }
+  },
+  {
+   "id": "nidurhala",
+   "group": "mistranslation",
+   "why": "'Niðurhala' is a clumsy back-formation. Say 'sækja' or 'hlaða niður'.",
+   "pattern": "{LB}niðurhal(?:a|aðu|ið|ar|aði|að){RB}",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "sækja, hlaða niður",
+   "basis": "native",
+   "origin": "ai",
+   "evidence": {
+    "flagged": "[lemma=\"niðurhala\"]",
+    "natural": "[word=\"hlaða\" %c][word=\"niður\" %c]"
+   },
+   "examples": {
+    "bad": [
+     "Niðurhalaðu appinu hér."
+    ],
+    "good": [
+     "Sæktu appið hér."
+    ]
+   }
+  },
+  {
+   "id": "sokn-pickup",
+   "group": "mistranslation",
+   "why": "'Sókn' means attack or parish, not a pickup. Say 'sótt', 'akstur frá hótelinu' or 'pick-up'.",
+   "pattern": "{LB}(?:er|fá|fæ|með|án|innifalin\\p{L}*)\\s+sókn{RB}|{LB}sókn(?:in|ina|inni)?\\s+(?:frá|á|af|innifalin\\p{L}*)\\s+(?:hótel|flugvell|flugvöll|BSÍ)\\p{L}*",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "Sækið þið á hótelið?",
+   "basis": "native",
+   "origin": "ours",
+   "evidence": {
+    "flagged": "[lemma=\"sókn\"][word=\"frá|á|af\"][lemma=\"hótel|flugvöllur|gististaður\"]",
+    "natural": "[word=\"sótt|sækjum|sækja|sækir\"][word=\"á|frá|af\"][lemma=\"hótel|flugvöllur|gististaður\"]"
+   },
+   "examples": {
+    "bad": [
+     "Er sókn innifalin?",
+     "Er hægt að fá sókn frá flugvelli?"
+    ],
+    "good": [
+     "Er sótt á hótelið?",
+     "Er hægt að láta sækja sig á flugvöllinn?"
+    ]
+   }
+  },
+  {
+   "id": "innifela",
+   "group": "mistranslation",
+   "why": "'Innifela' copies the English verb 'include'. Say 'innifalið er' or 'með í verðinu'.",
+   "pattern": "{LB}innifel(?:a|ur|ja|ji|ast)\\p{L}*",
+   "scope": "all",
+   "severity": "error",
+   "suggest": "innifalið er",
+   "basis": "native",
+   "origin": "ours",
+   "evidence": {
+    "flagged": "[lemma=\"innifela\"]",
+    "natural": "[lemma=\"innifalinn\"]"
+   },
+   "examples": {
+    "bad": [
+     "Dagsferðirnar innifela akstur."
+    ],
+    "good": [
+     "Akstur er innifalinn í dagsferðunum."
+    ]
+   }
+  }
+ ]
+}

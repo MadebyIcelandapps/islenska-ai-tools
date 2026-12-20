@@ -8,14 +8,19 @@
 // Icelandic letters, and leaves shared words out. A heuristic made for checking
 // short customer replies, not a general language identifier.
 
-const fold = (w) =>
-  w
+/** Fold Icelandic letters (þ->th, ð->d, æ->ae, ö->o) and strip diacritics. */
+export function foldIcelandic(w) {
+  return String(w ?? "")
+    .toLowerCase()
     .replace(/þ/g, "th")
     .replace(/ð/g, "d")
     .replace(/æ/g, "ae")
     .replace(/ö/g, "o")
     .normalize("NFD")
     .replace(/\p{M}/gu, "");
+}
+
+const fold = foldIcelandic;
 
 // Common in Icelandic replies across everyday speech, hospitality, shops,
 // clinics, tours and support, and not words in Danish or English.
@@ -51,7 +56,7 @@ lyfseðil lyfseðlar endurnýjun biðtími móttaka vakt vaktþjónusta sjúkrat
 
 fyrirtæki fyrirtækið þjónusta þjónustuver notandi notanda notendur reikning reikningi reikninginn aðgangur aðgang
 innskráning innskráningu innskráningin lykilorð lykilorði lykilorðið lykilorðinu uppsetning áskrift áskriftina
-áskriftar uppsögn uppsagnarfrestur síða síðan síðunni síðu vefur vefnum vefsíða vefsíðu vefsíðunni netfang símanúmer
+áskriftar uppsögn uppsagnarfrestur síða síðan síðunni síðu vefur vefnum vefsins vefsíða vefsíðu vefsíðunni netfang heimilisfang símanúmer
 skilaboð skilaboðum tölvupóst tölvupóstur tölvupósti villuboð villu villan villur stillingar stjórnborð stjórnborði
 stjórnborðinu kerfi kerfið appið snjallsími prufutími samningur gleymdi gleymt gleyma
 `.trim().split(/\s+/);
@@ -125,9 +130,16 @@ const NO_SPLIT_ABBREV = new Set(["kl", "t.d", "þ.e", "th.e", "m.a", "nr", "ca",
 // break before a capitalized new sentence ("24.900 kr. Parking is free.").
 const UNIT_ABBREV = new Set(["kr", "o.fl", "o.s.frv", "stk", "mín", "min", "sek"]);
 
-function splitSentences(text) {
+function splitSentencesWithOffsets(text) {
   const parts = [];
   let start = 0;
+  const pushTrimmed = (rawStart, rawEnd) => {
+    let s = rawStart;
+    let e = rawEnd;
+    while (s < e && /\s/u.test(text[s])) s++;
+    while (e > s && /\s/u.test(text[e - 1])) e--;
+    if (e > s) parts.push({ sentence: text.slice(s, e), start: s, end: e });
+  };
   for (const m of text.matchAll(/([.!?])([ \t]+)|\n+/gu)) {
     const end = m.index + (m[1] ? 1 : 0);
     const nextStart = m.index + m[0].length;
@@ -143,19 +155,74 @@ function splitSentences(text) {
       // Ordinal numbers such as "3. desember", "1. maí", "2. til 5. desember", "2. - 5. desember".
       if (/(?:^|[^\p{L}\p{N}.,:])\d+$/u.test(before) && (/[\p{Ll}\p{N}]/u.test(nextChar) || /^[-–]/u.test(after))) continue;
     }
-    const piece = text.slice(start, end).trim();
-    if (piece) parts.push(piece);
+    pushTrimmed(start, end);
     start = nextStart;
   }
-  const tail = text.slice(start).trim();
-  if (tail) parts.push(tail);
+  pushTrimmed(start, text.length);
   return parts;
 }
 
 /** Sentences of at least minWords words whose guess is a language other than the expected one. */
 export function foreignSentences(text, expected, { minWords = 3 } = {}) {
-  return splitSentences(text)
-    .filter((s) => (s.match(/\p{L}+/gu) ?? []).length >= minWords)
-    .map((s) => ({ sentence: s, ...detectLanguage(s) }))
+  return splitSentencesWithOffsets(text)
+    .filter((p) => (p.sentence.match(/\p{L}+/gu) ?? []).length >= minWords)
+    .map((p) => ({ sentence: p.sentence, start: p.start, end: p.end, ...detectLanguage(p.sentence) }))
     .filter((r) => r.lang !== "unknown" && r.lang !== expected);
+}
+
+const ASCII_IS_LETTERS_RE = /[þðæöáéíóúý]/i;
+const ASCII_IS_DISTINCT_FOLDED = new Set(
+  IS.filter((w) => ASCII_IS_LETTERS_RE.test(w))
+    .map(foldIcelandic)
+    .filter((w) => !SHARED_WHEN_FOLDED.has(w) && !DA.has(w) && !EN.has(w)),
+);
+// Extra folded everyday verb/question forms that commonly appear in ASCII Icelandic typing.
+for (const w of ["opnid", "thid", "eda", "bokad", "ferd", "hvenaer", "hvad", "eg", "thu", "thad", "thetta"]) {
+  ASCII_IS_DISTINCT_FOLDED.add(w);
+}
+
+/**
+ * Detect whether text is Icelandic typed without Icelandic letters/diacritics
+ * (e.g. "get eg bokad ferd a morgun eda hvenaer opnid thid?", "Vid opnum a morgun.").
+ * Returns false for properly accented Icelandic, Danish and English.
+ */
+export function detectAsciiIcelandic(text) {
+  const safe = typeof text === "string" ? text : "";
+  if (!safe.trim()) return { isAsciiIcelandic: false, score: 0, cueWords: [] };
+
+  const detected = detectLanguage(safe);
+  const words = [...safe.matchAll(/\p{L}+/gu)].map((m) => m[0]);
+  const hasNativeIsLetters = words.some((w) => ASCII_IS_LETTERS_RE.test(w));
+  if (hasNativeIsLetters) {
+    return { isAsciiIcelandic: false, score: 0, cueWords: [] };
+  }
+
+  const cueWords = [];
+  const seen = new Set();
+  let isContextHits = 0;
+  for (const raw of words) {
+    const lower = raw.toLowerCase();
+    if (ASCII_IS_DISTINCT_FOLDED.has(lower)) {
+      if (!seen.has(lower)) {
+        seen.add(lower);
+        cueWords.push(lower);
+      }
+      isContextHits++;
+    } else if (IS_WORDS.has(lower) || IS_FOLDED.has(lower) || lower === "vid" || lower === "a" || lower === "i") {
+      isContextHits++;
+    }
+  }
+
+  const hasEnoughCues =
+    cueWords.length >= 2 ||
+    (cueWords.length >= 1 && isContextHits >= 3) ||
+    (detected.lang === "is" && words.some((w) => w.toLowerCase() === "vid" || w.toLowerCase() === "a") && isContextHits >= 3);
+  const isAsciiIcelandic =
+    detected.lang === "is" && detected.score.is > detected.score.da && detected.score.is > detected.score.en && hasEnoughCues;
+
+  return {
+    isAsciiIcelandic,
+    score: isAsciiIcelandic ? detected.score.is : 0,
+    cueWords,
+  };
 }

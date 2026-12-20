@@ -1,12 +1,12 @@
 // Pure browser-safe declension engine for Icelandic names (zero node:* imports).
 //
-// Icelandic nouns change with the case. A brand name like "Vaki" declines like a
-// weak masculine noun: Vaki (nf), Vaka (þf), Vaka (þgf), Vaka (ef). So
-// "prófaðu Vaki" and "frá Vaki" are wrong, "prófaðu Vaka" and "frá Vaka" are right.
+// Icelandic nouns change with the case. A name like "Kári" declines like a
+// weak masculine noun: Kári (nf), Kára (þf), Kára (þgf), Kára (ef). So
+// "prófaðu Kári" and "frá Kári" are wrong, "prófaðu Kára" and "frá Kára" are right.
 // Grammar tools know the words in BÍN; they do not know your new brand. Here you
 // tell the checker the name and its pattern or forms, and it flags wrong cases
 // after governing words (including with curated intervening adjectives) as well as
-// impossible forms like "Vöku".
+// impossible forms like "Káru".
 //
 // No BÍN data is used or shipped. All patterns are small rule-based morphology
 // formulas. For irregular words, look them up at https://bin.arnastofnun.is/ and
@@ -21,7 +21,7 @@ export const PATTERNS = Object.freeze({
   "veikt-kk-i": {
     label: "Veikt karlkyn (-i)",
     description: "Weak masculine ending in -i (-i, -a, -a, -a)",
-    example: "Vaki -> Vaki, Vaka, Vaka, Vaka",
+    example: "Kári -> Kári, Kára, Kára, Kára",
   },
   "veikt-kvk-a": {
     label: "Veikt kvenkyn (-a)",
@@ -99,7 +99,7 @@ function normSpace(s) {
  * The four case forms of a name from a rule-based pattern or explicit forms.
  * Supported patterns are listed in PATTERNS. Pass forms: { nf, þf, þgf, ef } for irregular nouns.
  */
-export function formsOf({ name, pattern, forms } = {}) {
+export function formsOf({ name, pattern, forms, invariant = false } = {}) {
   if (forms) {
     const out = {};
     for (const c of CASES) {
@@ -114,6 +114,9 @@ export function formsOf({ name, pattern, forms } = {}) {
     throw new Error("formsOf needs a non-empty name or explicit forms");
   }
   const clean = name.trim();
+  if (invariant) {
+    return { nf: clean, þf: clean, þgf: clean, ef: clean };
+  }
   const suf = (s) => suffixFor(clean, s);
 
   if (pattern === "veikt-kk-i") {
@@ -166,7 +169,7 @@ export function formsOf({ name, pattern, forms } = {}) {
 
 /**
  * Forms that are never valid for a name: feminine forms for weak masculine -i names
- * ("Vöku", "Vakan") plus any custom wrongForms listed on the name entry.
+ * ("Káru", "Káran") plus any custom wrongForms listed on the name entry.
  */
 export function wrongFormsOf({ name, pattern, wrongForms } = {}) {
   const out = [];
@@ -197,7 +200,10 @@ export function wrongFormsOf({ name, pattern, wrongForms } = {}) {
  * structural HTML boundaries plus masked web/email addresses into \u0000 sentinels so
  * governors cannot jump across block tags, closing links, scripts/styles, or URLs.
  */
-function prepareText(text, fileName) {
+function prepareText(text, fileName, maskedText) {
+  if (typeof maskedText === "string" && maskedText.length === text.length) {
+    return maskedText;
+  }
   const isHtml = /\.html?$/i.test(fileName || "");
   let base = text;
   if (isHtml) {
@@ -275,8 +281,8 @@ function matchGovernor(tokens, byWord, modifierSet, maxGovWords) {
     }
 
     // When a single-word verb governor is also a curated adjective modifier (like "opna"),
-    // prefer an earlier non-"að" governor ("frá opna Vaki" -> gov "frá", mod "opna"),
-    // while keeping the verb after infinitive marker "að" ("að opna Vaki" -> gov "opna").
+    // prefer an earlier non-"að" governor ("frá opna Kári" -> gov "frá", mod "opna"),
+    // while keeping the verb after infinitive marker "að" ("að opna Kári" -> gov "opna").
     if (
       found.govTokens.length === 1 &&
       found.gov.kind === "verb" &&
@@ -386,7 +392,7 @@ function compile(names, governors, modifiers) {
   }
 
   // Index all distinct case forms of every name, longest first, so multi-word names
-  // ("Vaki Pro") and longer inflected forms ("Húsi") match before shorter prefixes.
+  // ("Kári Pro") and longer inflected forms ("Húsi") match before shorter prefixes.
   const byForm = new Map();
   for (const entry of list) {
     for (const c of CASES) {
@@ -402,7 +408,7 @@ function compile(names, governors, modifiers) {
     .sort((a, b) => b.length - a.length)
     .map((f) => escapeRe(f).replace(/ /g, "\\s+"));
 
-  // The name must stand alone: not part of a longer word, not a domain (vaki.chat), not a compound (Vaki-spjall).
+  // The name must stand alone: not part of a longer word, not a domain (example.com), not a compound (Kári-spjall).
   const formRe = formPatterns.length
     ? new RegExp(`${LB}(${formPatterns.join("|")})(?![\\p{L}\\p{N}_])(?!\\.[\\p{L}])(?!-[\\p{L}])`, "giu")
     : null;
@@ -412,13 +418,13 @@ function compile(names, governors, modifiers) {
 
 /**
  * Every place where a name stands in the wrong case after a governing word (optionally with
- * up to 2 curated intervening modifiers), plus impossible forms like "Vöku".
+ * up to 2 curated intervening modifiers), plus impossible forms like "Káru".
  * Returns [{ index, line, column, governor, modifier?, found, expected, cases, level, message }].
  */
-export function checkDeclension(text, { names, governors = [], modifiers = [], fileName } = {}) {
-  if (!names?.length) throw new Error("checkDeclension needs names, e.g. [{ name: 'Vaki', pattern: 'veikt-kk-i' }]");
+export function checkDeclension(text, { names, governors = [], modifiers = [], fileName, maskedText } = {}) {
+  if (!names?.length) throw new Error("checkDeclension needs names, e.g. [{ name: 'Kári', pattern: 'veikt-kk-i' }]");
   const { list, byWord, modifierSet, maxGovWords, byForm, formRe } = compile(names, governors, modifiers);
-  const prepared = prepareText(text, fileName);
+  const prepared = prepareText(text, fileName, maskedText);
   const hits = [];
   const occupied = [];
 

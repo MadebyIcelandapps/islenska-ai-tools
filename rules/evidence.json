@@ -2447,147 +2447,157 @@
   "date": "2026-12-19",
   "baselineCount": 166,
   "summary": {
-   "keep": 95,
-   "fix": 61,
+   "keep": 39,
+   "fix": 21,
+   "optIn": 75,
    "drop": 10,
+   "remove": 21,
    "added": 13,
-   "activeTotal": 169
+   "defaultTotal": 73,
+   "presetTotal": 75,
+   "activeTotal": 148
   },
   "decisions": {
    "long-dash": {
-    "action": "FIX",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner house ban on em/en dash punctuation; fixed en-dash regex with lookarounds so match has no leading space and marked langNeutral for short lines."
+    "reason": "Removed personal punctuation preference from public defaults; supply via custom --rules file if desired."
    },
    "smid": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner house rule replacing stiff software 'smíðað/smíði' with everyday 'gert/bjó til/gerð'; replace map and examples are clean."
+    "reason": "Removed personal word preference ('smíðað' is standard Icelandic for software/systems); supply via custom --rules file if desired."
    },
    "skruna": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner house rule replacing coined 'skrunaðu' with natural 'sjáðu neðar'; corpus confirms 'skrolla' over 'skruna'."
+    "reason": "Removed personal word preference from public defaults; supply via custom --rules file if desired."
    },
    "sjalfa": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner house rule replacing coined 'sjálfa' with 'selfie'; pattern safely targets photo-taking context."
+    "reason": "Removed personal preference for English 'selfie' over Icelandic 'sjálfa'; supply via custom --rules file if desired."
    },
    "gervigreind": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope rule keeping AI out of marketing copy while permitting legally required notices via allowMarker."
+    "reason": "Removed private product-copy ban on the word 'gervigreind'; supply via custom --rules file if desired."
    },
    "spjallmenni": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope rule avoiding dated 'spjallmenni' in favour of product name or 'aðstoðarmaður'."
+    "reason": "Removed personal word preference against standard Icelandic 'spjallmenni'; supply via custom --rules file if desired."
    },
    "litil": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope rule removing belittling size qualifiers like 'lítil fyrirtæki'; short-line auto-detection now catches all bad examples."
+    "reason": "Removed private marketing preference banning 'lítil' in product copy; supply via custom --rules file if desired."
    },
    "vsk": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Core owner rule quoting full customer prices with no VAT talk; pattern cleanly matches vsk variants and virðisaukaskattur."
+    "reason": "Removed private pricing-copy rule from public defaults (B2B copy may quote tax terms legitimately); supply via custom --rules file if desired."
    },
    "honesty-as-selling-point": {
-    "action": "FIX",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope rule; removed bare 'einungis' from pattern to eliminate false alarms and overlap with stiff rules."
+    "reason": "Removed private marketing-copy preference from public defaults; supply via custom --rules file if desired."
    },
    "easy-steps": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope rule flagging tired 'þrjú einföld skref' copywriting."
+    "reason": "Removed private marketing-copy preference from public defaults; supply via custom --rules file if desired."
    },
    "google-claim": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope rule flagging 'finnst á Google' as a non-selling-point."
+    "reason": "Removed private marketing-copy preference from public defaults; supply via custom --rules file if desired."
    },
    "bara-ja": {
-    "action": "FIX",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner house rule; made 'bara' optional so 'Svaraðu „já“' without 'bara' is also caught."
+    "reason": "Removed personal outreach preference from public defaults; supply via custom --rules file if desired."
    },
    "pilot": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope rule avoiding 'prufuverkefni' and 'pilot' labels."
+    "reason": "Removed private product-naming preference from public defaults; supply via custom --rules file if desired."
    },
    "my-own-label": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope rule avoiding self-deprecating 'mitt eigið verkefni' labels."
+    "reason": "Removed personal copy preference from public defaults; supply via custom --rules file if desired."
    },
    "slash-gender": {
-    "action": "FIX",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner house rule; required at least two letters before '/' or '(' so 'N/A' and 'Q/A' are not falsely flagged."
+    "reason": "Removed personal preference against inclusive gender notation ('sjálf/ur', 'sátt(ur)'); supply via custom --rules file if desired."
    },
    "vaki-feminine": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner brand declension rule catching erroneous feminine inflections of masculine brand name Vaki."
+    "reason": "Removed private brand declension rule from public defaults; supply brand names via --name or custom rules."
    },
    "talk-to-us": {
-    "action": "FIX",
-    "group": "house",
-    "reason": "Strong native calque rule ('talaðu við okkur' -> 'hafðu samband'); added safe one-to-one replace map."
+    "action": "OPT_IN",
+    "group": "calque",
+    "reason": "Strong native calque rule ('talaðu við okkur' -> 'hafðu samband'); added safe one-to-one replace map. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "how-we-connect": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner house rule catching literal English heading calque 'Hvernig við tengjumst'."
+    "reason": "Removed private heading preference from public defaults; supply via custom --rules file if desired."
    },
    "tol": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "house",
-    "reason": "Owner product-scope warning preferring 'tól' over 'verkfæri' in software copy; context lookahead avoids hardware false hits."
+    "reason": "Removed personal preference for 'tól' over 'verkfæri' in software copy; supply via custom --rules file if desired."
    },
    "paste-limdu": {
-    "action": "KEEP",
-    "group": "house",
-    "reason": "Owner house rule preferring 'settu inn' over literal 'límdu' for pasting URLs or text."
+    "action": "OPT_IN",
+    "group": "calque",
+    "reason": "UI phrasing preference preferring 'settu inn' over 'límdu inn' for screen text/URLs; narrowed away from literal gluing and moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "domain": {
     "action": "KEEP",
-    "group": "house",
+    "group": "jargon",
     "reason": "Owner house rule preferring established Icelandic 'lén' over English 'domain'."
    },
    "vendor": {
     "action": "KEEP",
-    "group": "house",
+    "group": "jargon",
     "reason": "Owner house rule replacing English 'vendor' with 'söluaðili' or 'birgir'."
    },
    "ascii-icelandic": {
     "action": "KEEP",
-    "group": "house",
+    "group": "grammar",
     "reason": "Product-scope grammar check catching ASCII-folded Icelandic words missing þ, ð, æ or ö."
    },
    "exclaim-double": {
-    "action": "FIX",
-    "group": "house",
-    "reason": "Clean punctuation check for repeated exclamation marks; marked langNeutral so short lines like 'Velkomin!!' are caught under lang auto."
+    "action": "OPT_IN",
+    "group": "grammar",
+    "reason": "Clean punctuation check for repeated exclamation marks; marked langNeutral so short lines like 'Velkomin!!' are caught under lang auto. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "smaforrit": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Officialese coinage ('smáforrit'); everyday Icelandic strongly prefers 'app' (10:1 since 2018)."
+    "reason": "Officialese coinage ('smáforrit'); everyday Icelandic strongly prefers 'app' (10:1 since 2018). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "vefsetur": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Stiff officialese coinage ('vefsetur'); everyday Icelandic says 'vefur' or 'vefsíða'."
+    "reason": "Stiff officialese coinage ('vefsetur'); everyday Icelandic says 'vefur' or 'vefsíða'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "veffang": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Dictionary coinage ('veffang'); everyday Icelandic says 'slóð' or 'vefslóð'."
+    "reason": "Dictionary coinage ('veffang'); everyday Icelandic says 'slóð' or 'vefslóð'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "heimilisfang-url": {
     "action": "KEEP",
@@ -2595,34 +2605,40 @@
     "reason": "Clear calque confusing street address ('heimilisfang') with web URL ('slóð'); pattern is safely scoped to web contexts."
    },
    "tolvupostfang": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Stiff coinage ('tölvupóstfang' -> 'netfang'); added safe morphological replace map."
+    "reason": "Stiff coinage ('tölvupóstfang' -> 'netfang'); added safe morphological replace map. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "rafpostur": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Dated coinage ('rafpóstur' -> 'tölvupóstur'); added safe morphological replace map."
+    "reason": "Dated coinage ('rafpóstur' -> 'tölvupóstur'); added safe morphological replace map. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "veraldarvefur": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Dated 1990s coinage ('veraldarvefur'); everyday Icelandic says 'netið'."
+    "reason": "Dated 1990s coinage ('veraldarvefur'); everyday Icelandic says 'netið'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "smaskilabod": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Official term ('smáskilaboð') still appears on bank and public sites; downgraded from error to warning while suggesting 'SMS' or 'skilaboð'."
+    "reason": "Official term ('smáskilaboð') still appears on bank and public sites; downgraded from error to warning while suggesting 'SMS' or 'skilaboð'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "adgangsord": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Officialese coinage ('aðgangsorð' -> 'lykilorð'); added safe morphological replace map."
+    "reason": "Officialese coinage ('aðgangsorð' -> 'lykilorð'); added safe morphological replace map. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "fesbok": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Jokey purist coinage ('Fésbók'); normal Icelandic copy uses 'Facebook'."
+    "reason": "Jokey purist coinage ('Fésbók'); normal Icelandic copy uses 'Facebook'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "nidurhala": {
     "action": "KEEP",
@@ -2630,9 +2646,10 @@
     "reason": "Clumsy back-formed verb ('niðurhala'); pattern targets verb forms while leaving noun 'niðurhal' alone."
    },
    "tolvupostlisti": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "coinage",
-    "reason": "Wordy compound ('tölvupóstlisti' -> 'póstlisti'); added safe morphological replace map."
+    "reason": "Wordy compound ('tölvupóstlisti' -> 'póstlisti'); added safe morphological replace map. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "eydublad-web": {
     "action": "DROP",
@@ -2650,14 +2667,16 @@
     "reason": "Active verb 'innifela' copies English 'include'; idiomatic Icelandic uses participle 'innifalinn/innifalið'."
    },
    "preposed-possessive": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Warning catches English-order possessives ('á þinni síðu' -> 'á síðunni þinni') on common site nouns."
+    "reason": "Warning catches English-order possessives ('á þinni síðu' -> 'á síðunni þinni') on common site nouns. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "i-gegnum-channel": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Warning catches English 'through/via' calque ('í gegnum formið/tölvupóst') in favour of 'í forminu' or 'í tölvupósti'."
+    "reason": "Warning catches English 'through/via' calque ('í gegnum formið/tölvupóst') in favour of 'í forminu' or 'í tölvupósti'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "reach-out": {
     "action": "KEEP",
@@ -2690,9 +2709,10 @@
     "reason": "'Að því sögðu' has 1,646 recent (2,843 all-time) hits in modern Icelandic news and forums; flagging it as an error is purist and corpus query compared it against stiffer 'engu að síður'."
    },
    "how-sounds": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Owner-flagged English calque ('hvernig hljómar það?' -> 'hentar það?')."
+    "reason": "Owner-flagged English calque ('hvernig hljómar það?' -> 'hentar það?'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "sounds-like": {
     "action": "DROP",
@@ -2750,9 +2770,10 @@
     "reason": "Clear English calque ('til að draga saman' -> 'í stuttu máli'); added safe replace map."
    },
    "worth-mentioning": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Chatty filler ('það er vert að nefna'); still grammatical Icelandic (210 recent hits), so downgraded from error to warning."
+    "reason": "Chatty filler ('það er vert að nefna'); still grammatical Icelandic (210 recent hits), so downgraded from error to warning. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "as-an-ai": {
     "action": "KEEP",
@@ -2760,19 +2781,22 @@
     "reason": "Pure LLM boilerplate ('Sem gervigreind get ég ekki')."
    },
    "great-question": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Classic chatbot tic ('Frábær spurning!'); switched sentence boundary to lookbehind so mid-paragraph match has no leading '. '."
+    "reason": "Chatbot tone preference ('Frábær spurning!'); excluded natural 'Góð spurning!' and moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "great-choice": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Classic chatbot tic ('Frábært val!')."
+    "reason": "Chatbot tone preference ('Frábært val!'); excluded natural 'Gott val!' and moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "whether-you-are": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Translated sales opener ('Hvort sem þú ert...'); switched sentence boundary to lookbehind for clean match spans."
+    "reason": "Translated sales opener ('Hvort sem þú ert...'); switched sentence boundary to lookbehind for clean match spans. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "not-just-but": {
     "action": "DROP",
@@ -2780,9 +2804,9 @@
     "reason": "'Ekki bara ... heldur (líka)' is standard idiomatic Icelandic (6,779 recent / 23,565 all-time hits); flagging it hurts trust."
    },
    "both-gender-double": {
-    "action": "FIX",
+    "action": "REMOVE",
     "group": "calque",
-    "reason": "Owner/house rule against clumsy doubled gender pairs; fixed 'viss eða vissu' typo and added common doubled pairs (ánægð/ánægður, sátt/sáttur, tilbúin/tilbúinn, velkomin/velkominn)."
+    "reason": "Removed personal preference against inclusive double-gender wording; supply via custom --rules file if desired."
    },
    "where-relative": {
     "action": "FIX",
@@ -2810,19 +2834,22 @@
     "reason": "Clear English 'per' calque ('per manneskju/nótt' -> 'á mann/nótt'); added safe replace entries."
    },
    "heyra-fra": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "'Heyra frá þér' is used in Icelandic emails (71 vs 150 recent), though 'heyra í þér' is warmer; downgraded from error to warning."
+    "reason": "'Heyra frá þér' is used in Icelandic emails (71 vs 150 recent), though 'heyra í þér' is warmer; downgraded from error to warning. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "vertu-viss": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Calque of 'make sure' ('vertu viss um að' -> 'passaðu að'); downgraded to warning and added safe replace entry."
+    "reason": "Calque of 'make sure' ('vertu viss um að' -> 'passaðu að'); downgraded to warning and added safe replace entry. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "gakktu-ur-skugga": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Grammatical but formal phrasing ('gakktu úr skugga um' -> 'passaðu að'); downgraded from error to warning."
+    "reason": "Grammatical but formal phrasing ('gakktu úr skugga um' -> 'passaðu að'); downgraded from error to warning. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "own-pace": {
     "action": "KEEP",
@@ -2835,34 +2862,40 @@
     "reason": "Blatant calque of 'have a good time' ('eigðu góðan tíma', 0 recent hits -> 'góða skemmtun')."
    },
    "hvar-get-eg-fundid": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "calque",
-    "reason": "Clear calque of 'where can I find' ('hvar get ég fundið' -> 'hvar finn ég')."
+    "reason": "Clear calque of 'where can I find' ('hvar get ég fundið' -> 'hvar finn ég'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "vinsamlegast": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Good warning against stiff boilerplate 'vinsamlegast'; updated bad example so it no longer double-hits 'snudu-ther-til'."
+    "reason": "Good warning against stiff boilerplate 'vinsamlegast'; updated bad example so it no longer double-hits 'snudu-ther-til'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "eigi-ad-sidur": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Archaic formal phrase ('eigi að síður' -> 'samt')."
+    "reason": "Archaic formal phrase ('eigi að síður' -> 'samt'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "ella": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Archaic lowercase 'ella' (case-sensitive pattern safely avoids personal name 'Ella')."
+    "reason": "Archaic lowercase 'ella' (case-sensitive pattern safely avoids personal name 'Ella'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "sokum": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal preposition ('sökum' -> 'vegna', identical genitive governance); added safe replace map and tuned severity to warning."
+    "reason": "Formal preposition ('sökum' -> 'vegna', identical genitive governance); added safe replace map and tuned severity to warning. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "ennfremur": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal report connector ('ennfremur' -> 'líka', 'auk þess')."
+    "reason": "Formal report connector ('ennfremur' -> 'líka', 'auk þess'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "jafnframt": {
     "action": "DROP",
@@ -2870,84 +2903,100 @@
     "reason": "'Jafnframt' is normal modern Icelandic across business sites and news (30,983 recent / 73,459 all-time hits), parallel to already-dropped 'einnig'."
    },
    "thar-af-leidandi": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal connector ('þar af leiðandi' -> 'þess vegna'); added safe replace map and tuned severity to warning."
+    "reason": "Formal connector ('þar af leiðandi' -> 'þess vegna'); added safe replace map and tuned severity to warning. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "yður": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Archaic formal pronoun ('yður' -> 'þér', 'ykkur')."
+    "reason": "Archaic formal pronoun ('yður' -> 'þér', 'ykkur'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "ver": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Archaic pronoun ('vér' -> 'við'); accented spelling avoids any false hit on 'ver'."
+    "reason": "Archaic pronoun ('vér' -> 'við'); accented spelling avoids any false hit on 'ver'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "virdingarfyllst": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Overly formal sign-off ('virðingarfyllst' -> 'Kveðja', 'Bestu kveðjur')."
+    "reason": "Overly formal sign-off ('virðingarfyllst' -> 'Kveðja', 'Bestu kveðjur'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "vinsemd-og-virdingu": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Overly formal sign-off ('með vinsemd og virðingu' -> 'Kveðja')."
+    "reason": "Overly formal sign-off ('með vinsemd og virðingu' -> 'Kveðja'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "kaeri-vidskiptavinur": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Stiff mass-mail greeting ('kæri viðskiptavinur'), appropriately scoped as warning."
+    "reason": "Stiff mass-mail greeting ('kæri viðskiptavinur'), appropriately scoped as warning. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "ofangreint": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Bureaucratic report wording ('ofangreint/framangreint/neðangreint')."
+    "reason": "Bureaucratic report wording ('ofangreint/framangreint/neðangreint'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "tedur": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Archaic legal/officialese word ('téður' -> 'þessi')."
+    "reason": "Archaic legal/officialese word ('téður' -> 'þessi'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "thess-ma-geta": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Journalistic filler ('þess má geta að'), appropriately scoped as warning."
+    "reason": "Journalistic filler ('þess má geta að'), appropriately scoped as warning. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "skal": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Legalistic 'skal' safely restricted to administrative verbs so everyday 'Ég skal athuga' is never flagged."
+    "reason": "Legalistic 'skal' safely restricted to administrative verbs so everyday 'Ég skal athuga' is never flagged. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "ber-ad": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Officialese obligation ('gestum ber að mæta' -> 'mættu')."
+    "reason": "Officialese obligation ('gestum ber að mæta' -> 'mættu'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "framkvaema": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Bureaucratic noun-verb padding ('framkvæma bókun' -> 'bóka')."
+    "reason": "Bureaucratic noun-verb padding ('framkvæma bókun' -> 'bóka'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "eftirleidis": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal adverb ('eftirleiðis' -> 'héðan í frá'); added safe one-to-one replace map."
+    "reason": "Formal adverb ('eftirleiðis' -> 'héðan í frá'); added safe one-to-one replace map. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "ad-loknu": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal dative absolute ('að ferð lokinni' -> 'eftir ferðina')."
+    "reason": "Formal dative absolute ('að ferð lokinni' -> 'eftir ferðina'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "se-conditional": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal inverted conditional ('Sé svarið...'); switched sentence boundary to lookbehind so match starts at 'Sé'."
+    "reason": "Formal inverted conditional ('Sé svarið...'); switched sentence boundary to lookbehind so match starts at 'Sé'. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "eins-og-audid-er": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal phrase ('og auðið er' -> 'og hægt er'); added safe replace entry."
+    "reason": "Formal phrase ('og auðið er' -> 'og hægt er'); added safe replace entry. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "hvad-vardar": {
     "action": "DROP",
@@ -2955,24 +3004,28 @@
     "reason": "'Hvað varðar' is normal everyday modern Icelandic (8,584 recent / 29,029 all-time hits); flagging it produces false alarms on natural copy."
    },
    "med-tilliti-til": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Report-style preposition ('með tilliti til' -> 'miðað við'); downgraded to warning without auto-rewrite because 'með tilliti til' governs genitive while 'miðað við' governs accusative."
+    "reason": "Report-style preposition ('með tilliti til' -> 'miðað við'); downgraded to warning without auto-rewrite because 'með tilliti til' governs genitive while 'miðað við' governs accusative. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "i-ljosi-thess": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal connector ('í ljósi þess að' -> 'af því að'); common in written Icelandic (5,137 recent), so downgraded from error to warning."
+    "reason": "Formal connector ('í ljósi þess að' -> 'af því að'); common in written Icelandic (5,137 recent), so downgraded from error to warning. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "kunngjora": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Archaic/stiff verb ('kunngjöra' -> 'tilkynna', 'kynna')."
+    "reason": "Archaic/stiff verb ('kunngjöra' -> 'tilkynna', 'kynna'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "aeskja": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal/stiff verb ('æskja' -> 'óska eftir', 'vilja'); made optional object group wrap whitespace plus {RB} so match has no trailing space."
+    "reason": "Formal/stiff verb ('æskja' -> 'óska eftir', 'vilja'); made optional object group wrap whitespace plus {RB} so match has no trailing space. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "hyggjast": {
     "action": "DROP",
@@ -2980,14 +3033,16 @@
     "reason": "'Hyggst/hyggjast' is standard modern Icelandic (8,152 recent / 21,833 all-time hits); flagging it as an error is a false alarm."
    },
    "aetid": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Archaic adverb ('ætíð' -> 'alltaf'); added safe one-to-one replace map."
+    "reason": "Archaic adverb ('ætíð' -> 'alltaf'); added safe one-to-one replace map. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "hvarvetna": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Formal adverb ('hvarvetna' -> 'alls staðar'); added safe one-to-one replace map."
+    "reason": "Formal adverb ('hvarvetna' -> 'alls staðar'); added safe one-to-one replace map. Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "einungis": {
     "action": "DROP",
@@ -2995,9 +3050,10 @@
     "reason": "'Einungis' is normal everyday modern Icelandic on signs, menus and websites (28,096 recent / 87,120 all-time hits)."
    },
    "velvirdingar": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Form-letter apology ('biðjumst velvirðingar á óþægindunum' -> 'afsakaðu þetta')."
+    "reason": "Form-letter apology ('biðjumst velvirðingar á óþægindunum' -> 'afsakaðu þetta'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "ekur": {
     "action": "DROP",
@@ -3005,59 +3061,70 @@
     "reason": "'Aka/ekur' is normal everyday Icelandic for driving; tiny corpus count (0/6 vs 16/63) only measured 'ekur þér', and regex had a duplicate branch and flagged natural 'ekur af stað'."
    },
    "snudu-ther-til": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "stiff",
-    "reason": "Stiff translated phrase ('snúðu þér til' -> 'hafðu samband við')."
+    "reason": "Stiff translated phrase ('snúðu þér til' -> 'hafðu samband við'). Moved to opt-in plain preset (OFF by default).",
+    "preset": "plain"
    },
    "uncontracted-vilt": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched sentence/comma prefix to lookbehind so match points directly at 'vilt þú' and added declarative good example."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-ert": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Ert þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-veist": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Veist þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-átt": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Átt þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-kannt": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Kannt þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-þarft": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Þarft þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-mátt": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Mátt þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-skalt": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Skalt þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-sérð": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Sérð þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "uncontracted-manst": {
-    "action": "FIX",
+    "action": "OPT_IN",
     "group": "contraction",
-    "reason": "Switched prefix to lookbehind and replaced broken copy-pasted 'Manst þú bóka herbergi?' example with natural Icelandic."
+    "reason": "Valid uncontracted Icelandic question form; moved to opt-in casual preset (OFF by default).",
+    "preset": "casual"
    },
    "eg-vill": {
     "action": "FIX",
@@ -3142,7 +3209,7 @@
    "english-possessive": {
     "action": "KEEP",
     "group": "grammar",
-    "reason": "Clean rule catching English apostrophe-s possessives on capitalized names ('Vaki's')."
+    "reason": "Clean rule catching English apostrophe-s possessives on capitalized names ('Kári's')."
    },
    "en-booking": {
     "action": "KEEP",
@@ -3215,74 +3282,86 @@
     "reason": "Product-scope warning replacing English 'free trial' with 'frítt í 14 daga'."
    },
    "vegferd": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching overused corporate buzzword 'vegferð' in landing-page copy."
+    "reason": "Product-scope warning catching overused corporate buzzword 'vegferð' in landing-page copy. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "heildarlausn": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching vague corporate hype 'heildarlausn'."
+    "reason": "Product-scope warning catching vague corporate hype 'heildarlausn'. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "byltingarkennd": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching AI ad hype 'byltingarkennd'."
+    "reason": "Product-scope warning catching AI ad hype 'byltingarkennd'. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "oadfinnanleg": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching AI ad hype 'óaðfinnanleg'."
+    "reason": "Product-scope warning catching AI ad hype 'óaðfinnanleg'. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "leidandi": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching empty claim 'leiðandi fyrirtæki/lausn'."
+    "reason": "Product-scope warning catching empty claim 'leiðandi fyrirtæki/lausn'. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "nystarleg": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching hype phrase 'nýstárleg lausn/tækni'."
+    "reason": "Product-scope warning catching hype phrase 'nýstárleg lausn/tækni'. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "umbreyta": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching translated 'transform' hype ('umbreyta rekstrinum')."
+    "reason": "Product-scope warning catching translated 'transform' hype ('umbreyta rekstrinum'). Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "valdefla": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching corporate buzzword 'valdefla'."
+    "reason": "Product-scope warning catching corporate buzzword 'valdefla'. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "uppgotvadu": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching translated 'Discover' opener ('Uppgötvaðu')."
+    "reason": "Product-scope warning catching translated 'Discover' opener ('Uppgötvaðu'). Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "kannadu": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching translated 'Explore' opener ('Kannaðu')."
+    "reason": "Product-scope warning catching translated 'Explore' opener ('Kannaðu'). Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "kafadu": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching translated 'Dive into' cliché ('Kafaðu ofan í')."
+    "reason": "Product-scope warning catching translated 'Dive into' cliché ('Kafaðu ofan í'). Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "spennandi-taekifaeri": {
-    "action": "KEEP",
+    "action": "OPT_IN",
     "group": "ad-speak",
-    "reason": "Product-scope warning catching empty ad filler 'spennandi tækifæri'."
+    "reason": "Product-scope warning catching empty ad filler 'spennandi tækifæri'. Moved to opt-in no-hype preset (OFF by default).",
+    "preset": "no-hype"
    },
    "fragment-triplet": {
-    "action": "FIX",
+    "action": "REMOVE",
     "group": "ad-speak",
-    "reason": "Owner product-scope rule; switched sentence prefix to lookbehind so mid-paragraph match starts at the first fragment."
+    "reason": "Removed personal copywriting-style preference from public defaults; supply via custom --rules file if desired."
    },
    "negation-list": {
-    "action": "KEEP",
+    "action": "REMOVE",
     "group": "ad-speak",
-    "reason": "Owner product-scope rule catching disclaimer-style 'Ekki X, ekki Y, ekki Z' lists."
+    "reason": "Removed personal copywriting-style preference from public defaults; supply via custom --rules file if desired."
    }
   }
  }
